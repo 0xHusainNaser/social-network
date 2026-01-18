@@ -12,7 +12,13 @@ if ! command -v tmux >/dev/null 2>&1; then
   exit 1
 fi
 
-# If session already exists, attach to it
+# If already inside tmux, do nothing
+if [ -n "${TMUX:-}" ]; then
+  echo "Already inside tmux. Session '$SESSION' not reattached."
+  exit 0
+fi
+
+# If session exists, attach
 if tmux has-session -t "$SESSION" 2>/dev/null; then
   tmux attach -t "$SESSION"
   exit 0
