@@ -2,11 +2,9 @@ package sqlite
 
 import (
 	"database/sql"
-	"log"
+	"fmt"
 	"os"
 	"path/filepath"
-
-	"social-network/pkg/global"
 
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/sqlite3"
@@ -14,78 +12,76 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-func InitDB() *sql.DB {
-	// flags := os.Args[1]
+type DB struct {
+	Conn *sql.DB
+}
 
-	cwd, err := os.Getwd()
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	dbPath, migrationsDir := resolvePaths(cwd)
-
+// Open opens the sqlite database file, enables FK, and returns the connection.
+func Open(dbPath string) (*DB, error) {
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("create db dir: %w", err)
 	}
 
-	db, err := sql.Open("sqlite3", dbPath)
+	conn, err := sql.Open("sqlite3", dbPath)
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
 
-	if err := db.Ping(); err != nil {
-		log.Fatal(err)
+	// Good defaults
+	if _, err := conn.Exec(`PRAGMA foreign_keys = ON;`); err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("enable foreign keys: %w", err)
 	}
 
-	global.DB = db
-
-	if err := runMigrations(db, migrationsDir); err != nil {
-		log.Fatal(err)
+	// Verify the connection is actually usable
+	if err := conn.Ping(); err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("ping sqlite: %w", err)
 	}
 
-	return db
+	return &DB{Conn: conn}, nil
 }
 
-func resolvePaths(cwd string) (dbPath, migrationsDir string) {
-	dbPath = filepath.Join("backend", "social.db")
-	migrationsDir = filepath.Join("backend", "pkg", "db", "migrations", "sqlite")
-
-	if filepath.Base(cwd) == "backend" {
-		dbPath = "social.db"
-		migrationsDir = filepath.Join("pkg", "db", "migrations", "sqlite")
-	}
-
-	return
-}
-
-func runMigrations(db *sql.DB, migrationsDir string) error {
-	absDir, err := filepath.Abs(migrationsDir)
+// ApplyMigrations runs golang-migrate migrations from a local folder.
+func ApplyMigrations(conn *sql.DB, migrationsDir string) error {
+	driver, err := sqlite3.WithInstance(conn, &sqlite3.Config{})
 	if err != nil {
-		return err
+		return fmt.Errorf("migrate driver: %w", err)
 	}
 
-	driver, err := sqlite3.WithInstance(db, &sqlite3.Config{})
+	// migrationsDir must be a file:// URL
+	m, err := migrate.NewWithDatabaseInstance(migrationsDir, "sqlite3", driver)
 	if err != nil {
-		return err
+		return fmt.Errorf("migrate init: %w", err)
 	}
 
-	m, err := migrate.NewWithDatabaseInstance(
-		"file://"+absDir,
-		"sqlite3",
-		driver,
-	)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if _, err := m.Close(); err != nil {
-			log.Println("migration close error:", err)
-		}
-	}()
-
-	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
-		return err
+	err = m.Up()
+	if err != nil && err != migrate.ErrNoChange {
+		return fmt.Errorf("migrate up: %w", err)
 	}
 
 	return nil
+}
+
+// MustInit is a helper you call on startup.
+func MustInit(dbPath string, migrationsPathOnDisk string) *DB {
+	db, err := Open(dbPath)
+	if err != nil {
+		panic(err)
+	}
+
+	absMigrations, err := filepath.Abs(migrationsPathOnDisk)
+	if err != nil {
+		panic(err)
+	}
+
+	// IMPORTANT: golang-migrate needs file://
+	migrationsURL := "file://" + absMigrations
+
+	if err := ApplyMigrations(db.Conn, migrationsURL); err != nil {
+		db.Conn.Close()
+		panic(err)
+	}
+
+	return db
 }

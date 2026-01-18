@@ -1,14 +1,27 @@
-CREATE TABLE
-    IF NOT EXISTS users (
-        id TEXT PRIMARY KEY, -- UUID
-        email TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL,
-        first_name TEXT NOT NULL,
-        last_name TEXT NOT NULL,
-        date_of_birth DATE NOT NULL,
-        avatar_path TEXT, -- optional
-        nickname TEXT, -- optional
-        about_me TEXT, -- optional
-        is_private BOOLEAN NOT NULL DEFAULT 0,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+  user_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+
+  username        TEXT     NOT NULL UNIQUE,
+  email           TEXT     NOT NULL UNIQUE,
+
+  first_name      TEXT     NOT NULL,
+  last_name       TEXT     NOT NULL,
+
+  date_of_birth   DATE     NOT NULL, -- stored as TEXT typically (YYYY-MM-DD)
+
+  gender          TEXT     NOT NULL
+                  CHECK (gender IN ('male','female','other','prefer_not_to_say')),
+
+  password_hash   TEXT     NOT NULL,
+
+  created_at      DATETIME NOT NULL DEFAULT (datetime('now')),
+
+  privacy_level   INTEGER  NOT NULL DEFAULT 1
+                  CHECK (privacy_level IN (0,1)),
+
+  avatar          TEXT,
+  nickname        TEXT,
+  bio     TEXT
+);
