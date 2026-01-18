@@ -3,7 +3,7 @@ set -euo pipefail
 
 SESSION="social-network"
 
-FRONTEND_CMD='cd frontend && npm install && npm run dev'
+FRONTEND_CMD='cd frontend && npm install && npm run dev -- --port 8080'
 BACKEND_CMD='cd backend && go run server.go'
 
 # Ensure tmux exists
