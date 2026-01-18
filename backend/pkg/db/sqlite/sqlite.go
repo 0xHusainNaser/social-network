@@ -12,12 +12,8 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-type DB struct {
-	Conn *sql.DB
-}
-
 // Open opens the sqlite database file, enables FK, and returns the connection.
-func Open(dbPath string) (*DB, error) {
+func Open(dbPath string) (*sql.DB, error) {
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
 		return nil, fmt.Errorf("create db dir: %w", err)
 	}
@@ -39,7 +35,7 @@ func Open(dbPath string) (*DB, error) {
 		return nil, fmt.Errorf("ping sqlite: %w", err)
 	}
 
-	return &DB{Conn: conn}, nil
+	return conn, nil
 }
 
 // ApplyMigrations runs golang-migrate migrations from a local folder.
@@ -64,7 +60,7 @@ func ApplyMigrations(conn *sql.DB, migrationsDir string) error {
 }
 
 // MustInit is a helper you call on startup.
-func MustInit(dbPath string, migrationsPathOnDisk string) *DB {
+func MustInit(dbPath string, migrationsPathOnDisk string) *sql.DB {
 	db, err := Open(dbPath)
 	if err != nil {
 		panic(err)
@@ -78,8 +74,8 @@ func MustInit(dbPath string, migrationsPathOnDisk string) *DB {
 	// IMPORTANT: golang-migrate needs file://
 	migrationsURL := "file://" + absMigrations
 
-	if err := ApplyMigrations(db.Conn, migrationsURL); err != nil {
-		db.Conn.Close()
+	if err := ApplyMigrations(db, migrationsURL); err != nil {
+		db.Close()
 		panic(err)
 	}
 

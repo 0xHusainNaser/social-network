@@ -4,6 +4,7 @@ import (
 	"log"
 	"path/filepath"
 	"social-network/pkg/db/sqlite"
+	"social-network/pkg/global"
 )
 
 func main() {
@@ -11,8 +12,8 @@ func main() {
 	// Folder with .sql migration files:
 	migrationsPath := filepath.Join("pkg", "db", "migrations", "sqlite")
 
-	db := sqlite.MustInit(dbPath, migrationsPath)
-	defer db.Conn.Close()
+	global.DB = sqlite.MustInit(dbPath, migrationsPath)
+	defer global.DB.Close()
 
 	log.Println("DB ready + migrations applied.")
 
