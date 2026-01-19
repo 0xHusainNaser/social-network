@@ -17,5 +17,4 @@ func main() {
 
 	log.Println("DB ready + migrations applied.")
 
-
 }
