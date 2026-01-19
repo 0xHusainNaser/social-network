@@ -6,6 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    proxy: {
+      "/api": "http://localhost:9090",
+    },
     watch: {
       usePolling: true,
       interval: 100,

@@ -21,3 +21,7 @@
   padding: 2rem;
   text-align: center;
 }
+
+input {
+  background-color: rgb(60, 7, 7);
+}
