@@ -32,7 +32,7 @@ func IsValid(username, firstName, lastName, dateOfBirth, gender, email, password
 	}
 	if nickname != "" {
 		if len(nickname) < 3 || len(nickname) > 20 || strings.Contains(nickname, " ") {
-			return "nickname", false
+			return "nickName", false
 		}
 	}
 	return "", true
