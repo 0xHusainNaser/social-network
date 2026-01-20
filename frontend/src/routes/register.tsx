@@ -13,7 +13,7 @@ const Register = ({ onBack }: RegisterProps) => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
-  const [gender, setGender] = useState("");
+  const [gender, setGender] = useState("male");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -31,6 +31,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          required
         />
       </div>
       <div className="flex items-center justify-between">
@@ -53,6 +54,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          required
         />
       </div>
       <div className="flex items-center justify-between">
@@ -65,6 +67,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          required
         />
       </div>
       <div className="flex items-center justify-between">
@@ -77,6 +80,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={dateOfBirth}
           onChange={(e) => setDateOfBirth(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
+          required
         />
       </div>
       <div className="flex items-center justify-between">
@@ -89,6 +93,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={gender}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
           onChange={(e) => {setGender(e.target.value)}}
+          required
         >
           <option value="male">Male</option>
           <option value="female">Female</option>
@@ -104,6 +109,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          required
         />
       </div>
       <div className="flex items-center justify-between">
@@ -116,6 +122,7 @@ const Register = ({ onBack }: RegisterProps) => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          required
         />
       </div>
       <button
