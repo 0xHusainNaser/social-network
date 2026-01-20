@@ -123,6 +123,7 @@ const Register = ({ onBack }: RegisterProps) => {
           onChange={(e) => setPassword(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
           required
+          
         />
       </div>
       <button
