@@ -1,0 +1,25 @@
+package queries
+
+import (
+	"log"
+	"social-network/pkg/global"
+
+	"golang.org/x/crypto/bcrypt"
+)
+
+func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, password, nickname string) error {
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		log.Println("error0:", err)
+		return err
+	}
+	if _, err = global.DB.Exec("INSERT INTO users (username,first_name,last_name,date_of_birth,gender,email,password_hash) VALUES (?,?,?,?,?,?,?)", username, firstName, lastName, dateOfBirth, gender, email, string(hashedPassword)); err != nil {
+		if nickname != "" {
+			log.Println("test")
+			_, err = global.DB.Exec("UPDATE users SET nickname = (?) WHERE username = (?)", nickname, username)
+			// log.Println("error:",err)
+		}
+	}
+	return err
+}
