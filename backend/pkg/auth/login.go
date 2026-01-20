@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 )
 
@@ -53,6 +54,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	// log.Println("Password:", global.Req.Password)
 
 	// JsonResponse(w, "ok", "User login successfully", "login", http.StatusOK)
+
+	log.Printf("loginReq:%#v\n", req)
+	userId, err := queries.CheckCredintial(req.Username, req.Password)
+	if err != nil {
+		log.Println("error login:", err)
+		return
+	}
+	log.Println("userId:", userId)
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{
@@ -62,5 +72,4 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	// log.Println("user: ", req.Username)
 	// log.Println("password: ", req.Password)
-	log.Printf("loginReq:%#v\n",req)
 }

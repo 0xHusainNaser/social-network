@@ -22,25 +22,30 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{
-			"error": err.Error(),
+			"Register": err.Error(),
 		})
 		return
 	}
+	log.Printf("regesterReq:%#v\n", req)
 
 	if err := queries.InsertNewUser(req.Username, req.FirstName, req.LastName, req.DateOfBirth, req.Gender, req.Email, req.Password, req.Nickname); err != nil {
 		log.Println("Register Error:", err)
 		return
 	}
 
+	if errorPosition, valid := IsValid(req.Username, req.FirstName, req.LastName, req.DateOfBirth, req.Gender, req.Email, req.Password, req.Nickname); !valid {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string][]string{
+			"error": []string{errorPosition},
+		})
+		return
+	}
+	// "error";["username"]
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{
-		"nickName":    req.Nickname,
-		"firstName":   req.FirstName,
-		"lastName":    req.LastName,
-		"dateOfBirth": req.DateOfBirth,
-		"email":       req.Email,
-		"password":    req.Password,
+		"Register": "Register Succsefully",
 	})
-	log.Printf("regesterReq:%#v\n", req)
 }

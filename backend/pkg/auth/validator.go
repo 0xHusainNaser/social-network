@@ -1,0 +1,107 @@
+package auth
+
+import (
+	"log"
+	"regexp"
+	"strings"
+	"time"
+	"unicode"
+)
+
+func IsValid(username, firstName, lastName, dateOfBirth, gender, email, password, nickname string) (string, bool) {
+	if !IsValidUsername(username) {
+		return "username", false
+	}
+	if !IsValidName(firstName) {
+		return "firstName", false
+	}
+	if !IsValidName(lastName) {
+		return "lastName", false
+	}
+	if !IsValidDateOfBirth(dateOfBirth) {
+		return "dateOfBirth", false
+	}
+	if !IsValidGender(gender) {
+		return "gender", false
+	}
+	if !IsValidEmail(email) {
+		return "email", false
+	}
+	if !IsValidPassword(password) {
+		return "password", false
+	}
+	if nickname != "" {
+		if len(nickname) < 3 || len(nickname) > 20 || strings.Contains(nickname, " ") {
+			return "nickname", false
+		}
+	}
+	return "", true
+}
+
+func IsValidUsername(username string) bool {
+	if strings.Contains(username, " ") || len(username) < 3 || len(username) > 20 {
+		return false
+	}
+	for _, v := range username {
+		if !unicode.IsLetter(v) {
+			return false
+		}
+	}
+	return true
+}
+
+func IsValidDateOfBirth(dateOfBirth string) bool {
+	t, err := time.Parse("2006-01-02", dateOfBirth)
+	if err != nil {
+		log.Println("date format error:", err)
+		return false
+	}
+	return t.Format("2006-01-02") == dateOfBirth
+
+}
+
+func IsValidGender(gender string) bool {
+	return gender == "male" || gender == "female"
+}
+
+func IsValidName(name string) bool {
+	name = strings.TrimSpace(name)
+
+	if len(name) < 3 || len(name) > 20 {
+		return false
+	}
+	for _, ch := range name {
+		if !unicode.IsLetter(ch) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func IsValidPassword(password string) bool {
+	var minLen, hasUpper, hasLower, hasNum, hasSpecial bool
+	if len(password) >= 8 {
+		minLen = true
+	}
+
+	for _, ch := range password {
+		switch {
+		case unicode.IsUpper(ch):
+			hasUpper = true
+		case unicode.IsLower(ch):
+			hasLower = true
+		case unicode.IsDigit(ch):
+			hasNum = true
+		case unicode.IsPunct(ch) || unicode.IsSymbol(ch):
+			hasSpecial = true
+		}
+	}
+	return minLen && hasUpper && hasLower && hasNum && hasSpecial
+}
+
+func IsValidEmail(email string) bool {
+	regex := `^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`
+	re := regexp.MustCompile(regex)
+	return re.MatchString(email)
+}
