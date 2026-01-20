@@ -1,0 +1,11 @@
+package httpx
+
+import (
+	"net/http"
+	"social-network/pkg/auth"
+)
+
+func Routes() {
+	http.HandleFunc("/api/login", auth.LoginHandler)
+	http.HandleFunc("/api/register", auth.RegisterHandler)
+}

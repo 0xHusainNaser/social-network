@@ -3,8 +3,11 @@ package sqlite
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
+
+	"social-network/pkg/global"
 
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/sqlite3"
@@ -80,4 +83,15 @@ func MustInit(dbPath string, migrationsPathOnDisk string) *sql.DB {
 	}
 
 	return db
+}
+
+func LoadDB() {
+	dbPath := filepath.Join("data", "app.db")
+	// Folder with .sql migration files:
+	migrationsPath := filepath.Join("pkg", "db", "migrations", "sqlite")
+
+	global.DB = MustInit(dbPath, migrationsPath)
+	defer global.DB.Close()
+
+	log.Println("DB ready + migrations applied.")
 }

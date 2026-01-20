@@ -60,6 +60,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		"password": req.Password,
 	})
 
-	log.Println("user: ", req.Username)
-	log.Println("password: ", req.Password)
+	// log.Println("user: ", req.Username)
+	// log.Println("password: ", req.Password)
+	log.Printf("loginReq:%#v\n",req)
 }
