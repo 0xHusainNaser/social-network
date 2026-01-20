@@ -4,16 +4,14 @@ CREATE TABLE
   IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
-    email TEXT NOT NULL UNIQUE,
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     date_of_birth DATE NOT NULL, -- stored as TEXT typically (YYYY-MM-DD)
-    gender TEXT NOT NULL CHECK (
-      gender IN ('male', 'female', 'other', 'prefer_not_to_say')
-    ),
+    gender TEXT NOT NULL CHECK (gender IN ('male', 'female')),
+    email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT (datetime ('now')),
-    privacy_level INTEGER NOT NULL DEFAULT 1 CHECK (privacy_level IN (0, 1)),
+    privacy_level INTEGER NOT NULL DEFAULT 0 CHECK (privacy_level IN (0, 1)), -- 0(public) , 1(private)
     avatar TEXT,
     nickname TEXT,
     bio TEXT

@@ -91,7 +91,6 @@ func LoadDB() {
 	migrationsPath := filepath.Join("pkg", "db", "migrations", "sqlite")
 
 	global.DB = MustInit(dbPath, migrationsPath)
-	defer global.DB.Close()
 
 	log.Println("DB ready + migrations applied.")
 }

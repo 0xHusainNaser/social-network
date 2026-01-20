@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"net/http"
+	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 )
 
@@ -26,10 +27,15 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err := queries.InsertNewUser(req.Username, req.FirstName, req.LastName, req.DateOfBirth, req.Gender, req.Email, req.Password, req.Nickname); err != nil {
+		log.Println("Register Error:", err)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{
-		"nickName":   req.Nickname,
+		"nickName":    req.Nickname,
 		"firstName":   req.FirstName,
 		"lastName":    req.LastName,
 		"dateOfBirth": req.DateOfBirth,
