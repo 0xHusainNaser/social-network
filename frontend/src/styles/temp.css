@@ -30,6 +30,11 @@ button {
   border: 0px;
 }
 
+.proper-width {
+  min-width: 365px;
+  max-width: 365px;
+}
+
 /* input {
   background-color: rgb(60, 7, 7);
 } */

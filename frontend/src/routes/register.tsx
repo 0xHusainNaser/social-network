@@ -2,16 +2,18 @@
 import { useState } from "react";
 import { registerReq } from "../api/auth";
 
-type RegisterProps = {
+interface RegisterProps {
   onBack?: () => void;
 };
 
 const Register = ({ onBack }: RegisterProps) => {
   // const cookie = Cookies.get()
   const [nickName, setNickName] = useState("");
+  const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
+  const [gender, setGender] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -19,9 +21,20 @@ const Register = ({ onBack }: RegisterProps) => {
     <div className="border-2 p-6 rounded-xl text-3xl">
       <h2 className="mb-3">Register</h2>
       <hr />
-
-      <label htmlFor="nickName">
-        Nickname:
+      <div className="flex items-center justify-between">
+        <label htmlFor="username">
+          Username <span className="text-red-600">*</span>:
+        </label>
+        <input
+          type="text"
+          id="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="nickName">Nickname:</label>
         <input
           type="text"
           id="nickName"
@@ -29,10 +42,11 @@ const Register = ({ onBack }: RegisterProps) => {
           onChange={(e) => setNickName(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
         />
-      </label>
-      <br />
-      <label htmlFor="firstName">
-        First Name:
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="firstName">
+          First Name <span className="text-red-600">*</span>:
+        </label>
         <input
           type="text"
           id="firstName"
@@ -40,10 +54,11 @@ const Register = ({ onBack }: RegisterProps) => {
           onChange={(e) => setFirstName(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
         />
-      </label>
-      <br />
-      <label htmlFor="lastName">
-        Last Name:
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="lastName">
+          Last Name <span className="text-red-600">*</span>:
+        </label>
         <input
           type="text"
           id="lastName"
@@ -51,21 +66,38 @@ const Register = ({ onBack }: RegisterProps) => {
           onChange={(e) => setLastName(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
         />
-      </label>
-      <br />
-      <label htmlFor="dateOfBirth">
-        Date of Birth:
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="dateOfBirth">
+          Date of Birth <span className="text-red-600">*</span>:
+        </label>
         <input
           type="date"
           id="dateOfBirth"
           value={dateOfBirth}
           onChange={(e) => setDateOfBirth(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
         />
-      </label>
-      <br />
-      <label htmlFor="email">
-        Email:
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="gender">
+          Gender <span className="text-red-600">*</span>:
+        </label>
+        <select
+          name="gender"
+          id="gender"
+          value={gender}
+          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
+          onChange={(e) => {setGender(e.target.value)}}
+        >
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="email">
+          Email <span className="text-red-600">*</span>:
+        </label>
         <input
           type="email"
           id="email"
@@ -73,10 +105,11 @@ const Register = ({ onBack }: RegisterProps) => {
           onChange={(e) => setEmail(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
         />
-      </label>
-      <br />
-      <label htmlFor="password">
-        Password:
+      </div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="password">
+          Password <span className="text-red-600">*</span>:
+        </label>
         <input
           type="password"
           id="password"
@@ -84,16 +117,17 @@ const Register = ({ onBack }: RegisterProps) => {
           onChange={(e) => setPassword(e.target.value)}
           className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
         />
-      </label>
-      <br />
+      </div>
       <button
-        className="mt-3 active:scale-95 hover:opacity-80 transition duration-300"
+        className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
         onClick={() =>
           registerReq(
+            username,
             nickName,
             firstName,
             lastName,
             dateOfBirth,
+            gender,
             email,
             password,
           )
@@ -104,7 +138,7 @@ const Register = ({ onBack }: RegisterProps) => {
 
       <button
         onClick={onBack}
-        className="mt-3 active:scale-95 hover:opacity-80 transition duration-300"
+        className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
       >
         Back to Login
       </button>

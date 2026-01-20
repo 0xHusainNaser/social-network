@@ -16,16 +16,17 @@ export const loginReq = async (username: string, password: string) => {
 };
 
 export const registerReq = async (
+  username: string,
   nickName: string,
   firstName: string,
   lastName: string,
   dateOfBirth: string,
+  gender: string,
   email: string,
   password: string,
 ) => {
   // we have to add also (avatar,About me)
-  if (!nickName) nickName = firstName[0] + lastName;
-  const body = { nickName, firstName, lastName, password, email, dateOfBirth };
+  const body = { username, nickName, firstName, lastName, dateOfBirth, gender, password, email };
 
   const res = await fetch("/api/register", {
     method: "POST",
