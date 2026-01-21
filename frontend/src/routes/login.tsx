@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { loginReq } from "../api/auth";
 import Register from "./register.tsx";
+import TextInput from "../components/textInput.tsx";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -13,28 +14,25 @@ const Login = () => {
 
   return (
     <>
-      <div className="border-2 p-6 rounded-xl text-3xl">
+      <form className="border-2 p-6 rounded-xl text-3xl">
         <div className=" mb-3">login</div>
         <hr />
-        <label htmlFor="username">Username:</label>
-        <input
-          type="text"
-          id="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+        <TextInput
+          type="username"
+          heading="Username"
+          hook={setUsername}
+          required={true}
         />
         <hr />
-        <label htmlFor="password">Password:</label>
-        <input
+        <TextInput
           type="password"
-          id="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
+          heading="Password"
+          hook={setPassword}
+          required={true}
         />
         <hr />
         <button
+          type="submit"
           onClick={() => loginReq(username, password)}
           className="mt-3 active:scale-95 hover:opacity-80 transition duration-1000"
         >
@@ -46,7 +44,7 @@ const Login = () => {
         >
           Register
         </button>
-      </div>
+      </form>
     </>
   );
 };

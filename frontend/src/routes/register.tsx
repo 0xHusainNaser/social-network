@@ -1,10 +1,12 @@
 // import Cookies from "js-cookie";
 import { useState } from "react";
-import { registerReq } from "../api/auth";
+import { sendRegReq } from "../api/auth";
+import TextInput from "../components/textInput";
+import SelectInput from "../components/selectInput";
 
 interface RegisterProps {
   onBack?: () => void;
-};
+}
 
 const Register = ({ onBack }: RegisterProps) => {
   // const cookie = Cookies.get()
@@ -17,119 +19,117 @@ const Register = ({ onBack }: RegisterProps) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const genderItems = {
+    Male: "male",
+    Female: "female",
+  };
+
+  const send = async (
+    username: string,
+    nickName: string,
+    firstName: string,
+    lastName: string,
+    dateOfBirth: string,
+    gender: string,
+    email: string,
+    password: string,
+  ) => {
+    const errs = await sendRegReq(
+      username,
+      nickName,
+      firstName,
+      lastName,
+      dateOfBirth,
+      gender,
+      email,
+      password,
+    );
+    if (Array.isArray(errs)) {
+      setErrors(errs);
+    }
+    if (Object.keys(errs).includes("error")) {
+      setErrors(errs.error);
+    } else {
+      setErrors([])
+    }
+  };
+
   return (
-    <div className="border-2 p-6 rounded-xl text-3xl">
+    <form className="border-2 p-6 rounded-xl text-3xl form-proper-height">
       <h2 className="mb-3">Register</h2>
       <hr />
-      <div className="flex items-center justify-between">
-        <label htmlFor="username">
-          Username <span className="text-red-600">*</span>:
-        </label>
-        <input
-          type="text"
-          id="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
-          required
-        />
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="nickName">Nickname:</label>
-        <input
-          type="text"
-          id="nickName"
-          value={nickName}
-          onChange={(e) => setNickName(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
-        />
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="firstName">
-          First Name <span className="text-red-600">*</span>:
-        </label>
-        <input
-          type="text"
-          id="firstName"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
-          required
-        />
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="lastName">
-          Last Name <span className="text-red-600">*</span>:
-        </label>
-        <input
-          type="text"
-          id="lastName"
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
-          required
-        />
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="dateOfBirth">
-          Date of Birth <span className="text-red-600">*</span>:
-        </label>
-        <input
-          type="date"
-          id="dateOfBirth"
-          value={dateOfBirth}
-          onChange={(e) => setDateOfBirth(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
-          required
-        />
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="gender">
-          Gender <span className="text-red-600">*</span>:
-        </label>
-        <select
-          name="gender"
-          id="gender"
-          value={gender}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
-          onChange={(e) => {setGender(e.target.value)}}
-          required
-        >
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-        </select>
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="email">
-          Email <span className="text-red-600">*</span>:
-        </label>
-        <input
-          type="email"
-          id="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
-          required
-        />
-      </div>
-      <div className="flex items-center justify-between">
-        <label htmlFor="password">
-          Password <span className="text-red-600">*</span>:
-        </label>
-        <input
-          type="password"
-          id="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
-          required
-          
-        />
-      </div>
+
+      <TextInput
+        type="username"
+        heading="Username"
+        hook={setUsername}
+        errors={errors}
+        required={true}
+      ></TextInput>
+
+      <TextInput
+        type="nickName"
+        heading="Nickname"
+        hook={setNickName}
+        errors={errors}
+      ></TextInput>
+
+      <TextInput
+        type="firstName"
+        heading="First Name"
+        hook={setFirstName}
+        errors={errors}
+        required={true}
+      ></TextInput>
+
+      <TextInput
+        type="lastName"
+        heading="Last Name"
+        hook={setLastName}
+        errors={errors}
+        required={true}
+      ></TextInput>
+
+      <TextInput
+        type="dateOfBirth"
+        heading="Date of Birth"
+        hook={setDateOfBirth}
+        errors={errors}
+        required={true}
+      ></TextInput>
+
+      <SelectInput
+        type="gender"
+        heading="Gender"
+        hook={setGender}
+        errors={errors}
+        items={genderItems}
+        required={true}
+      />
+
+      <TextInput
+        type="email"
+        heading="Email"
+        hook={setEmail}
+        errors={errors}
+        required={true}
+      ></TextInput>
+
+      <TextInput
+        type="password"
+        heading="Password"
+        hook={setPassword}
+        errors={errors}
+        required={true}
+      ></TextInput>
+
       <button
         className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
-        onClick={() =>
-          registerReq(
+        onClick={(e) => {
+          e.preventDefault();
+          send(
             username,
             nickName,
             firstName,
@@ -138,8 +138,8 @@ const Register = ({ onBack }: RegisterProps) => {
             gender,
             email,
             password,
-          )
-        }
+          );
+        }}
       >
         Create Account
       </button>
@@ -150,7 +150,7 @@ const Register = ({ onBack }: RegisterProps) => {
       >
         Back to Login
       </button>
-    </div>
+    </form>
   );
 };
 

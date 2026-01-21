@@ -14,6 +14,7 @@ const App = () => {
       <br></br>
       {/* I just learned how to make a proper component */}
       {/* <TextForm heading="something" inputs={["username", "password"]} callback={log}></TextForm> */}
+      {/* <FormError /> */}
     </div>
   );
 };

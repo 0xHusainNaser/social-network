@@ -1,3 +1,12 @@
+import {
+  isValidDate,
+  IsValidEmail,
+  IsValidGender,
+  IsValidName,
+  IsValidPassword,
+  IsValidUsername,
+} from "./validator";
+
 export const loginReq = async (username: string, password: string) => {
   const body = { username, password };
 
@@ -15,6 +24,64 @@ export const loginReq = async (username: string, password: string) => {
   return data;
 };
 
+export const validateReq = (
+  username: string,
+  nickName: string,
+  firstName: string,
+  lastName: string,
+  dateOfBirth: string,
+  gender: string,
+  email: string,
+  password: string,
+) => {
+  const validators: Record<string, boolean> = {
+    username: IsValidUsername(username),
+    nickName: nickName === "" ? true : IsValidName(nickName),
+    firstName: IsValidName(firstName),
+    lastName: IsValidName(lastName),
+    dateOfBirth: true ,// isValidDate(dateOfBirth), //! FIX THIS
+    gender: IsValidGender(gender),
+    email: IsValidEmail(email),
+    password: IsValidPassword(password),
+  };
+  for (const k of Object.keys(validators)) {
+    if (validators[k]) {
+      delete validators[k];
+    }
+  }
+  return Object.keys(validators);
+};
+
+export const sendRegReq = async (
+  username: string,
+  nickName: string,
+  firstName: string,
+  lastName: string,
+  dateOfBirth: string,
+  gender: string,
+  email: string,
+  password: string,
+) => {
+  const validators = validateReq(
+    username,
+    nickName,
+    firstName,
+    lastName,
+    dateOfBirth,
+    gender,
+    email,
+    password,
+  );
+  return validators.length > 0 ? validators : registerReq(username,
+    nickName,
+    firstName,
+    lastName,
+    dateOfBirth,
+    gender,
+    email,
+    password,);
+};
+
 export const registerReq = async (
   username: string,
   nickName: string,
@@ -26,7 +93,23 @@ export const registerReq = async (
   password: string,
 ) => {
   // we have to add also (avatar,About me)
-  const body = { username, nickName, firstName, lastName, dateOfBirth, gender, password, email };
+  [username, nickName, firstName, lastName, email] = [
+    username,
+    nickName,
+    firstName,
+    lastName,
+    email,
+  ].map((item) => item.trim());
+  const body = {
+    username,
+    nickName,
+    firstName,
+    lastName,
+    dateOfBirth,
+    gender,
+    password,
+    email,
+  };
 
   const res = await fetch("/api/register", {
     method: "POST",
@@ -35,6 +118,9 @@ export const registerReq = async (
     credentials: "include",
   });
 
+  if (!res.ok) {
+    throw new Error("bro its in function registerReq in src/api/auth")
+  }
   const data = await res.json();
   console.log("registerRes:", data);
 

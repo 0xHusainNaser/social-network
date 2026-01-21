@@ -6,7 +6,7 @@ interface Props {
   callback: (feilds: string[]) => void;
 }
 
-const TextForm = ({ heading, inputs, callback}: Props) => {
+const TextForm = ({ heading, inputs, callback }: Props) => {
   const [feilds, setFeilds] = useState({});
 
   const updateFeild = (key: string, value: string) => {
@@ -22,7 +22,9 @@ const TextForm = ({ heading, inputs, callback}: Props) => {
             <>
               <label htmlFor={input}>{input}:</label>
               <input
-                type={input.toLocaleLowerCase() === "password" ? "password" : "text"}
+                type={
+                  input.toLocaleLowerCase() === "password" ? "password" : "text"
+                }
                 id={input}
                 onChange={(e) => updateFeild(input, e.target.value)}
                 className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"

@@ -35,6 +35,11 @@ button {
   max-width: 365px;
 }
 
+.form-proper-height {
+  overflow-y: scroll;
+  max-height: 90vh;
+}
+
 /* input {
   background-color: rgb(60, 7, 7);
 } */
