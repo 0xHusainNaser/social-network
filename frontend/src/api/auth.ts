@@ -110,7 +110,7 @@ export const registerReq = async (
     password,
     email,
   };
-
+  console.log("sent", body)
   const res = await fetch("/api/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -119,10 +119,14 @@ export const registerReq = async (
   });
 
   if (!res.ok) {
-    throw new Error("bro its in function registerReq in src/api/auth")
+    console.log("failed request -", res.status);
   }
-  const data = await res.json();
-  console.log("registerRes:", data);
-
-  return data;
+  try {
+    const data = await res.json();
+    console.log("registerRes:", data);
+  
+    return data;
+  } catch {
+    throw new Error("failed at registerReq - /frontend/src/api/auth");
+  }
 };

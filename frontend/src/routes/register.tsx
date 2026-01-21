@@ -48,11 +48,12 @@ const Register = ({ onBack }: RegisterProps) => {
     );
     if (Array.isArray(errs)) {
       setErrors(errs);
-    }
-    if (Object.keys(errs).includes("error")) {
-      setErrors(errs.error);
     } else {
-      setErrors([])
+      if (Object.keys(errs).includes("error")) {
+        setErrors(errs.error);
+      } else {
+        setErrors([])
+      }
     }
   };
 
