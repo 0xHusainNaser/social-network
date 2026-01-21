@@ -29,7 +29,7 @@ func CheckCredintial(username, password string) (int, error) {
 	var hashedPassword string
 	err := global.DB.QueryRow("SELECT user_id, password_hash FROM users WHERE username = ?", strings.ToLower(username)).Scan(&userId, &hashedPassword)
 	if err != nil {
-		err = global.DB.QueryRow("SELECT user_id, password_hash FROM users WHERE email = ?", username).Scan(&userId, &hashedPassword)
+		err = global.DB.QueryRow("SELECT user_id, password_hash FROM users WHERE email = ?", strings.ToLower(username)).Scan(&userId, &hashedPassword)
 		if err != nil {
 			return 0, errors.New("invalid credentials")
 		}

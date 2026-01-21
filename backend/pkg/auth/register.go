@@ -73,13 +73,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		LastName:    req.LastName,
 		DateOfBirth: req.DateOfBirth,
 		Gender:      req.Gender,
-		Email:       req.Email,
+		Email:       strings.ToLower(req.Email),
 		Password:    req.Password,
 		Nickname:    req.Nickname,
 		Token:       token,
 		Expires:     expiry,
 	}
-	log.Printf("penReg:%#v:",global.PendingUsers)
+	// log.Printf("penReg:%#v:",global.PendingUsers)
 
 	global.Mu.Unlock()
 	if err := SendVerificationEmail(req.Email, token); err != nil {
