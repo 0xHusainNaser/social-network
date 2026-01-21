@@ -39,3 +39,25 @@ func CheckCredintial(username, password string) (int, error) {
 	}
 	return userId, nil
 }
+
+func CheckUserExists(username, email string) (bool, string, error) {
+	var exists int
+
+	err := global.DB.QueryRow("SELECT COUNT(*) FROM users WHERE username = ?", username).Scan(&exists)
+	if err != nil {
+		return false, "", err
+	}
+	if exists > 0 {
+		return true, "Username already taken", nil
+	}
+
+	err = global.DB.QueryRow("SELECT COUNT(*) FROM users WHERE email = ?", email).Scan(&exists)
+	if err != nil {
+		return false, "", err
+	}
+	if exists > 0 {
+		return true, "Email already registered", nil
+	}
+
+	return false, "", nil
+}
