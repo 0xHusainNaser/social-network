@@ -16,10 +16,12 @@ func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, pa
 		log.Println("error0:", err)
 		return err
 	}
-	if _, err = global.DB.Exec("INSERT INTO users (username,first_name,last_name,date_of_birth,gender,email,password_hash) VALUES (?,?,?,?,?,?,?)", username, firstName, lastName, dateOfBirth, gender, email, string(hashedPassword)); err != nil {
-		if nickname != "" {
-			_, err = global.DB.Exec("UPDATE users SET nickname = (?) WHERE username = (?)", nickname, username)
-		}
+	_, err = global.DB.Exec("INSERT INTO users (username,first_name,last_name,date_of_birth,gender,email,password_hash) VALUES (?,?,?,?,?,?,?)", username, firstName, lastName, dateOfBirth, gender, email, string(hashedPassword))
+	if err != nil {
+		return err
+	}
+	if nickname != "" {
+		_, err = global.DB.Exec("UPDATE users SET nickname = (?) WHERE username = (?)", nickname, username)
 	}
 	return err
 }
@@ -60,4 +62,9 @@ func CheckUserExists(username, email string) (bool, string, error) {
 	}
 
 	return false, "", nil
+}
+
+func AddProfileAvatar(username, image string) error {
+	_, err := global.DB.Exec("UPDATE users SET avatar = (?) WHERE username = (?)", image, username)
+	return err
 }

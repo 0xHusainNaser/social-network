@@ -21,7 +21,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	var req global.VerifyRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		// JsonResponse(w, "error", "Invalid JSON", "verify", http.StatusBadRequest)
-		log.Println("error2:",err)
+		log.Println("error2:", err)
 		return
 	}
 
@@ -31,9 +31,9 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	// log.Printf("penVer:%#v:",global.PendingUsers)
 
 	if !exists {
-		log.Println("1:",pending)
-		log.Println("2:",exists)
-		log.Println("3:",req.Email)
+		log.Println("1:", pending)
+		log.Println("2:", exists)
+		log.Println("3:", req.Email)
 		log.Println("error3")
 		// JsonResponse(w, "error", "No pending verification", "verify", http.StatusBadRequest)
 		return
@@ -50,11 +50,23 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 		// JsonResponse(w, "error", "Invalid verification code", "verify", http.StatusBadRequest)
 		return
 	}
-	log.Println("nickname:",pending.Nickname)
+	log.Println("nickname:", pending.Nickname)
 	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname); err != nil {
 		log.Println("Register Error:", err)
 		// log.Println("error6")
 		return
+	}
+
+	if len(pending.Image.Image) > 0 {
+		avatarPath, err := SaveImageToDisk(pending.Image)
+		if err != nil {
+			log.Println("Profile avatar save error:", err)
+		} else {
+			if err := queries.AddProfileAvatar(pending.Username, avatarPath); err != nil {
+				log.Println("Profile avatar db error:", err)
+			}
+		}
+		log.Printf("image saved:", avatarPath)
 	}
 
 	global.Mu.Lock()

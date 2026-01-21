@@ -1,6 +1,8 @@
 package global
 
-import "time"
+import (
+	"time"
+)
 
 type LoginRequest struct {
 	Username string `json:"username"`
@@ -27,7 +29,6 @@ type ResendCodeRequest struct {
 	Email string `json:"email"`
 }
 
-
 type PendingUser struct {
 	Username    string
 	FirstName   string
@@ -37,6 +38,16 @@ type PendingUser struct {
 	Email       string
 	Password    string
 	Nickname    string
+	Image       ImageRequest
 	Token       string
 	Expires     time.Time
+}
+
+type ImageRequest struct {
+	Username string `json:"username"`
+	Type     string `json:"type"`
+	Image    []byte `json:"-"`
+	Filename string `json:"filename"`
+	MimeType string `json:"mimetype"`
+	Size     int64  `json:"size"`
 }

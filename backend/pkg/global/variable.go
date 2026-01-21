@@ -8,6 +8,7 @@ import (
 var DB *sql.DB
 
 var (
-	PendingUsers = make(map[string]PendingUser)
-	Mu           sync.Mutex
+	PendingUsers  = make(map[string]PendingUser)
+	PendingImages = make(map[string]ImageRequest)
+	Mu            sync.Mutex
 )

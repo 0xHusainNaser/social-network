@@ -65,29 +65,33 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	rand.New(rand.NewSource(time.Now().UnixNano()))
 	token := fmt.Sprintf("%04d", rand.Intn(10000))
 	expiry := time.Now().Add(90 * time.Second)
+	modifyUsername := strings.ToLower(req.Username)
+	modifyEmail := strings.ToLower(req.Email)
 
 	global.Mu.Lock()
-	global.PendingUsers[req.Email] = global.PendingUser{
-		Username:    strings.ToLower(req.Username),
+	pendingImage, hasImage := global.PendingImages[modifyUsername]
+	if hasImage {
+		delete(global.PendingImages, modifyUsername)
+	}
+	global.PendingUsers[modifyEmail] = global.PendingUser{
+		Username:    modifyUsername,
 		FirstName:   req.FirstName,
 		LastName:    req.LastName,
 		DateOfBirth: req.DateOfBirth,
 		Gender:      req.Gender,
-		Email:       strings.ToLower(req.Email),
+		Email:       modifyEmail,
 		Password:    req.Password,
 		Nickname:    req.Nickname,
+		Image:       pendingImage,
 		Token:       token,
 		Expires:     expiry,
 	}
-	// log.Printf("penReg:%#v:",global.PendingUsers)
 
 	global.Mu.Unlock()
 	if err := SendVerificationEmail(req.Email, token); err != nil {
 		// JsonResponse(w, "error", err.Error(), "resend", http.StatusInternalServerError)
 		return
 	}
-
-	// "error";["username"]
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
