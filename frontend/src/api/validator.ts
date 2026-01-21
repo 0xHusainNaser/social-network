@@ -23,7 +23,13 @@ export const IsValidName = (firstName: string) => {
 };
 
 export const IsValidPassword = (password: string) => {
-  let [minLen, hasUpper, hasLower, hasNum, hasSpecial] = [false,false,false,false,false];
+  let [minLen, hasUpper, hasLower, hasNum, hasSpecial] = [
+    false,
+    false,
+    false,
+    false,
+    false,
+  ];
   if (password.length >= 8) minLen = true;
 
   for (const ch of password) {
@@ -53,4 +59,28 @@ export const isValidDate = (date: string) => {
       moment(date, "YYYY-MM-DD", true),
     )
   );
+};
+
+export const isValidImage = (file: File | undefined) => {
+  if (typeof file === "undefined") {
+    console.log("UNDEF!!");
+    
+    return false;
+  }
+  const size = 2000000;
+  if (file.size > size) {
+    console.log(file.size);
+    return false;
+  }
+  if (!["image/png", "image/jpeg", "image/gif"].includes(file.type)) {
+    console.log(file.type , "- what?");
+    
+    return false;
+  }
+  const AType = file.type.split("/")
+  const NType = file.name.split(".")
+  const actualType = AType[AType.length-1];
+  const nameType = NType[NType.length-1];
+  console.log(actualType,"-", nameType, actualType === nameType);
+  return actualType === nameType;
 };

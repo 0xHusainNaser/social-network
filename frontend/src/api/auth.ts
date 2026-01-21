@@ -2,6 +2,7 @@ import {
   isValidDate,
   IsValidEmail,
   IsValidGender,
+  isValidImage,
   IsValidName,
   IsValidPassword,
   IsValidUsername,
@@ -33,6 +34,7 @@ export const validateReq = (
   gender: string,
   email: string,
   password: string,
+  image: File | undefined,
 ) => {
   const validators: Record<string, boolean> = {
     username: IsValidUsername(username),
@@ -43,6 +45,7 @@ export const validateReq = (
     gender: IsValidGender(gender),
     email: IsValidEmail(email),
     password: IsValidPassword(password),
+    image: isValidImage(image),
   };
   for (const k of Object.keys(validators)) {
     if (validators[k]) {
@@ -61,6 +64,7 @@ export const sendRegReq = async (
   gender: string,
   email: string,
   password: string,
+  image: File | undefined,
 ) => {
   const validators = validateReq(
     username,
@@ -71,6 +75,7 @@ export const sendRegReq = async (
     gender,
     email,
     password,
+    image,
   );
   return validators.length > 0
     ? validators
@@ -83,6 +88,7 @@ export const sendRegReq = async (
         gender,
         email,
         password,
+        image,
       );
 };
 
@@ -95,6 +101,7 @@ export const registerReq = async (
   gender: string,
   email: string,
   password: string,
+  image: File | undefined,
 ) => {
   // we have to add also (avatar,About me)
   [username, nickName, firstName, lastName, email] = [
@@ -113,7 +120,13 @@ export const registerReq = async (
     gender,
     password,
     email,
+    image,
   };
+
+  if (image) {
+    console.log("THE OUTPUT OF IMAGE -",await imageReq(image, username, "profile"));
+  }
+
   console.log("sent", body);
   const res = await fetch("/api/register", {
     method: "POST",
@@ -135,6 +148,33 @@ export const registerReq = async (
     // throw new Error("failed at registerReq - /frontend/src/api/auth");
   }
 };
+
+const imageReq = async (image:File, username:string, type:string) => {
+  const imageData = new FormData();
+  imageData.append("username", username);
+  imageData.append("type", type);
+  imageData.append("image", image);
+  console.log("sent", imageData);
+
+  const res = await fetch("/api/register", {
+    method: "POST",
+    body: imageData,
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    console.log("failed request -", res.status);
+  }
+  try {
+    const data = await res.json();
+    console.log("registerRes:", data);
+
+    return data;
+  } catch {
+    return { reg: "ok" };
+    // throw new Error("failed at registerReq - /frontend/src/api/auth");
+  }
+}
 
 export const verifyreq = async (token: string, email: string) => {
   const res = await fetch("/api/verify", {

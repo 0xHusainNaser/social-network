@@ -4,6 +4,7 @@ import { sendRegReq } from "../api/auth";
 import TextInput from "../components/textInput";
 import SelectInput from "../components/selectInput";
 import Verify from "./verify.tsx";
+import ImageInput from "../components/imageInput.tsx";
 
 interface RegisterProps {
   onBack?: () => void;
@@ -19,6 +20,7 @@ const Register = ({ onBack }: RegisterProps) => {
   const [gender, setGender] = useState("male");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [image, setImage] = useState<File | undefined>(undefined);
 
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -30,7 +32,6 @@ const Register = ({ onBack }: RegisterProps) => {
   const [showVerify, setShowVerify] = useState(false);
 
   if (showVerify) {
-
     return <Verify onVerify={() => setShowVerify(false)} email={email} />;
   }
 
@@ -43,6 +44,7 @@ const Register = ({ onBack }: RegisterProps) => {
     gender: string,
     email: string,
     password: string,
+    image: File | undefined,
   ) => {
     const errs = await sendRegReq(
       username,
@@ -53,6 +55,7 @@ const Register = ({ onBack }: RegisterProps) => {
       gender,
       email,
       password,
+      image,
     );
     if (Array.isArray(errs)) {
       setErrors(errs);
@@ -135,6 +138,8 @@ const Register = ({ onBack }: RegisterProps) => {
         required={true}
       ></TextInput>
 
+      <ImageInput type="image" heading="Avatar" hook={setImage} errors={errors}></ImageInput>
+
       <button
         className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
         onClick={(e) => {
@@ -148,6 +153,7 @@ const Register = ({ onBack }: RegisterProps) => {
             gender,
             email,
             password,
+            image,
           );
         }}
       >
