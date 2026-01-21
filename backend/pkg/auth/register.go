@@ -2,7 +2,11 @@ package auth
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
+	"math/rand"
+	"strings"
+	"time"
 
 	"net/http"
 	"social-network/pkg/db/queries"
@@ -58,8 +62,28 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := queries.InsertNewUser(req.Username, req.FirstName, req.LastName, req.DateOfBirth, req.Gender, req.Email, req.Password, req.Nickname); err != nil {
-		log.Println("Register Error:", err)
+	rand.New(rand.NewSource(time.Now().UnixNano()))
+	token := fmt.Sprintf("%04d", rand.Intn(10000))
+	expiry := time.Now().Add(90 * time.Second)
+
+	global.Mu.Lock()
+	global.PendingUsers[req.Email] = global.PendingUser{
+		Username:    strings.ToLower(req.Username),
+		FirstName:   req.FirstName,
+		LastName:    req.LastName,
+		DateOfBirth: req.DateOfBirth,
+		Gender:      req.Gender,
+		Email:       req.Email,
+		Password:    req.Password,
+		Nickname:    req.Nickname,
+		Token:       token,
+		Expires:     expiry,
+	}
+	log.Printf("penReg:%#v:",global.PendingUsers)
+
+	global.Mu.Unlock()
+	if err := SendVerificationEmail(req.Email, token); err != nil {
+		// JsonResponse(w, "error", err.Error(), "resend", http.StatusInternalServerError)
 		return
 	}
 
@@ -68,6 +92,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{
-		"Register": "Register Succsefully",
+		"Register": "Token sent successfully",
 	})
 }

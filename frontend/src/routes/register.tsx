@@ -3,6 +3,7 @@ import { useState } from "react";
 import { sendRegReq } from "../api/auth";
 import TextInput from "../components/textInput";
 import SelectInput from "../components/selectInput";
+import Verify from "./verify.tsx";
 
 interface RegisterProps {
   onBack?: () => void;
@@ -25,6 +26,13 @@ const Register = ({ onBack }: RegisterProps) => {
     Male: "male",
     Female: "female",
   };
+
+  const [showVerify, setShowVerify] = useState(false);
+
+  if (showVerify) {
+
+    return <Verify onVerify={() => setShowVerify(false)} email={email} />;
+  }
 
   const send = async (
     username: string,
@@ -52,7 +60,8 @@ const Register = ({ onBack }: RegisterProps) => {
       if (Object.keys(errs).includes("error")) {
         setErrors(errs.error);
       } else {
-        setErrors([])
+        setErrors([]);
+        setShowVerify(true);
       }
     }
   };

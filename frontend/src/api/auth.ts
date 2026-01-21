@@ -39,7 +39,7 @@ export const validateReq = (
     nickName: nickName === "" ? true : IsValidName(nickName),
     firstName: IsValidName(firstName),
     lastName: IsValidName(lastName),
-    dateOfBirth: true ,// isValidDate(dateOfBirth), //! FIX THIS
+    dateOfBirth: true, // isValidDate(dateOfBirth), //! FIX THIS
     gender: IsValidGender(gender),
     email: IsValidEmail(email),
     password: IsValidPassword(password),
@@ -72,14 +72,18 @@ export const sendRegReq = async (
     email,
     password,
   );
-  return validators.length > 0 ? validators : registerReq(username,
-    nickName,
-    firstName,
-    lastName,
-    dateOfBirth,
-    gender,
-    email,
-    password,);
+  return validators.length > 0
+    ? validators
+    : registerReq(
+        username,
+        nickName,
+        firstName,
+        lastName,
+        dateOfBirth,
+        gender,
+        email,
+        password,
+      );
 };
 
 export const registerReq = async (
@@ -110,7 +114,7 @@ export const registerReq = async (
     password,
     email,
   };
-  console.log("sent", body)
+  console.log("sent", body);
   const res = await fetch("/api/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -124,9 +128,22 @@ export const registerReq = async (
   try {
     const data = await res.json();
     console.log("registerRes:", data);
-  
+
     return data;
   } catch {
-    throw new Error("failed at registerReq - /frontend/src/api/auth");
+    return { reg: "ok" };
+    // throw new Error("failed at registerReq - /frontend/src/api/auth");
   }
+};
+
+export const verifyreq = async (token: string, email: string) => {
+  const res = await fetch("/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, token }),
+    credentials: "include",
+  });
+
+  const data = await res.json();
+  console.log("verifyRes:", data);
 };
