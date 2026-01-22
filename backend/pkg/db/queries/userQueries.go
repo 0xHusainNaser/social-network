@@ -9,7 +9,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, password, nickname string) error {
+func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, password, nickname, bio string) error {
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -22,6 +22,9 @@ func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, pa
 	}
 	if nickname != "" {
 		_, err = global.DB.Exec("UPDATE users SET nickname = (?) WHERE username = (?)", nickname, username)
+	}
+	if bio != "" {
+		_, err = global.DB.Exec("UPDATE users SET bio = (?) WHERE username = (?)", bio, username)
 	}
 	return err
 }

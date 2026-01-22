@@ -41,7 +41,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	log.Println("nickname:", pending.Nickname)
-	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname); err != nil {
+	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname, pending.Bio); err != nil {
 		log.Println("Register Error:", err)
 		return
 	}

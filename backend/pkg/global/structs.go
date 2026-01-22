@@ -18,6 +18,7 @@ type RegisterRequest struct {
 	Email       string `json:"email"`
 	Password    string `json:"password"`
 	Nickname    string `json:"nickName"`
+	Bio         string `json:"bio"`
 }
 
 type VerifyRequest struct {
@@ -39,6 +40,7 @@ type PendingUser struct {
 	Password    string
 	Nickname    string
 	Image       ImageRequest
+	Bio         string
 	Token       string
 	Expires     time.Time
 }
