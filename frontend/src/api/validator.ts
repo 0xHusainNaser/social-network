@@ -65,7 +65,7 @@ export const isValidImage = (file: File | undefined) => {
   if (typeof file === "undefined") {
     console.log("UNDEF!!");
     
-    return false;
+    return true;
   }
   const size = 2000000;
   if (file.size > size) {

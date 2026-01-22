@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { verifyreq } from "../api/auth";
+import OnClickBtn from "../components/onClickButton";
+import TextInput from "../components/textInput";
 
 interface VerifyProps {
   email?: string;
   onVerify?: () => void;
+  onBack?: () => void;
 }
 
-const Verify = ({ email = "" }: VerifyProps) => {
+const Verify = ({ email = "", onBack }: VerifyProps) => {
   const [verifyToken, setVerifyToken] = useState("");
   return (
     <>
@@ -15,16 +18,14 @@ const Verify = ({ email = "" }: VerifyProps) => {
         .<br />
         Enter it below to complete your registration.
       </p>
-      <input
-        id="verifyToken"
-        type="text"
-        placeholder="Verification code"
-        onChange={(e) => setVerifyToken(e.target.value)}
+      <TextInput type="verifyToken" heading="Token" hook={setVerifyToken} required={true}/>
+      <OnClickBtn
+        heading="Verify"
+        type="submit"
+        func={() => verifyreq(verifyToken, email)}
       />
-      <button type="submit" onClick={() => verifyreq(verifyToken, email)}>
-        Verify
-      </button>
-      <button type="button">Send code again</button>
+      <OnClickBtn heading="Send Code Again" />
+      <OnClickBtn func={onBack} heading="Back to Register"/>
     </>
   );
 };

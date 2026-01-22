@@ -5,6 +5,7 @@ import TextInput from "../components/textInput";
 import SelectInput from "../components/selectInput";
 import Verify from "./verify.tsx";
 import ImageInput from "../components/imageInput.tsx";
+import OnClickBtn from "../components/onClickButton.tsx";
 
 interface RegisterProps {
   onBack?: () => void;
@@ -32,7 +33,13 @@ const Register = ({ onBack }: RegisterProps) => {
   const [showVerify, setShowVerify] = useState(false);
 
   if (showVerify) {
-    return <Verify onVerify={() => setShowVerify(false)} email={email} />;
+    return (
+      <Verify
+        onVerify={() => setShowVerify(false)}
+        onBack={() => setShowVerify(false)}
+        email={email}
+      />
+    );
   }
 
   const send = async (
@@ -138,11 +145,17 @@ const Register = ({ onBack }: RegisterProps) => {
         required={true}
       ></TextInput>
 
-      <ImageInput type="image" heading="Avatar" hook={setImage} errors={errors}></ImageInput>
+      <ImageInput
+        type="image"
+        heading="Avatar"
+        hook={setImage}
+        errors={errors}
+      ></ImageInput>
 
-      <button
-        className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
-        onClick={(e) => {
+      <OnClickBtn
+        heading="Create Account"
+        type="submit"
+        func={(e) => {
           e.preventDefault();
           send(
             username,
@@ -156,16 +169,9 @@ const Register = ({ onBack }: RegisterProps) => {
             image,
           );
         }}
-      >
-        Create Account
-      </button>
+      />
 
-      <button
-        onClick={onBack}
-        className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
-      >
-        Back to Login
-      </button>
+      <OnClickBtn heading="Back to Login" func={onBack} />
     </form>
   );
 };
