@@ -1,11 +1,12 @@
 package auth
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/sessions"
+	"time"
 )
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
@@ -15,19 +16,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req global.LoginRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		JsonResponse(w, "Login", "Invalid JSON", http.StatusInternalServerError)
+	if err := JsonRequest(w, r, "Login", &req); err != nil {
+		return
+	}
+	userId, err := queries.CheckCredintial(req.Username, req.Password)
+	if err != nil {
+		JsonResponse(w, "Login", "Invalid credentials", http.StatusBadRequest)
 		return
 	}
 
-	// userId, err := query.CheckUser(req.Username, req.Password)
-	// if err != nil {
-	// JsonResponse(w, "error", err.Error(), "login", http.StatusBadRequest)
-	// return
-	// }
-
-	// token := GenerateToken(32)
-	// expiry := time.Now().Add(2 * time.Hour)
+	token := sessions.GenerateToken(32)
+	expiry := time.Now().Add(2 * time.Hour)
 
 	// err = query.AddSession(userId, token, expiry)
 
@@ -42,18 +41,14 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	// return
 	// }
 
-	// SetCookie(w, token, expiry)
+	sessions.SetCookie(w, token, expiry)
 	// log.Println("Username:", global.Req.Username)
 	// log.Println("Password:", global.Req.Password)
 
 	// JsonResponse(w, "ok", "User login successfully", "login", http.StatusOK)
 
 	// log.Printf("loginReq:%#v\n", req)
-	userId, err := queries.CheckCredintial(req.Username, req.Password)
-	if err != nil {
-		JsonResponse(w, "Login", "Invalid credentials", http.StatusBadRequest)
-		return
-	}
+
 	log.Println("userId:", userId)
 
 	JsonResponse(w, "Login", "User Login Sucssefully", http.StatusOK)
