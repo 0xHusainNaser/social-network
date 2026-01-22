@@ -19,13 +19,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req global.RegisterRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		JsonResponse(w, "Register", "Invalid JSON", http.StatusInternalServerError)
+	if err := JsonRequest(w, r, "Register", &req); err != nil {
 		return
 	}
-	// log.Printf("regesterReq:%#v\n", req)
+	log.Printf("regesterReq:%#v\n", req)
 
 	if errorPosition, valid := IsValid(req.Username, req.FirstName, req.LastName, req.DateOfBirth, req.Gender, req.Email, req.Password, req.Nickname); !valid {
+		log.Println("error:", errorPosition, ", ", valid)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string][]string{

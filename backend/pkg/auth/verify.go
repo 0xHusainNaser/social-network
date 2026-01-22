@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"encoding/json"
 	"fmt"
 	"log"
 	"math/rand"
@@ -18,8 +17,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req global.VerifyRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		JsonResponse(w, "Verify", "Invalid JSON", http.StatusBadRequest)
+	if err := JsonRequest(w, r, "Verify", &req); err != nil {
 		return
 	}
 
@@ -73,9 +71,8 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req global.ResendCodeRequest
-
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		JsonResponse(w, "Resend", "Invalid JSON", http.StatusBadRequest)
+	if err := JsonRequest(w, r, "Resend", &req); err != nil {
+		return
 	}
 
 	global.Mu.Lock()

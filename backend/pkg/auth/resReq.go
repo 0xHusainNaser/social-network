@@ -12,3 +12,11 @@ func JsonResponse(w http.ResponseWriter, path string, message string, code int) 
 		path: message,
 	})
 }
+
+func JsonRequest(w http.ResponseWriter, r *http.Request, path string, req any) error {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		JsonResponse(w, path, "Invalid JSON", http.StatusBadRequest)
+		return err
+	}
+	return nil
+}
