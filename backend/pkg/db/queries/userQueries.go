@@ -71,3 +71,26 @@ func AddProfileAvatar(username, image string) error {
 	_, err := global.DB.Exec("UPDATE users SET avatar = (?) WHERE username = (?)", image, username)
 	return err
 }
+
+func GetUserProfile(userID int) (global.Profile, error) {
+	var profile global.Profile
+	query := "SELECT user_id, username, first_name, last_name, COALESCE(strftime('%Y-%m-%d', date_of_birth), '') AS date_of_birth, gender, email, COALESCE(strftime('%Y-%m-%d', created_at), '') AS created_at, COALESCE(avatar, '') AS avatar, COALESCE(nickname, '') AS nickname, COALESCE(bio, '') AS bio FROM users WHERE user_id = ?"
+	err := global.DB.QueryRow(query, userID).Scan(
+		&profile.ID,
+		&profile.Username,
+		&profile.FirstName,
+		&profile.LastName,
+		&profile.DateOfBirth,
+		&profile.Gender,
+		&profile.Email,
+		&profile.CreatedAt,
+		&profile.Avatar,
+		&profile.Nickname,
+		&profile.Bio,
+	)
+	log.Println("error:", err)
+	if err != nil {
+		return profile, err
+	}
+	return profile, nil
+}

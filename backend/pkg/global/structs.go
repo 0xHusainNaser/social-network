@@ -53,3 +53,17 @@ type ImageRequest struct {
 	MimeType string `json:"mimetype"`
 	Size     int64  `json:"size"`
 }
+
+type Profile struct {
+	ID          int
+	Username    string
+	FirstName   string
+	LastName    string
+	DateOfBirth string
+	Gender      string
+	Email       string
+	CreatedAt   string
+	Avatar      string
+	Nickname    string
+	Bio         string
+}

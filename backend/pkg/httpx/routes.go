@@ -3,6 +3,7 @@ package httpx
 import (
 	"net/http"
 	"social-network/pkg/auth"
+	"social-network/pkg/users"
 )
 
 func Routes() {
@@ -11,4 +12,6 @@ func Routes() {
 	http.HandleFunc("/api/verify", auth.VerifyHandler)
 	http.HandleFunc("/api/image", auth.ImageHandler)
 	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
+
+	http.HandleFunc("/api/profile", users.ProfileHandler)
 }
