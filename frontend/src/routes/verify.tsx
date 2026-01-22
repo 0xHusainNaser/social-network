@@ -2,14 +2,20 @@ import { useState } from "react";
 import { verifyreq } from "../api/auth";
 import OnClickBtn from "../components/onClickButton";
 import TextInput from "../components/textInput";
+import LinkButton from "../components/linkButton";
+import { Navigate, useSearchParams } from "react-router-dom";
 
-interface VerifyProps {
-  email?: string;
-  onVerify?: () => void;
-  onBack?: () => void;
-}
-
-const Verify = ({ email = "", onBack }: VerifyProps) => {
+// interface VerifyProps {
+//   email?: string;
+//   onVerify?: () => void;
+// }
+// { email = ""}: VerifyProps
+const Verify = () => {
+  const [emailParam, ] = useSearchParams();
+  let email = emailParam.get("email")
+  if (!email || email === "") {
+    return <Navigate to="/register"/>
+  }
   const [verifyToken, setVerifyToken] = useState("");
   return (
     <>
@@ -25,7 +31,7 @@ const Verify = ({ email = "", onBack }: VerifyProps) => {
         func={() => verifyreq(verifyToken, email)}
       />
       <OnClickBtn heading="Send Code Again" />
-      <OnClickBtn func={onBack} heading="Back to Register"/>
+      <LinkButton heading="Back to Register" path="/register"/>
     </>
   );
 };

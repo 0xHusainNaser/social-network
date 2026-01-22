@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { loginReq } from "../api/auth";
-import Register from "./register.tsx";
 import TextInput from "../components/textInput.tsx";
+import OnClickBtn from "../components/onClickButton.tsx";
+import LinkButton from "../components/linkButton.tsx";
 
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [showRegister, setShowRegister] = useState(false);
-
-  if (showRegister) {
-    return <Register onBack={() => setShowRegister(false)} />;
-  }
 
   return (
     <>
@@ -31,19 +27,12 @@ const Login = () => {
           required={true}
         />
         <hr />
-        <button
+        <OnClickBtn
           type="submit"
-          onClick={() => loginReq(username, password)}
-          className="mt-3 active:scale-95 hover:opacity-80 transition duration-1000"
-        >
-          Sign in
-        </button>
-        <button
-          onClick={() => setShowRegister(true)}
-          className="ml-4 active:scale-95 hover:opacity-80 transition duration-300"
-        >
-          Register
-        </button>
+          heading="Sign in"
+          func={() => loginReq(username, password)}
+        />
+      <LinkButton heading="Register" path="/register" />
       </form>
     </>
   );

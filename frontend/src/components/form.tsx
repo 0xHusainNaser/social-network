@@ -3,14 +3,14 @@ import { useState } from "react";
 interface Props {
   heading: string;
   inputs: string[];
-  callback: (feilds: string[]) => void;
+  callback: (fields: string[]) => void;
 }
 
 const TextForm = ({ heading, inputs, callback }: Props) => {
-  const [feilds, setFeilds] = useState({});
+  const [fields, setFields] = useState({});
 
-  const updateFeild = (key: string, value: string) => {
-    setFeilds((prev) => ({ ...prev, [key]: value }));
+  const updateField = (key: string, value: string) => {
+    setFields((prev) => ({ ...prev, [key]: value }));
   };
   return (
     <>
@@ -26,7 +26,7 @@ const TextForm = ({ heading, inputs, callback }: Props) => {
                   input.toLocaleLowerCase() === "password" ? "password" : "text"
                 }
                 id={input}
-                onChange={(e) => updateFeild(input, e.target.value)}
+                onChange={(e) => updateField(input, e.target.value)}
                 className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none"
               />
               <hr />
@@ -34,7 +34,7 @@ const TextForm = ({ heading, inputs, callback }: Props) => {
           );
         })}
         <button
-          onClick={() => callback(Object.values(feilds))}
+          onClick={() => callback(Object.values(fields))}
           className="mt-3 active:scale-95 hover:opacity-80 transition duration-1000"
         >
           Submit

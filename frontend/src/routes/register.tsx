@@ -3,15 +3,14 @@ import { useState } from "react";
 import { sendRegReq } from "../api/auth";
 import TextInput from "../components/textInput";
 import SelectInput from "../components/selectInput";
-import Verify from "./verify.tsx";
+// import Verify from "./verify.tsx";
 import ImageInput from "../components/imageInput.tsx";
 import OnClickBtn from "../components/onClickButton.tsx";
+import LinkButton from "../components/linkButton.tsx";
+import { useNavigate } from "react-router-dom";
 
-interface RegisterProps {
-  onBack?: () => void;
-}
 
-const Register = ({ onBack }: RegisterProps) => {
+const Register = () => {
   // const cookie = Cookies.get()
   const [nickName, setNickName] = useState("");
   const [username, setUsername] = useState("");
@@ -22,6 +21,7 @@ const Register = ({ onBack }: RegisterProps) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [image, setImage] = useState<File | undefined>(undefined);
+  const navigate = useNavigate();
 
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -30,17 +30,16 @@ const Register = ({ onBack }: RegisterProps) => {
     Female: "female",
   };
 
-  const [showVerify, setShowVerify] = useState(false);
+  // const [showVerify, setShowVerify] = useState(false);
 
-  if (showVerify) {
-    return (
-      <Verify
-        onVerify={() => setShowVerify(false)}
-        onBack={() => setShowVerify(false)}
-        email={email}
-      />
-    );
-  }
+  // if (showVerify) {
+  //   return (
+  //     <Verify
+  //       onVerify={() => setShowVerify(false)}
+  //       email={email}
+  //     />
+  //   );
+  // }
 
   const send = async (
     username: string,
@@ -71,7 +70,8 @@ const Register = ({ onBack }: RegisterProps) => {
         setErrors(errs.error);
       } else {
         setErrors([]);
-        setShowVerify(true);
+        navigate("/verify?email="+email)
+        // setShowVerify(true);
       }
     }
   };
@@ -170,8 +170,7 @@ const Register = ({ onBack }: RegisterProps) => {
           );
         }}
       />
-
-      <OnClickBtn heading="Back to Login" func={onBack} />
+      <LinkButton heading="back to login" path="/" />
     </form>
   );
 };

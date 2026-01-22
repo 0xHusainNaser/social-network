@@ -1,6 +1,3 @@
-import "moment";
-import moment from "moment";
-
 export const IsValidUsername = (username: string) =>
   !username.includes(" ") && username.length >= 3 && username.length <= 20;
 
@@ -52,12 +49,15 @@ export const IsValidEmail = (email: string) => {
   return regex.test(email);
 };
 
-export const isValidDate = (date: string) => {
+export const isValidDate = (date: string): boolean => {
+  const input = new Date(date);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   return (
-    moment(date, "YYYY-MM-DD", true).isValid() &&
-    moment(moment.now(), "YYYY-MM-DD").isBefore(
-      moment(date, "YYYY-MM-DD", true),
-    )
+    !isNaN(input.getTime()) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    input < today
   );
 };
 

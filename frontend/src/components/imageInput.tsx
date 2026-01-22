@@ -22,7 +22,7 @@ const ImageInput = ({type, heading, hook, errors, required} : Props) => {
           type="file"
           id={type}
           onChange={(e) => hook(e.target.files?.[0])}
-          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width"
+          className="m-3 border-black border-3 bg-gray-300 text-gray-800 p-1 outline-none proper-width hover:cursor-pointer"
           required={required}
           accept="image/*"
         />

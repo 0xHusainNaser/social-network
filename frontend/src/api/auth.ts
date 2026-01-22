@@ -41,7 +41,7 @@ export const validateReq = (
     nickName: nickName === "" ? true : IsValidName(nickName),
     firstName: IsValidName(firstName),
     lastName: IsValidName(lastName),
-    dateOfBirth: true, // isValidDate(dateOfBirth), //! FIX THIS
+    dateOfBirth: isValidDate(dateOfBirth),
     gender: IsValidGender(gender),
     email: IsValidEmail(email),
     password: IsValidPassword(password),
@@ -110,7 +110,7 @@ export const registerReq = async (
     firstName,
     lastName,
     email,
-  ].map((item) => item.trim());
+  ].map((item) => item.trim().toLowerCase());
   const body = {
     username,
     nickName,
@@ -123,10 +123,7 @@ export const registerReq = async (
     image,
   };
 
-  if (image) {
-    console.log("THE OUTPUT OF IMAGE -",await imageReq(image, username, "profile"));
-  }
-
+  
   console.log("sent", body);
   const res = await fetch("/api/register", {
     method: "POST",
@@ -134,6 +131,10 @@ export const registerReq = async (
     body: JSON.stringify(body),
     credentials: "include",
   });
+  
+  if (image) {
+    console.log("THE OUTPUT OF IMAGE -",await imageReq(image, username, "profile"));
+  }
 
   if (!res.ok) {
     console.log("failed request -", res.status);
@@ -156,7 +157,7 @@ const imageReq = async (image:File, username:string, type:string) => {
   imageData.append("image", image);
   console.log("sent", imageData);
 
-  const res = await fetch("/api/register", {
+  const res = await fetch("/api/image", {
     method: "POST",
     body: imageData,
     credentials: "include",

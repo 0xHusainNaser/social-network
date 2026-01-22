@@ -40,6 +40,52 @@ button {
   max-height: 90vh;
 }
 
+a {
+  text-decoration: none;
+}
+
+.cta-link {
+  border: 0px;
+  border-radius: 8px;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  margin-top: calc(var(--spacing) * 3);
+  margin-inline: calc(var(--spacing) * 3);
+  appearance: button;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  opacity: 1;
+  font: inherit;
+  box-sizing: border-box;
+  margin: 0;
+  text-align: center;
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  transition: border-color 0.25s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cta-link:hover {
+    opacity: 0.8;
+  color: inherit;
+
+}
+
 /* input {
   background-color: rgb(60, 7, 7);
 } */
