@@ -15,22 +15,15 @@ import (
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		// http.Error(w, "Method not allowed", http.StatusBadRequest)
-		// JsonResponse(w, "error", "Method not allowed", "login", http.StatusBadRequest)
+		JsonResponse(w, "Register", "Method not allowed", http.StatusBadRequest)
 		return
 	}
 	var req global.RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		// http.Error(w, "Invalid JSON", http.StatusBadRequest)
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{
-			"Register": err.Error(),
-		})
+		JsonResponse(w, "Register", "Invalid JSON", http.StatusInternalServerError)
 		return
 	}
-	log.Printf("regesterReq:%#v\n", req)
+	// log.Printf("regesterReq:%#v\n", req)
 
 	if errorPosition, valid := IsValid(req.Username, req.FirstName, req.LastName, req.DateOfBirth, req.Gender, req.Email, req.Password, req.Nickname); !valid {
 		w.Header().Set("Content-Type", "application/json")
@@ -38,27 +31,20 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string][]string{
 			"error": []string{errorPosition},
 		})
+		// JsonResponse(w, "error", errerrorPosition, http.StatusBadRequest)
 		return
 	}
 
 	exists, message, err := queries.CheckUserExists(req.Username, req.Email)
 	if err != nil {
 		log.Println("Database error:", err)
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{
-			"Register": "Database error",
-		})
+		JsonResponse(w, "Register", "Database error", http.StatusInternalServerError)
 		return
 	}
 
 	if exists {
 		log.Println("backend register:", message)
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{
-			"Register": message,
-		})
+		JsonResponse(w, "Register", message, http.StatusBadRequest)
 		return
 	}
 
@@ -93,9 +79,5 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
-		"Register": "Token sent successfully",
-	})
+	JsonResponse(w, "Register", "Token sent successfully", http.StatusOK)
 }

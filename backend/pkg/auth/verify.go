@@ -13,15 +13,13 @@ import (
 
 func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		log.Println("error1")
-		// JsonResponse(w, "error", "Method not allowed", "verify", http.StatusMethodNotAllowed)
+		JsonResponse(w, "Verify", "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	var req global.VerifyRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		// JsonResponse(w, "error", "Invalid JSON", "verify", http.StatusBadRequest)
-		log.Println("error2:", err)
+		JsonResponse(w, "Verify", "Invalid JSON", http.StatusBadRequest)
 		return
 	}
 
@@ -31,29 +29,22 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	// log.Printf("penVer:%#v:",global.PendingUsers)
 
 	if !exists {
-		log.Println("1:", pending)
-		log.Println("2:", exists)
-		log.Println("3:", req.Email)
-		log.Println("error3")
-		// JsonResponse(w, "error", "No pending verification", "verify", http.StatusBadRequest)
+		JsonResponse(w, "Verify", "No pending verification", http.StatusBadRequest)
 		return
 	}
 
 	if time.Now().After(pending.Expires) {
-		log.Println("error4")
-		// JsonResponse(w, "error", "Verification code expired", "verify", http.StatusBadRequest)
+		JsonResponse(w, "Verify", "Verification code expired", http.StatusBadRequest)
 		return
 	}
 
 	if pending.Token != req.Token {
-		log.Println("error5")
-		// JsonResponse(w, "error", "Invalid verification code", "verify", http.StatusBadRequest)
+		JsonResponse(w, "Verify", "Invalid verification code", http.StatusBadRequest)
 		return
 	}
 	log.Println("nickname:", pending.Nickname)
 	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname); err != nil {
 		log.Println("Register Error:", err)
-		// log.Println("error6")
 		return
 	}
 
@@ -73,25 +64,18 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	delete(global.PendingUsers, req.Email)
 	global.Mu.Unlock()
 
-	// JsonResponse(w, "ok", "Email verified and account created", "verify", http.StatusOK)
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
-		"Verify": "Email verified and account created",
-	})
+	JsonResponse(w, "Verify", "Email verified and account created", http.StatusOK)
 }
 
 func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		// JsonResponse(w, "error", "Method not allowed", "resend", http.StatusMethodNotAllowed)
-		return
+		JsonResponse(w, "Resend", "Method not allowed", http.StatusMethodNotAllowed)
 	}
 
 	var req global.ResendCodeRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		// JsonResponse(w, "error", "Invalid request", "resend", http.StatusBadRequest)
-		return
+		JsonResponse(w, "Resend", "Invalid JSON", http.StatusBadRequest)
 	}
 
 	global.Mu.Lock()
@@ -99,13 +83,13 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Unlock()
 
 	if !exists {
-		// JsonResponse(w, "error", "Email not found. Please register again.", "resend", http.StatusBadRequest)
+		JsonResponse(w, "Resend", "Email not found. Please register again.", http.StatusBadRequest)
 		return
 	}
 
-	rand.New(rand.NewSource(time.Now().UnixNano()))
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 
-	token := fmt.Sprintf("%04d", rand.Intn(10000))
+	token := fmt.Sprintf("%04d", rng.Intn(10000))
 	expiry := time.Now().Add(90 * time.Second)
 
 	pending.Token = token
@@ -116,9 +100,9 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Unlock()
 
 	if err := SendVerificationEmail(req.Email, token); err != nil {
-		// JsonResponse(w, "error", err.Error(), "resend", http.StatusInternalServerError)
+		JsonResponse(w, "Resend", err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	// JsonResponse(w, "ok", "New verification code sent", "resend", http.StatusOK)
+	JsonResponse(w, "Resend", "New verification code sent", http.StatusOK)
 }

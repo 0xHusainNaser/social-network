@@ -10,20 +10,13 @@ import (
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		// http.Error(w, "Method not allowed", http.StatusBadRequest)
-		// JsonResponse(w, "error", "Method not allowed", "login", http.StatusBadRequest)
+		JsonResponse(w, "Login", "Method not allowed", http.StatusBadRequest)
 		return
 	}
 
 	var req global.LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		// http.Error(w, "Invalid JSON", http.StatusBadRequest)
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{
-			"error": err.Error(),
-		})
+		JsonResponse(w, "Login", "Invalid JSON", http.StatusInternalServerError)
 		return
 	}
 
@@ -55,21 +48,14 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	// JsonResponse(w, "ok", "User login successfully", "login", http.StatusOK)
 
-	log.Printf("loginReq:%#v\n", req)
+	// log.Printf("loginReq:%#v\n", req)
 	userId, err := queries.CheckCredintial(req.Username, req.Password)
 	if err != nil {
-		log.Println("error login:", err)
+		JsonResponse(w, "Login", "Invalid credentials", http.StatusBadRequest)
 		return
 	}
 	log.Println("userId:", userId)
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
-		"username": req.Username,
-		"password": req.Password,
-	})
+	JsonResponse(w, "Login", "User Login Sucssefully", http.StatusOK)
 
-	// log.Println("user: ", req.Username)
-	// log.Println("password: ", req.Password)
 }

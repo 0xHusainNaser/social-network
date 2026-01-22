@@ -10,4 +10,5 @@ func Routes() {
 	http.HandleFunc("/api/register", auth.RegisterHandler)
 	http.HandleFunc("/api/verify", auth.VerifyHandler)
 	http.HandleFunc("/api/image", auth.ImageHandler)
+	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
 }
