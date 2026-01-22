@@ -33,6 +33,7 @@ button {
 .proper-width {
   min-width: 365px;
   max-width: 365px;
+  resize: vertical;
 }
 
 .form-proper-height {

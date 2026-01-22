@@ -8,7 +8,7 @@ import ImageInput from "../components/imageInput.tsx";
 import OnClickBtn from "../components/onClickButton.tsx";
 import LinkButton from "../components/linkButton.tsx";
 import { useNavigate } from "react-router-dom";
-
+import TextAreaInput from "../components/textAreaInput.tsx";
 
 const Register = () => {
   // const cookie = Cookies.get()
@@ -21,6 +21,7 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [image, setImage] = useState<File | undefined>(undefined);
+  const [bio, setBio] = useState("");
   const navigate = useNavigate();
 
   const [errors, setErrors] = useState<string[]>([]);
@@ -51,6 +52,7 @@ const Register = () => {
     email: string,
     password: string,
     image: File | undefined,
+    bio: string,
   ) => {
     const errs = await sendRegReq(
       username,
@@ -62,6 +64,7 @@ const Register = () => {
       email,
       password,
       image,
+      bio,
     );
     if (Array.isArray(errs)) {
       setErrors(errs);
@@ -70,7 +73,7 @@ const Register = () => {
         setErrors(errs.error);
       } else {
         setErrors([]);
-        navigate("/verify?email="+email)
+        navigate("/verify?email=" + email);
         // setShowVerify(true);
       }
     }
@@ -145,6 +148,8 @@ const Register = () => {
         required={true}
       ></TextInput>
 
+      <TextAreaInput type="bio" heading="Bio" hook={setBio} errors={errors} />
+
       <ImageInput
         type="image"
         heading="Avatar"
@@ -167,6 +172,7 @@ const Register = () => {
             email,
             password,
             image,
+            bio,
           );
         }}
       />

@@ -1,4 +1,5 @@
 import {
+  isValidBio,
   isValidDate,
   IsValidEmail,
   IsValidGender,
@@ -35,6 +36,7 @@ export const validateReq = (
   email: string,
   password: string,
   image: File | undefined,
+  bio: string
 ) => {
   const validators: Record<string, boolean> = {
     username: IsValidUsername(username),
@@ -46,6 +48,7 @@ export const validateReq = (
     email: IsValidEmail(email),
     password: IsValidPassword(password),
     image: isValidImage(image),
+    bio: isValidBio(bio)
   };
   for (const k of Object.keys(validators)) {
     if (validators[k]) {
@@ -65,6 +68,7 @@ export const sendRegReq = async (
   email: string,
   password: string,
   image: File | undefined,
+  bio: string
 ) => {
   const validators = validateReq(
     username,
@@ -76,6 +80,7 @@ export const sendRegReq = async (
     email,
     password,
     image,
+    bio
   );
   return validators.length > 0
     ? validators
@@ -89,6 +94,7 @@ export const sendRegReq = async (
         email,
         password,
         image,
+        bio,
       );
 };
 
@@ -102,6 +108,7 @@ export const registerReq = async (
   email: string,
   password: string,
   image: File | undefined,
+  bio: string
 ) => {
   // we have to add also (avatar,About me)
   [username, nickName, firstName, lastName, email] = [

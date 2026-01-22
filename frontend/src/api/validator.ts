@@ -84,3 +84,7 @@ export const isValidImage = (file: File | undefined) => {
   console.log(actualType,"-", nameType, actualType === nameType);
   return actualType === nameType;
 };
+
+export const isValidBio = (bio:string) => {
+  return bio.length <= 100
+}

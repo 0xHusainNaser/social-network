@@ -30,7 +30,10 @@ const Login = () => {
         <OnClickBtn
           type="submit"
           heading="Sign in"
-          func={() => loginReq(username, password)}
+          func={(e) => {
+            e.preventDefault();
+            loginReq(username, password);
+          }}
         />
       <LinkButton heading="Register" path="/register" />
       </form>
