@@ -1,24 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ProfileReq } from "../api/profile";
 import NavRibbon from "../components/navRibbon";
 import InformationTable from "../components/informationTable";
 
 const Home = () => {
-  const [request, ] = useState(false);
-  const first = useRef(true);
-
   const [data, setData] = useState({});
 
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    ProfileReq().then((data) => {
-      console.log(data);
-      setData(data);
-    });
-  }, [request]);
+  ProfileReq().then((data) => {
+    console.log(data);
+    setData(data);
+  });
 
   return (
     <>
