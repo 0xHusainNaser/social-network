@@ -86,5 +86,5 @@ export const isValidImage = (file: File | undefined) => {
 };
 
 export const isValidBio = (bio:string) => {
-  return bio.length <= 100
+  return bio.length <= 500
 }

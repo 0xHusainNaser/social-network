@@ -3,15 +3,23 @@ import { loginReq } from "../api/auth";
 import TextInput from "../components/textInput.tsx";
 import OnClickBtn from "../components/onClickButton.tsx";
 import LinkButton from "../components/linkButton.tsx";
+import FormError from "../components/formError.tsx";
+import { Navigate } from "react-router-dom";
 
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [result, setResult] = useState<string[]>([])
+
+  if (result[0] === "User Login Sucssefully") {
+    return <Navigate to="/" />;
+  }
 
   return (
     <>
-      <form className="border-2 p-6 rounded-xl text-3xl">
+      <form className="border-2 p-6 rounded-xl text-3xl max-w-159 m-8">
         <div className=" mb-3">login</div>
+        <FormError type="Invalid credentials" errors={result} className="border-3 mb-1 rounded-sm" />
         <hr />
         <TextInput
           type="username"
@@ -30,9 +38,10 @@ const Login = () => {
         <OnClickBtn
           type="submit"
           heading="Sign in"
-          func={(e) => {
+          func={async (e) => {
             e.preventDefault();
-            loginReq(username, password);
+            const data = await loginReq(username, password);
+            setResult([data["Login"]])
           }}
         />
       <LinkButton heading="Register" path="/register" />

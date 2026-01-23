@@ -20,7 +20,7 @@ const TextAreaInput = ({
       <div className="flex items-center justify-between">
         <label htmlFor={type}>
           {heading}
-          {required ? <span className="text-red-600"> *</span> : ""}:
+          {required ? <span className="text-red-600"> *</span> : " "}:
           <FormError errors={errors} type={type} heading={heading} />
         </label>
         <textarea

@@ -10,7 +10,7 @@ const OnClickBtn = ({ func, heading, type = "button" }: Props) => {
       <button
         type={type}
         onClick={func}
-        className="mt-3 mx-3 active:scale-95 hover:opacity-80 transition duration-300"
+        className="m-3 active:scale-95 hover:opacity-80 transition duration-300"
       >
         {heading}
       </button>

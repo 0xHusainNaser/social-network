@@ -80,7 +80,7 @@ const Register = () => {
   };
 
   return (
-    <form className="border-2 p-6 rounded-xl text-3xl form-proper-height">
+    <form className="border-2 p-6 rounded-xl text-3xl form-proper-height max-w-159 m-8">
       <h2 className="mb-3">Register</h2>
       <hr />
 
@@ -176,7 +176,7 @@ const Register = () => {
           );
         }}
       />
-      <LinkButton heading="back to login" path="/" />
+      <LinkButton heading="back to login" path="/login" />
     </form>
   );
 };

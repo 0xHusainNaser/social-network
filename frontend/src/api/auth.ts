@@ -191,7 +191,11 @@ export const verifyreq = async (token: string, email: string) => {
     body: JSON.stringify({ email, token }),
     credentials: "include",
   });
-
-  const data = await res.json();
-  console.log("verifyRes:", data);
+  try {
+    const data = await res.json();
+    console.log("verifyRes:", data);
+    return data
+  } catch {
+    
+  }
 };

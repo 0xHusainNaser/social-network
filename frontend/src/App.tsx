@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom"
 import Login from "./routes/login.tsx";
 import Register from "./routes/register.tsx";
 import Verify from "./routes/verify.tsx";
+import Home from "./routes/home.tsx";
 // import TextForm from "./components/form.tsx";
 // import App from './App.tsx'
 
@@ -13,14 +14,15 @@ const App = () => {
 
   return (
     <Routes>
-      <Route path="/" element={<Login />}></Route>
+      <Route path="/" element={<Home />}></Route>
+      <Route path="/login" element={<Login />}></Route>
       <Route path="/register" element={<Register />}></Route>
       <Route path="/verify" element={<Verify />}></Route> {/*maybe we can make this not in a route?*/}
       <Route path="*" element={<div>404 - page not found</div>} />
     </Routes>
 
-    // <div>
-    //   <Login />
+// <div>
+//   <Login />
 
     //   {/* <Verify></Verify> */}
     //   <br></br>
