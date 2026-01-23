@@ -67,3 +67,9 @@ type Profile struct {
 	Nickname    string
 	Bio         string
 }
+
+type SessionToken struct {
+	UserID int
+	Token string
+	Expires string
+}

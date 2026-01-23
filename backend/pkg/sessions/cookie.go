@@ -11,7 +11,7 @@ func SetCookie(w http.ResponseWriter, token string, expiry time.Time) {
 		Value:    token,
 		Path:     "/",
 		Expires:  expiry,
-		HttpOnly: true,
+		// HttpOnly: true,
 		Secure:   false,
 	})
 }

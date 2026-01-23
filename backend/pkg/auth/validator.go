@@ -8,7 +8,7 @@ import (
 	"unicode"
 )
 
-func IsValid(username, firstName, lastName, dateOfBirth, gender, email, password, nickname string) (string, bool) {
+func IsValid(username, firstName, lastName, dateOfBirth, gender, email, password, nickname, bio string) (string, bool) {
 	if !IsValidUsername(username) {
 		return "username", false
 	}
@@ -34,6 +34,9 @@ func IsValid(username, firstName, lastName, dateOfBirth, gender, email, password
 		if len(nickname) < 3 || len(nickname) > 20 || strings.Contains(nickname, " ") {
 			return "nickName", false
 		}
+	}
+	if len(bio) > 500 {
+		return "bio", false
 	}
 	return "", true
 }

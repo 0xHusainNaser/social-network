@@ -49,15 +49,15 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 
 	if len(pending.Image.Image) > 0 {
 		avatarPath, err := SaveImageToDisk(pending.Image)
-		avatarPathModyfied := strings.Split(string(avatarPath), "/")[1]
-		i := strings.LastIndex(avatarPathModyfied, ".")
+		avatarPathModified := strings.Split(string(avatarPath), "/")[1]
+		i := strings.LastIndex(avatarPathModified, ".")
 		if i != -1 {
-			avatarPathModyfied = avatarPathModyfied[:i]
+			avatarPathModified = avatarPathModified[:i]
 		}
 		if err != nil {
 			log.Println("Profile avatar save error:", err)
 		} else {
-			if err := queries.AddProfileAvatar(pending.Username, avatarPathModyfied); err != nil {
+			if err := queries.AddProfileAvatar(pending.Username, avatarPathModified); err != nil {
 				log.Println("Profile avatar db error:", err)
 			}
 		}

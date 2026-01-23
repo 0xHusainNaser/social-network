@@ -11,7 +11,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [result, setResult] = useState<string[]>([])
 
-  if (result[0] === "User Login Sucssefully") {
+  if (result[0] === "User Login Successfully") {
     return <Navigate to="/" />;
   }
 

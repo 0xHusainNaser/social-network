@@ -29,7 +29,7 @@ func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, pa
 	return err
 }
 
-func CheckCredintial(username, password string) (int, error) {
+func CheckCredential(username, password string) (int, error) {
 	var userId int
 	var hashedPassword string
 	err := global.DB.QueryRow("SELECT user_id, password_hash FROM users WHERE username = ?", strings.ToLower(username)).Scan(&userId, &hashedPassword)

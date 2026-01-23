@@ -8,8 +8,23 @@ import (
 )
 
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	userId := 1 // here should get it from the session
-	profile, err := queries.GetUserProfile(userId)
+	cookie, err := r.Cookie("session")
+	if err != nil {
+		auth.JsonResponse(w, "Profile", "Cannot Get User Cookie", http.StatusUnauthorized)
+		return
+	}
+
+	session, err := queries.GetSessionByToken(cookie.Value)
+	if err != nil {
+		if err.Error() == "Expired Session Deleted" {
+			auth.JsonResponse(w, "Profile", "Expired Session Token", http.StatusUnauthorized)
+			// ! HANDLE EXPIRED SESSION
+		}
+		auth.JsonResponse(w, "Profile", "Cannot Get Token Information", http.StatusUnauthorized)
+		return
+	}
+
+	profile, err := queries.GetUserProfile(session.UserID)
 	if err != nil {
 		auth.JsonResponse(w, "Profile", "Cannot Get User Information", http.StatusInternalServerError)
 		return

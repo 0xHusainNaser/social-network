@@ -128,6 +128,7 @@ export const registerReq = async (
     password,
     email,
     image,
+    bio,
   };
 
   

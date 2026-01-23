@@ -46,7 +46,7 @@ const Verify = () => {
   }
 
   if (errors[0] === "success") {
-    return <Navigate to="/" />;
+    return <Navigate to="/login" />;
   }
 
 
