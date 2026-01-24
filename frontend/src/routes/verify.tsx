@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { verifyreq } from "../api/auth";
-import OnClickBtn from "../components/onClickButton";
-import TextInput from "../components/textInput";
-import LinkButton from "../components/linkButton";
+import OnClickBtn from "../components/buttons/onClickButton";
+import TextInput from "../components/inputs/textInput";
+import LinkButton from "../components/buttons/linkButton";
 import { Navigate, useSearchParams } from "react-router-dom";
 
 const sendFunc = async (
@@ -30,16 +30,16 @@ const Verify = () => {
 
   const [emailParam] = useSearchParams();
   const [verifyToken, setVerifyToken] = useState("");
-  const [errors, setErrors] = useState<string[]>([])
+  const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    sendFunc(verifyToken, email, setErrors)
-  }, [send])
-  
+    sendFunc(verifyToken, email, setErrors);
+  }, [send]);
+
   let email = emailParam.get("email") || "";
   if (!email || email === "") {
     return <Navigate to="/register" />;
@@ -48,7 +48,6 @@ const Verify = () => {
   if (errors[0] === "success") {
     return <Navigate to="/login" />;
   }
-
 
   return (
     <div className="m-10">

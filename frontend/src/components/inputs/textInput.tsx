@@ -1,4 +1,4 @@
-import FormError from "./formError";
+import FormError from "../formError";
 
 interface Props {
   type: string;

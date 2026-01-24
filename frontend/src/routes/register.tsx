@@ -1,14 +1,14 @@
 // import Cookies from "js-cookie";
 import { useState } from "react";
 import { sendRegReq } from "../api/auth";
-import TextInput from "../components/textInput";
-import SelectInput from "../components/selectInput";
+import TextInput from "../components/inputs/textInput";
+import SelectInput from "../components/inputs/selectInput";
 // import Verify from "./verify.tsx";
-import ImageInput from "../components/imageInput.tsx";
-import OnClickBtn from "../components/onClickButton.tsx";
-import LinkButton from "../components/linkButton.tsx";
+import ImageInput from "../components/inputs/imageInput.tsx";
+import OnClickBtn from "../components/buttons/onClickButton.tsx";
+import LinkButton from "../components/buttons/linkButton.tsx";
 import { useNavigate } from "react-router-dom";
-import TextAreaInput from "../components/textAreaInput.tsx";
+import TextAreaInput from "../components/inputs/textAreaInput.tsx";
 
 const Register = () => {
   // const cookie = Cookies.get()
