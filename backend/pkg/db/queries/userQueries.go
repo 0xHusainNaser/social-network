@@ -72,6 +72,14 @@ func AddProfileAvatar(username, image string) error {
 	return err
 }
 
+func GetUsernameByID(userId int) (string, error) {
+	var username string
+	if err := global.DB.QueryRow("SELECT username FROM users WHERE user_id = ?", userId).Scan(&username); err != nil {
+		return "", err
+	}
+	return username, nil
+}
+
 func GetUserProfile(userID int) (global.Profile, error) {
 	var profile global.Profile
 	query := "SELECT user_id, username, first_name, last_name, COALESCE(strftime('%Y-%m-%d', date_of_birth), '') AS date_of_birth, gender, email, COALESCE(strftime('%Y-%m-%d', created_at), '') AS created_at, COALESCE(avatar, '') AS avatar, COALESCE(nickname, '') AS nickname, COALESCE(bio, '') AS bio FROM users WHERE user_id = ?"

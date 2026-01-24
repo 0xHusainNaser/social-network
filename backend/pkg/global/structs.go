@@ -80,3 +80,14 @@ type CreatePostRequest struct {
 	Categories []string `json:"categories"`
 	Privacy    string   `json:"privacy"`
 }
+
+type PublicPosts struct {
+	Username  string
+	Title     string
+	Content   string
+	Image     string
+	CreatedAt string
+	// Comments []string
+	// Likes    int
+	// DisLikes int
+}

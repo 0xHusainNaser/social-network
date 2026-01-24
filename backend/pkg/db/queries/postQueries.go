@@ -3,12 +3,13 @@ package queries
 import (
 	"database/sql"
 	"social-network/pkg/global"
+	"strings"
 )
 
 func InsertPost(userId, groupId int, title, content, image, privacy string) (error, string, bool) {
 	var err error
 	var privacyLevel int
-	// privacyLevel := 0
+	privacy = strings.ToLower(strings.TrimSpace(privacy))
 	if privacy != "" {
 		switch privacy {
 		case "public":
@@ -44,4 +45,26 @@ func InsertPost(userId, groupId int, title, content, image, privacy string) (err
 		return err, "Inserting Post", false
 	}
 	return nil, "", true
+}
+
+func GetAllPublicPosts() ([]global.PublicPosts, error) {
+	rows, err := global.DB.Query("SELECT u.username, p.header, p.body, COALESCE(p.image, '') AS image,p.created_at FROM posts p JOIN users u ON u.user_id = p.user_id WHERE p.privacy_level = 0 AND p.group_id IS NULL ORDER BY p.post_id DESC")
+	if err != nil {
+		return []global.PublicPosts{}, err
+	}
+	defer rows.Close()
+
+	posts := make([]global.PublicPosts, 0)
+	for rows.Next() {
+		var post global.PublicPosts
+		if err := rows.Scan(&post.Username, &post.Title, &post.Content, &post.Image, &post.CreatedAt); err != nil {
+			return []global.PublicPosts{}, err
+		}
+		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return []global.PublicPosts{}, err
+	}
+	return posts, nil
 }

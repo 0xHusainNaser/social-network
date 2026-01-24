@@ -16,4 +16,5 @@ func Routes() {
 
 	http.HandleFunc("/api/profile", users.ProfileHandler)
 	http.HandleFunc("/api/createPost", posts.CreatePostHandler)
+	http.HandleFunc("/api/posts", posts.PostsHandler) // just for testing
 }
