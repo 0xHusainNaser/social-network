@@ -26,7 +26,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	token := sessions.GenerateToken(32)
-	expiry := time.Now().Add(14 * 24 * time.Hour)
+	expiry := time.Now().Add(14 * 24 * time.Hour) // ! should be no expire session (remove it after logout only)
 
 	// err = query.AddSession(userId, token, expiry)
 
@@ -44,7 +44,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	sessions.SetCookie(w, token, expiry)
 	err = queries.SetSession(userId, token, expiry.Format("2006-01-02"))
 	if err != nil {
-		log.Println("LoginHandler()", "- userID:", userId, "- token:", token , "- ERROR:", err)
+		log.Println("LoginHandler()", "- userID:", userId, "- token:", token, "- ERROR:", err)
 		JsonResponse(w, "Login", "Unable To Update DB", http.StatusInternalServerError)
 		return
 	}

@@ -1,0 +1,44 @@
+package queries
+
+import (
+	"database/sql"
+	"social-network/pkg/global"
+)
+
+func InsertPost(userId, groupId int, title, content, image, privacy string) (error, string, bool) {
+	var err error
+	privacyLevel := 0
+	if privacy != "" {
+		switch privacy {
+		case "private":
+			privacyLevel = 1
+		case "selected_users":
+			privacyLevel = 2
+		default:
+			return err, "Incorrect Privacy", false
+		}
+	}
+
+	groupValue := sql.NullInt64{Valid: false}
+	if groupId != 0 {
+		groupValue = sql.NullInt64{Int64: int64(groupId), Valid: true}
+	}
+
+	imageValue := sql.NullString{Valid: false}
+	if image != "" {
+		imageValue = sql.NullString{String: image, Valid: true}
+	}
+
+	if _, err = global.DB.Exec(
+		"INSERT INTO posts (user_id, group_id, header, body, image, privacy_level) VALUES (?, ?, ?, ?, ?, ?)",
+		userId,
+		groupValue,
+		title,
+		content,
+		imageValue,
+		privacyLevel,
+	); err != nil {
+		return err, "Inserting Post", false
+	}
+	return nil, "", true
+}

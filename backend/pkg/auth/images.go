@@ -81,7 +81,21 @@ func ImageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Type == "profile" {
+	if isProfile := TypeValidating(w, req); isProfile {
+		JsonResponse(w, "Image", "Profile image queued for verification", http.StatusOK)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "Image Saved Successfully",
+	})
+}
+
+func TypeValidating(w http.ResponseWriter, req global.ImageRequest) bool {
+	switch req.Type {
+	case "profile":
 		normalizedUsername := strings.ToLower(req.Username)
 		updatedPending := false
 		log.Printf("ImgPendingUsers:%#v\n", global.PendingUsers)
@@ -100,26 +114,16 @@ func ImageHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		global.Mu.Unlock()
 
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		json.NewEncoder(w).Encode(map[string]string{
-			"message": "Profile image queued for verification",
-		})
-		return
-	}
+		return true
+	case "post":
 
-	_, err = SaveImageToDisk(req)
-	if err != nil {
-		http.Error(w, "cannot save file", http.StatusInternalServerError)
-		return
+	case "comment":
+	default:
+		return false
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
-		"message": "Image Saved Successfully",
-		// "username": req.Username,
-		// "type":     req.Type,
-		// "path":     dstPath,
-	})
+	if _, err := SaveImageToDisk(req); err != nil {
+		JsonResponse(w, "Image", "cannot save file", http.StatusInternalServerError)
+		return false
+	}
+	return true
 }

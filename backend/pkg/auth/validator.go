@@ -108,3 +108,35 @@ func IsValidEmail(email string) bool {
 	re := regexp.MustCompile(regex)
 	return re.MatchString(email)
 }
+
+func IsValidPost(title, content string, categories []string) (string, bool) {
+	if !IsValidTitle(title) {
+		return "error title", false
+	}
+	if !IsValidContent(content) {
+		return "error Content", false
+	}
+	if !IsValidCategories(categories) {
+		return "error Categories", false
+	}
+	return "", true
+}
+
+func IsValidTitle(title string) bool {
+	if title == "" || len(title) > 50 {
+		return false
+	}
+	return true
+}
+
+func IsValidContent(content string) bool {
+	if content == "" || len(content) > 250 {
+		return false
+	}
+	return true
+}
+
+func IsValidCategories(categories []string) bool {
+	// should get the categories from the db (categories table must created)
+	return true
+}

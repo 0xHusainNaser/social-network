@@ -69,7 +69,14 @@ type Profile struct {
 }
 
 type SessionToken struct {
-	UserID int
-	Token string
+	UserID  int
+	Token   string
 	Expires string
+}
+
+type CreatePostRequest struct {
+	Title      string   `json:"title"`
+	Content    string   `json:"content"`
+	Categories []string `json:"categories"`
+	Privacy    string   `json:"privacy"`
 }
