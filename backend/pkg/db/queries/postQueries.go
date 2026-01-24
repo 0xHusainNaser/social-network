@@ -7,9 +7,12 @@ import (
 
 func InsertPost(userId, groupId int, title, content, image, privacy string) (error, string, bool) {
 	var err error
-	privacyLevel := 0
+	var privacyLevel int
+	// privacyLevel := 0
 	if privacy != "" {
 		switch privacy {
+		case "public":
+			privacyLevel = 0
 		case "private":
 			privacyLevel = 1
 		case "selected_users":
