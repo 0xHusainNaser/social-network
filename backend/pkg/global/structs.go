@@ -100,3 +100,21 @@ type UserPosts struct {
 	Privacy   int
 	CreatedAt string
 }
+
+type CreateCommentRequest struct {
+	PostID  int    `json:"postId"`
+	Content string `json:"content"`
+	Image   string `json:"image"`
+}
+
+type DeleteCommentRequest struct {
+	CommentId int `json:"commentId"`
+}
+
+type DeletePostRequest struct {
+	PostId int `json:"postId"`
+}
+
+type LikeRequest struct {
+	Like int `json:"like"`
+}

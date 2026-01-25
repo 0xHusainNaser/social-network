@@ -12,3 +12,8 @@ var (
 	PendingImages = make(map[string]ImageRequest)
 	Mu            sync.Mutex
 )
+
+const (
+	PostRecation    = "Post"
+	CommentReaction = "Comment"
+)

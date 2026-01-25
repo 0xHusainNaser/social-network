@@ -47,6 +47,11 @@ func InsertPost(userId, groupId int, title, content, image, privacy string) (err
 	return nil, "", true
 }
 
+func DeletePost(postId int) error {
+	_, err := global.DB.Exec("DELETE FROM posts WHERE post_id = ?", postId)
+	return err
+}
+
 func GetAllPublicPosts() ([]global.PublicPosts, error) {
 	rows, err := global.DB.Query("SELECT u.username, p.header, p.body, COALESCE(p.image, '') AS image,p.created_at FROM posts p JOIN users u ON u.user_id = p.user_id WHERE p.privacy_level = 0 AND p.group_id IS NULL ORDER BY p.post_id DESC")
 	if err != nil {
