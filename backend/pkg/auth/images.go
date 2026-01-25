@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"social-network/pkg/global"
+	"social-network/pkg/middleware"
 	"strings"
 )
 
@@ -65,6 +66,10 @@ func SaveImageToDisk(req global.ImageRequest) (string, error) {
 }
 
 func ImageHandler(w http.ResponseWriter, r *http.Request) {
+	err := middleware.IPThrottleMW(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusTooManyRequests)
+	}
 	if r.Method != http.MethodPost {
 		JsonResponse(w, "image", "Method not allowed", http.StatusBadRequest)
 		return

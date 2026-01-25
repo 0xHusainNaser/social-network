@@ -13,12 +13,10 @@ import (
 )
 
 func VerifyHandler(w http.ResponseWriter, r *http.Request) {
-	err := middleware.ThrottleMW(w,r)
+	err := middleware.IPThrottleMW(r)
 	if err != nil {
-		log.Println(err)
-		return
+		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
-
 	if r.Method != http.MethodPost {
 		JsonResponse(w, "Verify", "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -79,12 +77,10 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
-	err := middleware.ThrottleMW(w,r)
+	err := middleware.IPThrottleMW(r)
 	if err != nil {
-		log.Println("Resend:",err)
-		return
+		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
-
 	if r.Method != http.MethodPost {
 		JsonResponse(w, "Resend", "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -104,8 +100,8 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if time.Until(pending.Expires) > time.Second * 60 {
-		log.Println(time.Until(pending.Expires), time.Second * 60)
+	if time.Until(pending.Expires) > time.Second*60 {
+		log.Println(time.Until(pending.Expires), time.Second*60)
 		JsonResponse(w, "Resend", "Wait 30 seconds to resend", http.StatusForbidden)
 		return
 	}

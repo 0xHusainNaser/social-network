@@ -3,6 +3,7 @@ package httpx
 import (
 	"net/http"
 	"social-network/pkg/auth"
+	"social-network/pkg/middleware"
 	"social-network/pkg/posts"
 	"social-network/pkg/users"
 )
@@ -14,8 +15,8 @@ func Routes() {
 	http.HandleFunc("/api/image", auth.ImageHandler)
 	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
 
-	http.HandleFunc("/api/profile", users.ProfileHandler)
-	http.HandleFunc("/api/createPost", posts.CreatePostHandler)
-	http.HandleFunc("/api/posts", posts.PostsHandler) // just for testing
+	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
+	http.HandleFunc("/api/createPost", middleware.Apply(posts.CreatePostHandler))
+	http.HandleFunc("/api/posts", middleware.Apply(posts.PostsHandler)) // just for testing
 	// http.HandleFunc("/api/userPosts", users.UserPostsHandler)
 }

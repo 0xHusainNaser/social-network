@@ -12,12 +12,14 @@ import (
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/global"
 	"social-network/pkg/httpx"
+	"social-network/pkg/middleware"
 )
 
 func main() {
 	sqlite.LoadDB()
 	defer global.DB.Close()
 	httpx.Routes()
+	middleware.StartLimiterCleanup()
 
 	log.Println("Server start on http://localhost:9090")
 	log.Fatal(http.ListenAndServe(":9090", nil))
