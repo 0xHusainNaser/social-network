@@ -5,23 +5,18 @@ import (
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
+	"social-network/pkg/middleware"
 )
 
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie("session")
+	if r.Method != http.MethodPost {
+       auth.JsonResponse(w, "image", "Method not allowed", http.StatusBadRequest)
+      return
+    }
+	w = middleware.HeadersMW(w);
+	session, err := middleware.AuthMW(r)
 	if err != nil {
-		auth.JsonResponse(w, "Profile", "Cannot Get User Cookie", http.StatusUnauthorized)
-		return
-	}
-
-	session, err := queries.GetSessionByToken(cookie.Value)
-	if err != nil {
-		if err.Error() == "Expired Session Deleted" {
-			auth.JsonResponse(w, "Profile", "Expired Session Token", http.StatusUnauthorized)
-			// ! HANDLE EXPIRED SESSION
-		}
-		auth.JsonResponse(w, "Profile", "Cannot Get Token Information", http.StatusUnauthorized)
-		return
+		auth.JsonResponse(w, "Profile", err.Error(), http.StatusUnauthorized)
 	}
 
 	profile, err := queries.GetUserProfile(session.UserID)
@@ -29,6 +24,7 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 		auth.JsonResponse(w, "Profile", "Cannot Get User Information", http.StatusInternalServerError)
 		return
 	}
+
 	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(profile)

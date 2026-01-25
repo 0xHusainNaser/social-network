@@ -7,11 +7,18 @@ import (
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/middleware"
 	"strings"
 	"time"
 )
 
 func VerifyHandler(w http.ResponseWriter, r *http.Request) {
+	err := middleware.ThrottleMW(w,r)
+	if err != nil {
+		log.Println(err)
+		return
+	}
+
 	if r.Method != http.MethodPost {
 		JsonResponse(w, "Verify", "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -72,8 +79,15 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
+	err := middleware.ThrottleMW(w,r)
+	if err != nil {
+		log.Println("Resend:",err)
+		return
+	}
+
 	if r.Method != http.MethodPost {
 		JsonResponse(w, "Resend", "Method not allowed", http.StatusMethodNotAllowed)
+		return
 	}
 
 	var req global.ResendCodeRequest
@@ -87,6 +101,12 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 
 	if !exists {
 		JsonResponse(w, "Resend", "Email not found. Please register again.", http.StatusBadRequest)
+		return
+	}
+
+	if time.Until(pending.Expires) > time.Second * 60 {
+		log.Println(time.Until(pending.Expires), time.Second * 60)
+		JsonResponse(w, "Resend", "Wait 30 seconds to resend", http.StatusForbidden)
 		return
 	}
 

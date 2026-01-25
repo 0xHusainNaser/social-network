@@ -66,7 +66,7 @@ func SaveImageToDisk(req global.ImageRequest) (string, error) {
 
 func ImageHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-
+		JsonResponse(w, "image", "Method not allowed", http.StatusBadRequest)
 		return
 	}
 

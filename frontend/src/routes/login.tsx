@@ -23,7 +23,7 @@ const Login = () => {
           type="Invalid credentials"
           heading="credentials"
           errors={result}
-          className="border-3 mb-1 rounded-sm"
+          addClasses="border-3 mb-1 rounded-sm"
         />
         <hr />
         <TextInput

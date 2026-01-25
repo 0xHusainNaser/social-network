@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { verifyreq } from "../api/auth";
+import { resendReq, verifyReq } from "../api/verify";
 import OnClickBtn from "../components/buttons/onClickButton";
 import TextInput from "../components/inputs/textInput";
 import LinkButton from "../components/buttons/linkButton";
 import { Navigate, useSearchParams } from "react-router-dom";
+import { StatusCodes } from "../api/statusCodes";
+import FormError from "../components/formError";
 
-const sendFunc = async (
+const sendVerification = async (
   token: string,
   email: string,
   errorsHook: React.Dispatch<React.SetStateAction<string[]>>,
 ) => {
   console.log("sending");
-  const data = await verifyreq(token, email);
+  const data = await verifyReq(token, email);
   if (
     data["Verify"] &&
     data["Verify"] == "Email verified and account created"
@@ -22,23 +24,46 @@ const sendFunc = async (
   }
 };
 
+const requestCode = async (
+  email: string,
+  errorsHook: React.Dispatch<React.SetStateAction<string[]>>,
+) => {
+  console.log("requesting");
+  const status = await resendReq(email);
+  if (status === StatusCodes.OK) {
+    errorsHook(["resent"]);
+  } else {
+    errorsHook(["unsent"]);
+  }
+};
+
 // { Verify: "Email verified and account created" }
 
 const Verify = () => {
   const [send, setSend] = useState(false);
-  const first = useRef(true);
+  const [resend, setResend] = useState(false);
+  const firstB = useRef(true);
+  const firstA = useRef(true);
 
   const [emailParam] = useSearchParams();
   const [verifyToken, setVerifyToken] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    if (firstA.current) {
+      firstA.current = false;
       return;
     }
-    sendFunc(verifyToken, email, setErrors);
+    sendVerification(verifyToken, email, setErrors);
   }, [send]);
+
+  useEffect(() => {
+    if (firstB.current) {
+      firstB.current = false;
+      return;
+    }
+    requestCode(email, setErrors);
+  }, [resend]);
 
   let email = emailParam.get("email") || "";
   if (!email || email === "") {
@@ -56,6 +81,8 @@ const Verify = () => {
         .<br />
         Enter it below to complete your registration.
       </p>
+      <FormError type="unsent" errors={errors} message="Couldn't Resend Email"/>
+      <FormError type="resent" errors={errors} message="Email Resent" replaceClasses="text-xs border pb-0.5 border-green-600 text-green-600" />
       <TextInput
         type="verifyToken"
         heading="Token"
@@ -65,7 +92,7 @@ const Verify = () => {
       />
       <OnClickBtn heading="Verify" type="submit" func={() => setSend(!send)} />
       {/* what to do with this button? */}
-      <OnClickBtn heading="Send Code Again" />
+      <OnClickBtn heading="Send Code Again" func={() => {setResend(!resend)}} />
       <LinkButton heading="Back to Register" path="/register" />
     </div>
   );

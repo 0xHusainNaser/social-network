@@ -185,18 +185,4 @@ const imageReq = async (image:File, username:string, type:string) => {
   }
 }
 
-export const verifyreq = async (token: string, email: string) => {
-  const res = await fetch("/api/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, token }),
-    credentials: "include",
-  });
-  try {
-    const data = await res.json();
-    console.log("verifyRes:", data);
-    return data
-  } catch {
-    
-  }
-};
+
