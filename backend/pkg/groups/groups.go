@@ -9,5 +9,4 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 		handleGet(w, r)
 		return
 	}
-
 }

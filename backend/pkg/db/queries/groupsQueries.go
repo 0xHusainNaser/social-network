@@ -13,6 +13,20 @@ func SetNewGroup(ownerID int, title, description string) error {
 	return err
 }
 
+func GetGroup(groupID int) (global.Group, error) {
+	query := `
+		SELECT group_id, owner_id, title, description, created_at
+		FROM groups
+		WHERE group_id = (?)
+	`
+	group := global.Group{}
+	err := global.DB.QueryRow(query, groupID).Scan(&group.GroupID, &group.OwnerID, &group.Title, &group.Description, &group.TimeStamp)
+	if err != nil {
+		return global.Group{}, err
+	}
+	return group, nil
+}
+
 func GetGroupByUser(ownerID int) ([]global.Group, error) {
 	query := `
 	SELECT group_id, owner_id, title, description, created_at 

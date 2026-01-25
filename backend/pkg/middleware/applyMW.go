@@ -10,10 +10,12 @@ func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.Res
 		session, err := AuthMW(r)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusUnauthorized)
+			return
 		}
 		err = ThrottleMW(session)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusTooManyRequests)
+			return
 		}
 		handler(w,r)
 	}
