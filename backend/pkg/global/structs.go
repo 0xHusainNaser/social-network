@@ -66,6 +66,7 @@ type Profile struct {
 	Avatar      string
 	Nickname    string
 	Bio         string
+	Posts       []UserPosts
 }
 
 type SessionToken struct {
@@ -90,4 +91,12 @@ type PublicPosts struct {
 	// Comments []string
 	// Likes    int
 	// DisLikes int
+}
+
+type UserPosts struct {
+	Title     string
+	Content   string
+	Image     string
+	Privacy   int
+	CreatedAt string
 }

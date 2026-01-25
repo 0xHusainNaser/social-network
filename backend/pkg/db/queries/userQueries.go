@@ -96,7 +96,7 @@ func GetUserProfile(userID int) (global.Profile, error) {
 		&profile.Nickname,
 		&profile.Bio,
 	)
-	log.Println("error:", err)
+	// log.Println("error:", err)
 	if err != nil {
 		return profile, err
 	}

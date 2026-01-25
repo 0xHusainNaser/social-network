@@ -9,14 +9,15 @@ import (
 )
 
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-       auth.JsonResponse(w, "image", "Method not allowed", http.StatusBadRequest)
-      return
-    }
-	w = middleware.HeadersMW(w);
+	if r.Method != http.MethodGet {
+		auth.JsonResponse(w, "image", "Method not allowed", http.StatusBadRequest)
+		return
+	}
+	w = middleware.HeadersMW(w)
 	session, err := middleware.AuthMW(r)
 	if err != nil {
 		auth.JsonResponse(w, "Profile", err.Error(), http.StatusUnauthorized)
+		return
 	}
 
 	profile, err := queries.GetUserProfile(session.UserID)
@@ -24,6 +25,10 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 		auth.JsonResponse(w, "Profile", "Cannot Get User Information", http.StatusInternalServerError)
 		return
 	}
+	// profile.Posts, err = queries.GetUserPosts(session.UserID)
+	// if err != nil {
+	// 	auth.JsonResponse(w, "Profile", "No Posts", http.StatusOK)
+	// }
 
 	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json")

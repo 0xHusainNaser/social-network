@@ -68,3 +68,26 @@ func GetAllPublicPosts() ([]global.PublicPosts, error) {
 	}
 	return posts, nil
 }
+
+func GetUserPosts(userId int) ([]global.UserPosts, error) {
+	rows, err := global.DB.Query("SELECT header, body, COALESCE(image, '') AS image, privacy_level, created_at FROM posts WHERE user_id = ? ORDER BY post_id DESC", userId)
+	if err != nil {
+		return []global.UserPosts{}, err
+	}
+	defer rows.Close()
+
+	posts := make([]global.UserPosts, 0)
+	for rows.Next() {
+		var post global.UserPosts
+		if err := rows.Scan(&post.Title, &post.Content, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
+			return []global.UserPosts{}, err
+		}
+		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return []global.UserPosts{}, err
+	}
+
+	return posts, nil
+}

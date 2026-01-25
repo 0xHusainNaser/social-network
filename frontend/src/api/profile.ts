@@ -1,7 +1,7 @@
 export const ProfileReq = async () => {
   // request made
   const res = await fetch("/api/profile", {
-    method: "POST",
+    method: "GET",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
   });
