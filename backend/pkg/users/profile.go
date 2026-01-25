@@ -25,6 +25,9 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 		auth.JsonResponse(w, "Profile", "Cannot Get User Information", http.StatusInternalServerError)
 		return
 	}
+
+	// test
+
 	// profile.Posts, err = queries.GetUserPosts(session.UserID)
 	// if err != nil {
 	// 	auth.JsonResponse(w, "Profile", "No Posts", http.StatusOK)
