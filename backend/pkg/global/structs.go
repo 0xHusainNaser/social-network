@@ -100,3 +100,12 @@ type UserPosts struct {
 	Privacy   int
 	CreatedAt string
 }
+
+type Group struct {
+	GroupID     int `json:"groupId"`
+	OwnerID     int `json:"ownerId"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	// TimeStamp is unformatted
+	TimeStamp string `json:"timestamp"`
+}
