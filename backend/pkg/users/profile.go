@@ -31,6 +31,21 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 
 	// test
 
+
+
+	/// nn plaease help
+
+
+	
+
+	// okay
+
+
+
+	// this is conflict from okay
+
+
+	
 	// profile.Posts, err = queries.GetUserPosts(session.UserID)
 	// if err != nil {
 	// 	auth.JsonResponse(w, "Profile", "No Posts", http.StatusOK)
