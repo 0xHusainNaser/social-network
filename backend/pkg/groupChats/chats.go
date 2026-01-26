@@ -20,4 +20,5 @@ func HandleGroupChats(w http.ResponseWriter, r *http.Request) {
 	} else {
 		responses.InvalidMethod(w, path)
 	}
+	//test
 }
