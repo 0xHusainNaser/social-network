@@ -14,6 +14,11 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if reqGroup.GroupID == 0 {
+		invalidRequest(w)
+		return
+	}
+
 	session, _ := middleware.AuthMW(r)
 
 	fetchGroup, err := queries.GetGroup(reqGroup.GroupID)
