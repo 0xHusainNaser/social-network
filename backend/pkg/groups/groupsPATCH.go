@@ -1,0 +1,48 @@
+package groups
+
+import (
+	"net/http"
+	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	"social-network/pkg/middleware"
+)
+
+func handlePatch(w http.ResponseWriter, r *http.Request) {
+	reqGroup := global.Group{}
+	if err := auth.JsonRequest(w, r, "Groups", &reqGroup); err != nil {
+		return
+	}
+
+	session, _ := middleware.AuthMW(r)
+
+	fetchGroup, err := queries.GetGroup(reqGroup.GroupID)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+
+	if session.UserID != fetchGroup.OwnerID {
+		forbidden(w)
+		return
+	}
+
+	if reqGroup.Title != "" {
+		fetchGroup.Title = reqGroup.Title
+	}
+	if reqGroup.Description != "" {
+		fetchGroup.Description = reqGroup.Description
+	}
+	trimInputs(&fetchGroup)
+	if !isValidNewGroup(fetchGroup) {
+		invalidRequest(w)
+		return
+	}
+
+	err = queries.SetGroupInformation(fetchGroup.GroupID, fetchGroup.OwnerID, fetchGroup.Title, fetchGroup.Description)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	succussOK(w)
+}

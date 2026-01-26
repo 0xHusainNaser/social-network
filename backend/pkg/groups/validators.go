@@ -3,8 +3,14 @@ package groups
 import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"strings"
 	"unicode"
 )
+
+func trimInputs(group *global.Group) {
+	group.Title = strings.TrimSpace(group.Title)
+	group.Description = strings.TrimSpace(group.Description)
+}
 
 func isValidNewGroup(group global.Group) bool {
 	return isValidUser(group.OwnerID) && isValidTitle(group.Title) && isValidDescription(group.Description)
@@ -23,7 +29,7 @@ func isValidTitle(title string) bool {
 }
 
 func isValidDescription(desc string) bool {
-	if len(desc) < 0 || len(desc) > 300 {
+	if len(desc) < 3 || len(desc) > 300 {
 		return false
 	}
 	for _, r := range desc {

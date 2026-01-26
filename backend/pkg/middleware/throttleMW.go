@@ -2,7 +2,6 @@ package middleware
 
 import (
 	"errors"
-	"log"
 	"net"
 	"net/http"
 	"social-network/pkg/global"
@@ -47,8 +46,6 @@ func getLimiter(key any) *rate.Limiter {
 		limiter = rate.NewLimiter(2, 3)
 		limiters[key] = limiter
 	}
-	log.Println(limiters, limiters[key].Allow())
-
 	return limiter
 }
 

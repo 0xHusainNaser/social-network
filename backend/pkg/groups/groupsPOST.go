@@ -16,6 +16,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	group.OwnerID = session.UserID
 
+	trimInputs(&group)
 	if !isValidNewGroup(group) {
 		invalidRequest(w)
 		return
@@ -26,6 +27,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		dbError(w, err)
 		return
 	}
-	
+
 	succussCreated(w)
 }

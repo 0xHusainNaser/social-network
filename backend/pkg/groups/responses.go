@@ -8,7 +8,11 @@ import (
 )
 
 func invalidRequest(w http.ResponseWriter) {
-	http.Error(w, "Invalid Request", http.StatusBadRequest)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusBadRequest)
+	json.NewEncoder(w).Encode(map[string]string{
+		"Groups": "Invalid Request Input",
+	})
 }
 
 func dbError(w http.ResponseWriter, err error) {
@@ -38,5 +42,21 @@ func succussCreated(w http.ResponseWriter) {
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]string{
 		"Groups": "Created Successfully",
+	})
+}
+
+func succussOK(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{
+		"Groups": "Operation Completed Successfully",
+	})
+}
+
+func forbidden(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusForbidden)
+	json.NewEncoder(w).Encode(map[string]string{
+		"Groups": "Forbidden Operation",
 	})
 }
