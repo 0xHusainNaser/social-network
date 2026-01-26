@@ -1,0 +1,31 @@
+package groups
+
+import (
+	"net/http"
+	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	"social-network/pkg/middleware"
+)
+
+func handlePost(w http.ResponseWriter, r *http.Request) {
+	group := global.Group{}
+	if err := auth.JsonRequest(w, r, "Groups", &group); err != nil {
+		return
+	}
+	session, _ := middleware.AuthMW(r)
+	group.OwnerID = session.UserID
+
+	if !isValidNewGroup(group) {
+		invalidRequest(w)
+		return
+	}
+
+	err := queries.SetNewGroup(group.OwnerID, group.Title, group.Description)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	
+	succussCreated(w)
+}
