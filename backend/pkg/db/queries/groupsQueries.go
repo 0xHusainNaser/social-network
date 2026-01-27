@@ -1,6 +1,7 @@
 package queries
 
 import (
+	"log"
 	"social-network/pkg/global"
 )
 
@@ -9,7 +10,19 @@ func SetNewGroup(ownerID int, title, description string) error {
 	INSERT INTO groups (owner_id, title, description)
 	VALUES (?, ?, ?)
 	`
-	_, err := global.DB.Exec(query, ownerID, title, description)
+	res, err := global.DB.Exec(query, ownerID, title, description)
+	if err != nil {
+		return err
+	}
+
+	id, err := res.LastInsertId()
+	if err != nil {
+	log.Println("1",err)
+		return err
+	}
+
+	err = SetGroupMember(int(id), ownerID, "owner")
+	log.Println("2",err)
 	return err
 }
 

@@ -114,13 +114,21 @@ type ChatMessage struct {
 	GroupID   int    `json:"groupId"`
 	UserID    int    `json:"userId"`
 	Body      string `json:"body"`
-	Image     Image `json:"image"`
+	Image     Image  `json:"image"`
 	TimeStamp string `json:"timestamp"`
 }
 
 type Image struct {
-	Data     []byte
-	Name     string
+	Data []byte
+	Name string
 	Type string
-	Size     int64
+	Size int64
+}
+
+type Member struct {
+	GroupID  int    `json:"groupId"`
+	UserID   int    `json:"userId"`
+	Username string `json:"username"`
+	Role     string `json:"role"`
+	JoinedAt string `json:"joinedAt"`
 }
