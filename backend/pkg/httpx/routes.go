@@ -7,6 +7,7 @@ import (
 	groupmembers "social-network/pkg/groupMembers"
 	"social-network/pkg/groups"
 	"social-network/pkg/middleware"
+	"social-network/pkg/notifications"
 	"social-network/pkg/posts"
 	"social-network/pkg/users"
 )
@@ -21,6 +22,7 @@ func Routes() {
 	http.HandleFunc("/api/groups", middleware.Apply(groups.GroupsHandler))
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))
 	http.HandleFunc("/api/members", middleware.Apply(groupmembers.HandleMembers))
+	http.HandleFunc("/api/notifications", middleware.Apply(notifications.NotificationsHandler))
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/createPost", middleware.Apply(posts.CreatePostHandler))

@@ -132,3 +132,19 @@ type Member struct {
 	Role     string `json:"role"`
 	JoinedAt string `json:"joinedAt"`
 }
+
+type Notification struct {
+	ID         int `json:"notificationId"`
+	SenderID   int
+	ReceiverID int
+	ObjectID   int
+	ObjectType string
+	Brief      string
+	IsRead     bool
+	TimeStamp  string
+}
+
+type NotificationPacket struct {
+	Sent     []Notification
+	Received []Notification
+}

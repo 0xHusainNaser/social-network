@@ -19,33 +19,59 @@ import (
 var DefaultRole = "member"
 
 func handlePost(w http.ResponseWriter, r *http.Request) {
-	var memberReq global.Member
-	if err := auth.JsonRequest(w, r, path, &memberReq); err != nil {
+	var request global.Member
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
 
-	if memberReq.GroupID == 0 || memberReq.UserID == 0 {
+	if request.GroupID == 0 || request.UserID == 0 {
 		responses.InvalidRequest(w, path)
 		return
 	}
 
 	session, _ := middleware.AuthMW(r)
-	membersFetch, err := queries.GetGroupMembers(memberReq.GroupID)
+	membersFetch, err := queries.GetGroupMembers(request.GroupID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
 
-	if !IsAdmin(session.UserID, membersFetch) {
-		responses.Forbidden(w, path)
+	if IsMember(request.UserID, membersFetch) {
+		responses.InvalidRequest(w, path)
 		return
 	}
 
-	err = queries.SetGroupMember(memberReq.GroupID, memberReq.UserID, DefaultRole)
+	if session.UserID == request.UserID {
+		handleRequest(w, r, request)
+	} else {
+		handleInvitation(w, r, request, session.UserID)
+	}
+}
+
+func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member) {
+	groupFetch, err := queries.GetGroup(request.GroupID)
+	if err != nil {
+		responses.DBError(w,err,path)
+		return
+	}
+
+	err = queries.SetNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest, "")
 
 	if err != nil {
-		responses.DBError(w, err, path)
+		responses.DBError(w,err,path)
 		return
 	}
-	responses.SuccussCreated(w, path)
+
+	responses.SuccussOK(w,path)
+}
+
+func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Member, userID int) {
+	err := queries.SetNotification(userID, request.UserID, request.GroupID, global.GroupInvite, "")
+
+	if err != nil {
+		responses.DBError(w,err,path)
+		return
+	}
+
+	responses.SuccussOK(w,path)
 }

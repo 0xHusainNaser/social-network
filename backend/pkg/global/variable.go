@@ -12,3 +12,11 @@ var (
 	PendingImages = make(map[string]ImageRequest)
 	Mu            sync.Mutex
 )
+
+// notification types
+const (
+	GroupRequest = "group_request"
+	GroupInvite = "group_invite"
+	FollowRequest = "follow_request"
+	EventNotification = "event"
+)
