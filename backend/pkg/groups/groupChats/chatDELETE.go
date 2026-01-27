@@ -5,7 +5,7 @@ import (
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
-	groupmembers "social-network/pkg/groupMembers"
+	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )

@@ -3,9 +3,9 @@ package httpx
 import (
 	"net/http"
 	"social-network/pkg/auth"
-	groupchats "social-network/pkg/groupChats"
-	groupmembers "social-network/pkg/groupMembers"
-	"social-network/pkg/groups"
+	groupchats "social-network/pkg/groups/groupChats"
+	groupmembers "social-network/pkg/groups/groupMembers"
+	"social-network/pkg/groups/groups"
 	"social-network/pkg/middleware"
 	"social-network/pkg/notifications"
 	"social-network/pkg/posts"
