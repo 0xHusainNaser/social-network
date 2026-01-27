@@ -8,6 +8,17 @@ import (
 	"social-network/pkg/middleware"
 )
 
+// delete a group by its id
+//
+//	{
+//			"groupId":1 // not nil
+//	}
+//
+// delete all groups made by a user
+//
+//	{
+//			"ownerId":1
+//	}
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	reqGroup := global.Group{}
 	if err := auth.JsonRequest(w, r, "Groups", &reqGroup); err != nil {

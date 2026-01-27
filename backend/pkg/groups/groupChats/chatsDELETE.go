@@ -8,15 +8,20 @@ import (
 	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"time"
 )
 
-/*
-	{
-		"groupId":""
-		"messageId":""
-	}
-*/
-
+// delete a message
+//
+//	{
+//		"messageId":1
+//	}
+//
+// delete all messages in a group
+//
+//	{
+//		"groupId":1
+//	}
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	messageReq := global.ChatMessage{}
 	if err := auth.JsonRequest(w, r, path, &messageReq); err != nil {
@@ -36,7 +41,20 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if !groupmembers.IsAdmin(session.UserID, membersFetch) {
+		isAdmin := groupmembers.IsAdmin(session.UserID, membersFetch)
+
+		if session.UserID == messageFetch.UserID && !isAdmin {
+			sentAtStr := messageFetch.TimeStamp
+			sentAt, err := time.Parse("2006-01-02 15:04:05", sentAtStr)
+			if err != nil {
+				responses.InternalError(w, path)
+				return
+			}
+			if time.Since(sentAt) > time.Minute*global.TimeToDeleteMessage {
+				responses.Forbidden(w, path)
+				return
+			}
+		} else if !isAdmin {
 			responses.Forbidden(w, path)
 			return
 		}
@@ -56,7 +74,6 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
-
 		if !groupmembers.IsAdmin(session.UserID, membersFetch) {
 			responses.Forbidden(w, path)
 			return

@@ -9,12 +9,13 @@ import (
 	"social-network/pkg/responses"
 )
 
-// {
-// 	groupId:1,
-// 	user:1,
-// 	role:"admin"
-// }
-
+// to change the role of a user
+//
+//	{
+//		groupId:1, // not nil
+//		user:1, // not nil
+//		role:"string" => ("admin", "member") // not nil
+//	}
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	var request global.Member
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -40,7 +41,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !IsMember(request.UserID, membersFetch) {
-		responses.InvalidRequest(w,path)
+		responses.InvalidRequest(w, path)
 		return
 	}
 

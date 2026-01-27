@@ -9,11 +9,12 @@ import (
 	"social-network/pkg/responses"
 )
 
-// {
-// 	groupId:1,
-// 	user:1,
-// }
-
+// delete a member of a group
+//
+//	{
+//		"groupId":1, not nil
+//		"user":1, not nil
+//	}
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.Member
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -39,7 +40,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !IsMember(request.UserID, membersFetch) {
-		responses.InvalidRequest(w,path)
+		responses.InvalidRequest(w, path)
 		return
 	}
 

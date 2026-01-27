@@ -12,6 +12,12 @@ import (
 	"strconv"
 )
 
+// send a message
+// { // ! must be a form NOT JSON
+// 	"groupId":1, // not nil
+// 	"body":"string", // not nil
+// 	"image":{image}
+// }
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage := global.ChatMessage{}
 	gID := r.FormValue("groupId")
@@ -45,6 +51,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w,err,path)
 		return
 	}
+
 	if !groupmembers.IsMember(session.UserID, membersFetch) {
 		responses.Forbidden(w,path)
 		return
