@@ -21,7 +21,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if request.GroupID == 0 || request.UserID == 0 || !isValidPromotionRole(request.Role) {
+	if request.GroupID == 0 || request.UserID == 0 || !IsValidPromotionRole(request.Role) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -34,12 +34,12 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !isAdmin(session.UserID, membersFetch) || isOwner(request.UserID, membersFetch) {
+	if !IsAdmin(session.UserID, membersFetch) || IsOwner(request.UserID, membersFetch) {
 		responses.Forbidden(w, path)
 		return
 	}
 
-	if !isMember(request.UserID, membersFetch) {
+	if !IsMember(request.UserID, membersFetch) {
 		responses.InvalidRequest(w,path)
 		return
 	}

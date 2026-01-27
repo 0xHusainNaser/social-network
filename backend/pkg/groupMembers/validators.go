@@ -7,7 +7,7 @@ import (
 
 var roles = []string{"owner", "admin", "member"}
 
-func isMember(userID int, members []global.Member) bool {
+func IsMember(userID int, members []global.Member) bool {
 	for _, member := range members {
 		if member.UserID == userID {
 			return true
@@ -16,7 +16,7 @@ func isMember(userID int, members []global.Member) bool {
 	return false
 }
 
-func isAdmin(userID int, members []global.Member) bool {
+func IsAdmin(userID int, members []global.Member) bool {
 	role := ""
 	for _, member := range members {
 		if member.UserID == userID {
@@ -27,7 +27,7 @@ func isAdmin(userID int, members []global.Member) bool {
 	return role == "owner" || role == "admin"
 }
 
-func isOwner(userID int, members []global.Member) bool {
+func IsOwner(userID int, members []global.Member) bool {
 	role := ""
 	for _, member := range members {
 		if member.UserID == userID {
@@ -38,10 +38,10 @@ func isOwner(userID int, members []global.Member) bool {
 	return role == "owner"
 }
 
-func isValidRole(role string) bool {
+func IsValidRole(role string) bool {
 	return slices.Contains(roles, role)
 }
 
-func isValidPromotionRole(role string) bool {
-	return isValidRole(role) && role != "owner"
+func IsValidPromotionRole(role string) bool {
+	return IsValidRole(role) && role != "owner"
 }

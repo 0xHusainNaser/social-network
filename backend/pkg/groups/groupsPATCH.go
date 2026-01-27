@@ -20,6 +20,11 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	session, _ := middleware.AuthMW(r)
+	memberFetch, err := queries.GetGroupMembers(reqGroup.GroupID)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
 
 	fetchGroup, err := queries.GetGroup(reqGroup.GroupID)
 	if err != nil {
@@ -27,7 +32,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if session.UserID != fetchGroup.OwnerID {
+	if !isAdmin(session.UserID, memberFetch) {
 		forbidden(w)
 		return
 	}

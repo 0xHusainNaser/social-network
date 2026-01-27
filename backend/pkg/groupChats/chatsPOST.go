@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	groupmembers "social-network/pkg/groupMembers"
 	"social-network/pkg/images"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
@@ -39,7 +40,15 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	session, _ := middleware.AuthMW(r)
 
-	// ! check if the user part of the group
+	membersFetch, err := queries.GetGroupMembers(groupID)
+	if err != nil {
+		responses.DBError(w,err,path)
+		return
+	}
+	if !groupmembers.IsMember(session.UserID, membersFetch) {
+		responses.Forbidden(w,path)
+		return
+	}
 
 	newMessage.UserID = session.UserID
 	newMessage.GroupID = groupID
@@ -47,10 +56,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	if !isValidBody(newMessage.Body) {
 		responses.InvalidRequest(w, path)
-		return
-	}
-	if !isValidGroupMember(newMessage.UserID, newMessage.GroupID) {
-		responses.Forbidden(w, path)
 		return
 	}
 

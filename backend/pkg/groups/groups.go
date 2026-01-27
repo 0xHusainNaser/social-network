@@ -4,6 +4,8 @@ import (
 	"net/http"
 )
 
+const path = "Groups"
+
 func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		handleGet(w, r)

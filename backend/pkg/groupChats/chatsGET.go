@@ -3,31 +3,57 @@ package groupchats
 import (
 	"log"
 	"net/http"
+	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	groupmembers "social-network/pkg/groupMembers"
+	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
-	"strconv"
 )
 
-func handleGet(w http.ResponseWriter, r *http.Request) {
-	message := r.URL.Query().Get("message")
-	group := r.URL.Query().Get("group")
+// {
+// 	"messageId":1,
+// 	"groupId":1
+// }
 
-	if message != "" {
-		messageID, err := strconv.Atoi(message)
+func handleGet(w http.ResponseWriter, r *http.Request) {
+	var request global.ChatMessage
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+
+	session, _ := middleware.AuthMW(r)
+
+	if request.MessageID != 0 {
+		messageFetch, err := queries.GetMessage(request.MessageID)
 		if err != nil {
-			responses.InvalidRequest(w, path)
+			responses.DBError(w, err, path)
 			return
 		}
-		getMessage(w, r, messageID)
-	} else if group != "" {
-		groupID, err := strconv.Atoi(group)
+		membersFetch, err := queries.GetGroupMembers(messageFetch.GroupID)
 		if err != nil {
-			responses.InvalidRequest(w, path)
+			responses.DBError(w, err, path)
 			return
 		}
-		getGroup(w, r, groupID)
+		if !groupmembers.IsMember(session.UserID, membersFetch) {
+			responses.Forbidden(w, path)
+			return
+		}
+		getMessage(w, r, request.MessageID)
+	} else if request.GroupID != 0 {
+		membersFetch, err := queries.GetGroupMembers(request.GroupID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+		if !groupmembers.IsMember(session.UserID, membersFetch) {
+			responses.Forbidden(w, path)
+			return
+		}
+		getGroup(w, r, request.GroupID)
 	} else {
-		getAllMessages(w, r)
+		responses.InvalidRequest(w, path)
+		// getAllMessages(w, r)
 	}
 }
 

@@ -15,8 +15,3 @@ func isValidBody(body string) bool {
 	}
 	return true
 }
-
-func isValidGroupMember(userID, groupID int) bool {
-	// ! DO IT AFTER DOING THE MEMBERS DB
-	return true
-}

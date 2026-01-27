@@ -33,12 +33,12 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !isAdmin(session.UserID, membersFetch) || isOwner(request.UserID, membersFetch) {
+	if !IsAdmin(session.UserID, membersFetch) || IsOwner(request.UserID, membersFetch) {
 		responses.Forbidden(w, path)
 		return
 	}
 
-	if !isMember(request.UserID, membersFetch) {
+	if !IsMember(request.UserID, membersFetch) {
 		responses.InvalidRequest(w,path)
 		return
 	}

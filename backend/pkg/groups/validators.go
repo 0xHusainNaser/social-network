@@ -47,3 +47,14 @@ func isValidUser(userID int) bool {
 	}
 	return true
 }
+
+func isAdmin(userID int, members []global.Member) bool {
+	role := ""
+	for _, member := range members {
+		if member.UserID == userID {
+			role = member.Role
+			break
+		}
+	}
+	return role == "owner" || role == "admin"
+}

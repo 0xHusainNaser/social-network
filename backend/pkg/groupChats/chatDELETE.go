@@ -5,6 +5,7 @@ import (
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	groupmembers "social-network/pkg/groupMembers"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
@@ -29,13 +30,13 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		groupFetch, err := queries.GetGroup(messageFetch.GroupID)
+		membersFetch, err := queries.GetGroupMembers(messageFetch.GroupID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
 
-		if messageFetch.UserID != session.UserID && groupFetch.OwnerID != session.UserID {
+		if !groupmembers.IsAdmin(session.UserID, membersFetch) {
 			responses.Forbidden(w, path)
 			return
 		}
@@ -50,7 +51,13 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
-		if groupFetch.OwnerID != session.UserID {
+		membersFetch, err := queries.GetGroupMembers(messageReq.GroupID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+
+		if !groupmembers.IsAdmin(session.UserID, membersFetch) {
 			responses.Forbidden(w, path)
 			return
 		}

@@ -36,7 +36,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !isAdmin(session.UserID, membersFetch) {
+	if !IsAdmin(session.UserID, membersFetch) {
 		responses.Forbidden(w, path)
 		return
 	}
