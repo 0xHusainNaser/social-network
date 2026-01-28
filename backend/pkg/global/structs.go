@@ -152,8 +152,8 @@ type Member struct {
 
 type Notification struct {
 	ID         int `json:"notificationId"`
-	SenderID   int
-	ReceiverID int
+	SenderID   int `json:"senderId"`
+	ReceiverID int `json:"receiverID"`
 	ObjectID   int
 	ObjectType string
 	Brief      string
@@ -173,4 +173,9 @@ type FollowsPacket struct {
 
 type UserID struct {
 	ID int `json:"userId"`
+}
+
+type NotificationAction struct {
+	ID     int    `json:"notificationId"`
+	Action string `json:"action"`
 }

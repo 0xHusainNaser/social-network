@@ -1,0 +1,98 @@
+package notifications
+
+import (
+	"net/http"
+	"slices"
+	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
+	"strings"
+)
+
+/*
+
+	accept follow request
+	{
+		"noticationId":1,
+		"action" : ("accept_follow","accept_group",,
+					"reject_follow","reject_group")
+	}
+
+*/
+
+func handlePost(w http.ResponseWriter, r *http.Request) {
+	var request global.NotificationAction
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+	parts := strings.Split(request.Action, "_")
+	if len(parts) != 2 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	action, requestType := parts[0], parts[1]
+
+	if !slices.Contains([]string{"follow", "invitation", "request"}, requestType) {
+		responses.InvalidRequest(w, path)
+		return
+	}
+
+	if !slices.Contains([]string{"accept", "reject"}, action) {
+		responses.InvalidRequest(w, path)
+		return
+	}
+
+	session, _ := middleware.AuthMW(r)
+	notificationFetch, err := queries.GetNotification(request.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	if err := queries.DeleteNotification(request.ID); err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if action == "reject" {
+
+		if notificationFetch.SenderID != session.UserID && notificationFetch.ReceiverID != session.UserID {
+			responses.Forbidden(w, path)
+			return
+		}
+
+		err = queries.DeleteNotification(request.ID)
+
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+
+	} else {
+		if requestType == "follow" {
+			if notificationFetch.ReceiverID != session.UserID {
+				responses.Forbidden(w, path)
+				return
+			}
+			err := queries.SetFollowing(notificationFetch.SenderID, notificationFetch.ReceiverID)
+			if err != nil {
+				responses.DBError(w, err, path)
+				return
+			}
+		} else {
+			if notificationFetch.ReceiverID != session.UserID {
+				responses.Forbidden(w, path)
+				return
+			}
+
+			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.ReceiverID, "member"); err != nil {
+				responses.DBError(w, err, path)
+				return
+			}
+		}
+	}
+	responses.SuccussOK(w, path)
+}
+
+// 200,{:request sent}
