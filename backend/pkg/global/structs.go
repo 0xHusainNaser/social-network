@@ -148,3 +148,12 @@ type NotificationPacket struct {
 	Sent     []Notification
 	Received []Notification
 }
+
+type FollowsPacket struct {
+	Following map[int]string
+	Followers map[int]string
+}
+
+type UserID struct {
+	ID int `json:"userId"`
+}

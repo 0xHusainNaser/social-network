@@ -1,0 +1,55 @@
+package follows
+
+import (
+	"net/http"
+	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
+)
+
+// a user can follow some one by giving their id
+//
+//	{
+//		"userId"1 // this is the user that will be followed by the sender
+//	}
+//
+// returns 201-Created if the user profile is public
+//
+// returns 200-OK if the user profile is private
+func handlePost(w http.ResponseWriter, r *http.Request) {
+	var request global.UserID
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+
+	session, _ := middleware.AuthMW(r)
+
+	if request.ID == 0 || session.UserID == request.ID {
+		responses.InvalidRequest(w, path)
+		return
+	}
+
+	privacyLevel, err := queries.GetUserPrivacyLevel(request.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if privacyLevel == global.Public {
+		err := queries.SetFollowing(session.UserID, request.ID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+		responses.SuccussCreated(w, path)
+	} else {
+		err := queries.SetNotification(session.UserID, request.ID, 0, global.FollowRequest, "")
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+		responses.SuccussOK(w, path)
+	}
+}
