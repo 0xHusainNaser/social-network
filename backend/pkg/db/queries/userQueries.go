@@ -102,3 +102,17 @@ func GetUserProfile(userID int) (global.Profile, error) {
 	}
 	return profile, nil
 }
+
+func GetUserPrivacyLevel(userID int) (int, error) {
+	query := `
+		SELECT privacy_level
+		FROM users
+		WHERE user_id = ?
+	`
+	var id int
+	err := global.DB.QueryRow(query, userID).Scan(&id)
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
+}

@@ -1,0 +1,25 @@
+package groups
+
+import (
+	"net/http"
+)
+
+const path = "Groups"
+
+func GroupsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		handleGet(w, r)
+		return
+	} else if r.Method == http.MethodPost {
+		handlePost(w, r)
+		return
+	} else if r.Method == http.MethodPatch { 
+		handlePatch(w,r)
+		return
+	} else if r.Method == http.MethodDelete {
+		handleDelete(w,r)
+		return
+	} else {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+	}
+}

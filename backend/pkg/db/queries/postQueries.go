@@ -55,7 +55,7 @@ func DeletePost(postId int) error {
 func GetAllPublicPosts() ([]global.PublicPosts, error) {
 	rows, err := global.DB.Query("SELECT u.username, p.header, p.body, COALESCE(p.image, '') AS image,p.created_at FROM posts p JOIN users u ON u.user_id = p.user_id WHERE p.privacy_level = 0 AND p.group_id IS NULL ORDER BY p.post_id DESC")
 	if err != nil {
-		return []global.PublicPosts{}, err
+		return nil, err
 	}
 	defer rows.Close()
 
@@ -63,13 +63,13 @@ func GetAllPublicPosts() ([]global.PublicPosts, error) {
 	for rows.Next() {
 		var post global.PublicPosts
 		if err := rows.Scan(&post.Username, &post.Title, &post.Content, &post.Image, &post.CreatedAt); err != nil {
-			return []global.PublicPosts{}, err
+			return nil, err
 		}
 		posts = append(posts, post)
 	}
 
 	if err := rows.Err(); err != nil {
-		return []global.PublicPosts{}, err
+		return nil, err
 	}
 	return posts, nil
 }
@@ -77,7 +77,7 @@ func GetAllPublicPosts() ([]global.PublicPosts, error) {
 func GetUserPosts(userId int) ([]global.UserPosts, error) {
 	rows, err := global.DB.Query("SELECT header, body, COALESCE(image, '') AS image, privacy_level, created_at FROM posts WHERE user_id = ? ORDER BY post_id DESC", userId)
 	if err != nil {
-		return []global.UserPosts{}, err
+		return nil, err
 	}
 	defer rows.Close()
 
@@ -85,13 +85,13 @@ func GetUserPosts(userId int) ([]global.UserPosts, error) {
 	for rows.Next() {
 		var post global.UserPosts
 		if err := rows.Scan(&post.Title, &post.Content, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
-			return []global.UserPosts{}, err
+			return nil, err
 		}
 		posts = append(posts, post)
 	}
 
 	if err := rows.Err(); err != nil {
-		return []global.UserPosts{}, err
+		return nil, err
 	}
 
 	return posts, nil

@@ -17,3 +17,16 @@ const (
 	PostRecation    = "Post"
 	CommentReaction = "Comment"
 )
+// notification types
+const (
+	GroupRequest = "group_request"
+	GroupInvite = "group_invite"
+	FollowRequest = "follow_request"
+	EventNotification = "event"
+)
+
+// Privacy Levels
+const (
+	Private = 1
+	Public = 0
+)

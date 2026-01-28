@@ -1,0 +1,21 @@
+package notifications
+
+import (
+	"net/http"
+	"social-network/pkg/responses"
+)
+
+const path = "Notifications"
+
+func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		handleGet(w, r)
+	case http.MethodPatch:
+		handlePatch(w, r)
+	case http.MethodDelete:
+		handleDelete(w, r)
+	default:
+		responses.InvalidMethod(w, path)
+	}
+}

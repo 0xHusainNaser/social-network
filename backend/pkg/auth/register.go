@@ -11,9 +11,14 @@ import (
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/middleware"
 )
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	err := middleware.IPThrottleMW(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusTooManyRequests)
+	}
 	if r.Method != http.MethodPost {
 		JsonResponse(w, "Register", "Method not allowed", http.StatusBadRequest)
 		return

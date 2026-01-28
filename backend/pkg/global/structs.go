@@ -118,3 +118,59 @@ type DeletePostRequest struct {
 type LikeRequest struct {
 	Like int `json:"like"`
 }
+type Group struct {
+	GroupID     int    `json:"groupId"`
+	OwnerID     int    `json:"ownerId"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	TimeStamp   string `json:"timestamp"`
+}
+
+type ChatMessage struct {
+	MessageID int    `json:"messageId"`
+	GroupID   int    `json:"groupId"`
+	UserID    int    `json:"userId"`
+	Body      string `json:"body"`
+	Image     Image  `json:"image"`
+	TimeStamp string `json:"timestamp"`
+}
+
+type Image struct {
+	Data []byte
+	Name string
+	Type string
+	Size int64
+}
+
+type Member struct {
+	GroupID  int    `json:"groupId"`
+	UserID   int    `json:"userId"`
+	Username string `json:"username"`
+	Role     string `json:"role"`
+	JoinedAt string `json:"joinedAt"`
+}
+
+type Notification struct {
+	ID         int `json:"notificationId"`
+	SenderID   int
+	ReceiverID int
+	ObjectID   int
+	ObjectType string
+	Brief      string
+	IsRead     bool
+	TimeStamp  string
+}
+
+type NotificationPacket struct {
+	Sent     []Notification
+	Received []Notification
+}
+
+type FollowsPacket struct {
+	Following map[int]string
+	Followers map[int]string
+}
+
+type UserID struct {
+	ID int `json:"userId"`
+}
