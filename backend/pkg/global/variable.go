@@ -20,3 +20,9 @@ const (
 	FollowRequest = "follow_request"
 	EventNotification = "event"
 )
+
+// Privacy Levels
+const (
+	Private = 1
+	Public = 0
+)

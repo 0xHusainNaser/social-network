@@ -5,13 +5,19 @@ import (
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
-	groupmembers "social-network/pkg/groupMembers"
+	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/images"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"strconv"
 )
 
+// send a message
+// { // ! must be a form NOT JSON
+// 	"groupId":1, // not nil
+// 	"body":"string", // not nil
+// 	"image":{image}
+// }
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage := global.ChatMessage{}
 	gID := r.FormValue("groupId")
@@ -45,6 +51,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w,err,path)
 		return
 	}
+
 	if !groupmembers.IsMember(session.UserID, membersFetch) {
 		responses.Forbidden(w,path)
 		return

@@ -8,6 +8,12 @@ import (
 	"social-network/pkg/middleware"
 )
 
+// to create a group
+//
+//	{
+//		"title":"string", // not nil
+//		"description":"string" // not nil
+//	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	group := global.Group{}
 	if err := auth.JsonRequest(w, r, "Groups", &group); err != nil {

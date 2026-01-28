@@ -9,18 +9,20 @@ import (
 	"social-network/pkg/responses"
 )
 
-// {
-// 	groupId:1,
-// 	user:1,
-// }
-
-func handleDelete(w http.ResponseWriter, r *http.Request) {
+// to change the role of a user
+//
+//	{
+//		groupId:1, // not nil
+//		user:1, // not nil
+//		role:"string" => ("admin", "member") // not nil
+//	}
+func handlePatch(w http.ResponseWriter, r *http.Request) {
 	var request global.Member
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
 
-	if request.GroupID == 0 || request.UserID == 0 {
+	if request.GroupID == 0 || request.UserID == 0 || !IsValidPromotionRole(request.Role) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -39,14 +41,13 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !IsMember(request.UserID, membersFetch) {
-		responses.InvalidRequest(w,path)
+		responses.InvalidRequest(w, path)
 		return
 	}
 
-	if err := queries.DeleteMember(request.GroupID, request.UserID); err != nil {
+	if err := queries.SetMemberRole(request.GroupID, request.UserID, request.Role); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
-
 	responses.SuccussOK(w, path)
 }

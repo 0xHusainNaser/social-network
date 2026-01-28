@@ -9,19 +9,19 @@ import (
 	"social-network/pkg/responses"
 )
 
-// {
-// 	groupId:1,
-// 	user:1,
-// 	role:"admin"
-// }
-
-func handlePatch(w http.ResponseWriter, r *http.Request) {
+// delete a member of a group
+//
+//	{
+//		"groupId":1, not nil
+//		"user":1, not nil
+//	}
+func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.Member
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
 
-	if request.GroupID == 0 || request.UserID == 0 || !IsValidPromotionRole(request.Role) {
+	if request.GroupID == 0 || request.UserID == 0 {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -40,13 +40,14 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !IsMember(request.UserID, membersFetch) {
-		responses.InvalidRequest(w,path)
+		responses.InvalidRequest(w, path)
 		return
 	}
 
-	if err := queries.SetMemberRole(request.GroupID, request.UserID, request.Role); err != nil {
+	if err := queries.DeleteMember(request.GroupID, request.UserID); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
+
 	responses.SuccussOK(w, path)
 }

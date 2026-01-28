@@ -7,11 +7,23 @@ import (
 	"social-network/pkg/global"
 )
 
-// {
-// 	"groupId":1,
-// 	"ownerId":1
-// }
-
+// get all groups
+//
+//	{
+//		// nil
+//	}
+//
+// get a group by its id
+//
+//	{
+//			"groupId":1 // not nil
+//	}
+//
+// get all groups made by a user
+//
+//	{
+//			"ownerId":1
+//	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.Group
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {

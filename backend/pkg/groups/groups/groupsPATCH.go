@@ -8,6 +8,13 @@ import (
 	"social-network/pkg/middleware"
 )
 
+// edit a group
+//
+//	{
+//		"groupId":1, // not nil
+//		"title":"string",
+//		"description":"string"
+//	}
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	reqGroup := global.Group{}
 	if err := auth.JsonRequest(w, r, "Groups", &reqGroup); err != nil {

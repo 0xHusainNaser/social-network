@@ -6,16 +6,23 @@ import (
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
-	groupmembers "social-network/pkg/groupMembers"
+	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
-// {
-// 	"messageId":1,
-// 	"groupId":1
-// }
-
+// get a specific message
+//
+//	{
+//		"messageId":1,
+//		"groupId":1
+//	}
+//
+// get a group chat
+//
+//	{
+//		"groupId":1
+//	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.ChatMessage
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -50,9 +57,10 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 			responses.Forbidden(w, path)
 			return
 		}
-		getGroup(w, r, request.GroupID)
+		getGroupChat(w, r, request.GroupID)
 	} else {
 		responses.InvalidRequest(w, path)
+
 		// getAllMessages(w, r)
 	}
 }
@@ -66,7 +74,7 @@ func getMessage(w http.ResponseWriter, r *http.Request, messageID int) {
 	responses.SuccussFetch(w, message, path)
 }
 
-func getGroup(w http.ResponseWriter, r *http.Request, groupID int) {
+func getGroupChat(w http.ResponseWriter, r *http.Request, groupID int) {
 	chat, err := queries.GetGroupChat(groupID)
 	if err != nil {
 		responses.DBError(w, err, path)
@@ -75,6 +83,7 @@ func getGroup(w http.ResponseWriter, r *http.Request, groupID int) {
 	responses.SuccussFetch(w, chat, path)
 }
 
+// ! SHOULDN'T BE USED, I MEAN WTF?
 func getAllMessages(w http.ResponseWriter, r *http.Request) {
 	messages, err := queries.GetAllMessages()
 	if err != nil {

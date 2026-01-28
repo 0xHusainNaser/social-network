@@ -22,6 +22,14 @@ func InvalidMethod(w http.ResponseWriter, path string) {
 	})
 }
 
+func InternalError(w http.ResponseWriter, path string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusInternalServerError)
+	json.NewEncoder(w).Encode(map[string]string{
+		path: "Internal Server Error",
+	})
+}
+
 func DBError(w http.ResponseWriter, err error, path string) {
 	w.Header().Set("Content-Type", "application/json")
 	code := http.StatusInternalServerError
