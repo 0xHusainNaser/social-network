@@ -1,4 +1,4 @@
-package posts
+package likes
 
 import (
 	"log"

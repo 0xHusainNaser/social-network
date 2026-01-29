@@ -109,34 +109,34 @@ func IsValidEmail(email string) bool {
 	return re.MatchString(email)
 }
 
-func IsValidPost(title, content string, categories []string) (string, bool) {
-	if !IsValidTitle(title) {
-		return "error title", false
+func IsValidPost(header, body, privacy string) (string, bool) {
+	if !IsValidHeader(header) {
+		return "error header", false
 	}
-	if !IsValidContent(content) {
+	if !IsValidBody(body) {
 		return "error Content", false
 	}
-	if !IsValidCategories(categories) {
-		return "error Categories", false
+	if !IsValidPrivacy(privacy) {
+		return "error Privacy", false
 	}
+
 	return "", true
 }
 
-func IsValidTitle(title string) bool {
-	if title == "" || len(title) > 50 {
+func IsValidHeader(header string) bool {
+	if header == "" || len(header) > 50 {
 		return false
 	}
 	return true
 }
 
-func IsValidContent(content string) bool {
-	if content == "" || len(content) > 250 {
+func IsValidBody(body string) bool {
+	if body == "" || len(body) > 250 {
 		return false
 	}
 	return true
 }
 
-func IsValidCategories(categories []string) bool {
-	// should get the categories from the db (categories table must created)
-	return true
+func IsValidPrivacy(privacy string) bool {
+	return privacy == "" || privacy == "public" || privacy == "private" || privacy == "selected_users"
 }

@@ -3,48 +3,29 @@ package queries
 import (
 	"database/sql"
 	"social-network/pkg/global"
-	"strings"
 )
 
-func InsertPost(userId, groupId int, title, content, image, privacy string) (error, string, bool) {
-	var err error
-	var privacyLevel int
-	privacy = strings.ToLower(strings.TrimSpace(privacy))
-	if privacy != "" {
-		switch privacy {
-		case "public":
-			privacyLevel = 0
-		case "private":
-			privacyLevel = 1
-		case "selected_users":
-			privacyLevel = 2
-		default:
-			return err, "Incorrect Privacy", false
-		}
-	}
+func InsertPost(userId, groupId, privacy int, header, body, image string) error {
 
 	groupValue := sql.NullInt64{Valid: false}
 	if groupId != 0 {
 		groupValue = sql.NullInt64{Int64: int64(groupId), Valid: true}
 	}
-
 	imageValue := sql.NullString{Valid: false}
 	if image != "" {
 		imageValue = sql.NullString{String: image, Valid: true}
 	}
 
-	if _, err = global.DB.Exec(
+	_, err := global.DB.Exec(
 		"INSERT INTO posts (user_id, group_id, header, body, image, privacy_level) VALUES (?, ?, ?, ?, ?, ?)",
 		userId,
 		groupValue,
-		title,
-		content,
+		header,
+		body,
 		imageValue,
-		privacyLevel,
-	); err != nil {
-		return err, "Inserting Post", false
-	}
-	return nil, "", true
+		privacy,
+	)
+	return err
 }
 
 func DeletePost(postId int) error {
@@ -62,7 +43,7 @@ func GetAllPublicPosts() ([]global.PublicPosts, error) {
 	posts := make([]global.PublicPosts, 0)
 	for rows.Next() {
 		var post global.PublicPosts
-		if err := rows.Scan(&post.Username, &post.Title, &post.Content, &post.Image, &post.CreatedAt); err != nil {
+		if err := rows.Scan(&post.Username, &post.Header, &post.Body, &post.Image, &post.CreatedAt); err != nil {
 			return nil, err
 		}
 		posts = append(posts, post)
@@ -74,17 +55,17 @@ func GetAllPublicPosts() ([]global.PublicPosts, error) {
 	return posts, nil
 }
 
-func GetUserPosts(userId int) ([]global.UserPosts, error) {
+func GetUserPosts(userId int) ([]global.Post, error) {
 	rows, err := global.DB.Query("SELECT header, body, COALESCE(image, '') AS image, privacy_level, created_at FROM posts WHERE user_id = ? ORDER BY post_id DESC", userId)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	posts := make([]global.UserPosts, 0)
+	posts := make([]global.Post, 0)
 	for rows.Next() {
-		var post global.UserPosts
-		if err := rows.Scan(&post.Title, &post.Content, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
+		var post global.Post
+		if err := rows.Scan(&post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
 			return nil, err
 		}
 		posts = append(posts, post)
@@ -95,4 +76,15 @@ func GetUserPosts(userId int) ([]global.UserPosts, error) {
 	}
 
 	return posts, nil
+}
+
+func GetPost(postId int) (global.Post, error) {
+	var post global.Post
+	query := `
+		SELECT user_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
+		FROM posts
+		WHERE post_id = ?
+	`
+	err := global.DB.QueryRow(query, postId).Scan(&post.UserID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt)
+	return post, err
 }

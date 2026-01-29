@@ -26,7 +26,7 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// profile.Posts, err = queries.GetUserPosts(session.UserID)
+	// profile.Posts, err = queries.GetPost(session.UserID)
 	// if err != nil {
 	// 	auth.JsonResponse(w, "Profile", "No Posts", http.StatusOK)
 	// }

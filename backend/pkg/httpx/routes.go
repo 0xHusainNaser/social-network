@@ -8,7 +8,9 @@ import (
 	"social-network/pkg/groups/groups"
 	"social-network/pkg/middleware"
 	"social-network/pkg/notifications"
-	"social-network/pkg/posts"
+	"social-network/pkg/posts/comments"
+	"social-network/pkg/posts/post"
+
 	"social-network/pkg/users"
 )
 
@@ -25,9 +27,7 @@ func Routes() {
 	http.HandleFunc("/api/notifications", middleware.Apply(notifications.NotificationsHandler))
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
-	http.HandleFunc("/api/createPost", middleware.Apply(posts.CreatePostHandler))
-	http.HandleFunc("/api/posts", middleware.Apply(posts.PostsHandler)) // just for testing
-	// http.HandleFunc("/api/userPosts", users.UserPostsHandler)
-	http.HandleFunc("/api/newComment", posts.CreateComment)
-	http.HandleFunc("/api/addLike", posts.AddLike)
+	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))
+	http.HandleFunc("/api/comments", middleware.Apply(comments.CommentsHandler))
+	// http.HandleFunc("/api/addLike", likes.AddLike)
 }

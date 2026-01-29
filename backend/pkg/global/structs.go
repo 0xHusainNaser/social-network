@@ -66,7 +66,7 @@ type Profile struct {
 	Avatar      string
 	Nickname    string
 	Bio         string
-	Posts       []UserPosts
+	Posts       []Post
 }
 
 type SessionToken struct {
@@ -76,16 +76,16 @@ type SessionToken struct {
 }
 
 type CreatePostRequest struct {
-	Title      string   `json:"title"`
-	Content    string   `json:"content"`
-	Categories []string `json:"categories"`
-	Privacy    string   `json:"privacy"`
+	Header  string `json:"header"`
+	Body    string `json:"body"`
+	Image   Image  `json:"image"`
+	Privacy string `json:"privacy"`
 }
 
 type PublicPosts struct {
 	Username  string
-	Title     string
-	Content   string
+	Header    string
+	Body      string
 	Image     string
 	CreatedAt string
 	// Comments []string
@@ -93,22 +93,41 @@ type PublicPosts struct {
 	// DisLikes int
 }
 
-type UserPosts struct {
-	Title     string
-	Content   string
+type Post struct {
+	UserID    int
+	Header    string
+	Body      string
 	Image     string
 	Privacy   int
 	CreatedAt string
 }
 
-type CreateCommentRequest struct {
-	PostID  int    `json:"postId"`
-	Content string `json:"content"`
-	Image   string `json:"image"`
+type Comment struct {
+	ID        int
+	PostID    int
+	UserID    int
+	Body      string
+	Image     string
+	TimeStamp string
+}
+
+type CreateComment struct {
+	PostID int    `json:"postId"`
+	Body   string `json:"body"`
+	Image  Image  `json:"image"`
+}
+
+type GetCommentsRequest struct {
+	PostID int `json:"postId"`
 }
 
 type DeleteCommentRequest struct {
 	CommentId int `json:"commentId"`
+}
+
+type UpdateCommentRequest struct {
+	CommentId int    `json:"commentId"`
+	Body      string `json:"body"`
 }
 
 type DeletePostRequest struct {
