@@ -75,26 +75,22 @@ type SessionToken struct {
 	Expires string
 }
 
-type CreatePostRequest struct {
-	Header  string `json:"header"`
-	Body    string `json:"body"`
-	Image   Image  `json:"image"`
-	Privacy string `json:"privacy"`
-}
-
-type PublicPosts struct {
-	Username  string
-	Header    string
-	Body      string
-	Image     string
-	CreatedAt string
-	// Comments []string
-	// Likes    int
-	// DisLikes int
-}
+// type PublicPosts struct {
+// 	PostID    int
+// 	Username  string
+// 	Header    string
+// 	Body      string
+// 	Image     string
+// 	CreatedAt string
+// 	// Comments []string
+// 	// Likes    int
+// 	// DisLikes int
+// }
 
 type Post struct {
+	ID        int
 	UserID    int
+	GroupID   int
 	Header    string
 	Body      string
 	Image     string
@@ -102,6 +98,22 @@ type Post struct {
 	CreatedAt string
 }
 
+type CreatePostRequest struct {
+	Header  string `json:"header"`
+	Body    string `json:"body"`
+	Image   Image  `json:"image"`
+	Privacy string `json:"privacy"`
+}
+
+type GetPostsRequest struct {
+	PostID  int `json:"postId"`
+	UserID  int `json:"userId"`
+	GroupID int `json:"groupId"`
+}
+
+type DeletePostRequest struct {
+	PostId int `json:"postId"`
+}
 type Comment struct {
 	ID        int
 	PostID    int
@@ -128,10 +140,6 @@ type DeleteCommentRequest struct {
 type UpdateCommentRequest struct {
 	CommentId int    `json:"commentId"`
 	Body      string `json:"body"`
-}
-
-type DeletePostRequest struct {
-	PostId int `json:"postId"`
 }
 
 type LikeRequest struct {

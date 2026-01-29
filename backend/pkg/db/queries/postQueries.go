@@ -33,17 +33,23 @@ func DeletePost(postId int) error {
 	return err
 }
 
-func GetAllPublicPosts() ([]global.PublicPosts, error) {
-	rows, err := global.DB.Query("SELECT u.username, p.header, p.body, COALESCE(p.image, '') AS image,p.created_at FROM posts p JOIN users u ON u.user_id = p.user_id WHERE p.privacy_level = 0 AND p.group_id IS NULL ORDER BY p.post_id DESC")
+func GetAllPublicPosts() ([]global.Post, error) {
+	query := `
+		SELECT post_id, user_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
+		FROM posts
+		WHERE privacy_level = 0 AND group_id IS NULL
+		ORDER BY created_at DESC
+	`
+	rows, err := global.DB.Query(query)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	posts := make([]global.PublicPosts, 0)
+	posts := make([]global.Post, 0)
 	for rows.Next() {
-		var post global.PublicPosts
-		if err := rows.Scan(&post.Username, &post.Header, &post.Body, &post.Image, &post.CreatedAt); err != nil {
+		var post global.Post
+		if err := rows.Scan(&post.ID, &post.UserID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
 			return nil, err
 		}
 		posts = append(posts, post)
@@ -56,7 +62,13 @@ func GetAllPublicPosts() ([]global.PublicPosts, error) {
 }
 
 func GetUserPosts(userId int) ([]global.Post, error) {
-	rows, err := global.DB.Query("SELECT header, body, COALESCE(image, '') AS image, privacy_level, created_at FROM posts WHERE user_id = ? ORDER BY post_id DESC", userId)
+	query := `
+		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
+		FROM posts
+		WHERE user_id = ?
+		ORDER BY created_at DESC
+	`
+	rows, err := global.DB.Query(query, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +77,35 @@ func GetUserPosts(userId int) ([]global.Post, error) {
 	posts := make([]global.Post, 0)
 	for rows.Next() {
 		var post global.Post
-		if err := rows.Scan(&post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
+		if err := rows.Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
+func GetUserPublicPosts(userId int) ([]global.Post, error) {
+	query := `
+		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
+		FROM posts
+		WHERE user_id = ? AND privacy_level = 0
+		ORDER BY created_at DESC
+	`
+	rows, err := global.DB.Query(query, userId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	posts := make([]global.Post, 0)
+	for rows.Next() {
+		var post global.Post
+		if err := rows.Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
 			return nil, err
 		}
 		posts = append(posts, post)
@@ -81,10 +121,39 @@ func GetUserPosts(userId int) ([]global.Post, error) {
 func GetPost(postId int) (global.Post, error) {
 	var post global.Post
 	query := `
-		SELECT user_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
+		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
 		FROM posts
 		WHERE post_id = ?
 	`
-	err := global.DB.QueryRow(query, postId).Scan(&post.UserID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt)
+	err := global.DB.QueryRow(query, postId).Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt)
 	return post, err
+}
+
+func GetGroupPosts(groupId int) ([]global.Post, error) {
+	query := `
+		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
+		FROM posts
+		WHERE group_id = ?
+		ORDER BY created_at DESC
+	`
+	rows, err := global.DB.Query(query, groupId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	posts := make([]global.Post, 0)
+	for rows.Next() {
+		var post global.Post
+		if err := rows.Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
 }
