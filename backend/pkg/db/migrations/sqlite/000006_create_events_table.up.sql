@@ -6,9 +6,7 @@ CREATE TABLE
     user_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
     description TEXT NOT NULL,
-    event_time TEXT NOT NULL CHECK (
-      datetime (event_time) > datetime ('now', '+1 minute')
-    ),
+    event_time TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime ('now')),
     FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE,
     FOREIGN KEY (group_id) REFERENCES groups (group_id) ON DELETE CASCADE

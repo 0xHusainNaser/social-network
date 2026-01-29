@@ -28,9 +28,9 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	global.Mu.Lock()
-	pending, exists := global.PendingUsers[req.Email]
+	pending, exists := global.PendingUsers[strings.ToLower(req.Email)]
 	global.Mu.Unlock()
-	// log.Printf("penVer:%#v:",global.PendingUsers)
+	log.Printf("penVer:%#v:",global.PendingUsers)
 
 	if !exists {
 		JsonResponse(w, "Verify", "No pending verification", http.StatusBadRequest)
@@ -47,7 +47,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	log.Println("nickname:", pending.Nickname)
-	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname, pending.Bio); err != nil {
+	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname, pending.Bio,pending.Privacy); err != nil {
 		log.Println("Register Error:", err)
 		return
 	}

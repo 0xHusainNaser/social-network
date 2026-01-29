@@ -3,6 +3,7 @@ package responses
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -22,7 +23,8 @@ func InvalidMethod(w http.ResponseWriter, path string) {
 	})
 }
 
-func InternalError(w http.ResponseWriter, path string) {
+func InternalError(w http.ResponseWriter, err error, path string) {
+	log.Println(path, "-", err)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusInternalServerError)
 	json.NewEncoder(w).Encode(map[string]string{
@@ -31,9 +33,10 @@ func InternalError(w http.ResponseWriter, path string) {
 }
 
 func DBError(w http.ResponseWriter, err error, path string) {
+	log.Println(path, "-", err)
 	w.Header().Set("Content-Type", "application/json")
 	code := http.StatusInternalServerError
-	message := "Couldn't Reach the DB"
+	message := "DB error has occurred"
 	if err == sql.ErrNoRows {
 		code = http.StatusNotFound
 		message = "Couldn't Find The Resource"

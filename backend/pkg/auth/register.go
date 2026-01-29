@@ -75,6 +75,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Nickname:    req.Nickname,
 		Image:       pendingImage,
 		Bio:         req.Bio,
+		Privacy:     req.Privacy,
 		Token:       token,
 		Expires:     expiry,
 	}

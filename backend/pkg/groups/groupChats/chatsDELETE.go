@@ -47,7 +47,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			sentAtStr := messageFetch.TimeStamp
 			sentAt, err := time.Parse("2006-01-02 15:04:05", sentAtStr)
 			if err != nil {
-				responses.InternalError(w, path)
+				responses.InternalError(w, err, path)
 				return
 			}
 			if time.Since(sentAt) > time.Minute*global.TimeToDeleteMessage {

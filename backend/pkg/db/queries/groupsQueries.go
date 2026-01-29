@@ -30,7 +30,7 @@ func GetGroup(groupID int) (global.Group, error) {
 	query := `
 		SELECT group_id, owner_id, title, description, created_at
 		FROM groups
-		WHERE group_id = (?)
+		WHERE group_id = ?
 	`
 	group := global.Group{}
 	err := global.DB.QueryRow(query, groupID).Scan(&group.GroupID, &group.OwnerID, &group.Title, &group.Description, &group.TimeStamp)
@@ -94,8 +94,8 @@ func GetAllGroups() ([]global.Group, error) {
 func SetGroupTitle(groupID int, title string) error {
 	query := `
 		UPDATE groups
-		SET (title) = (?)
-		WHERE group_id = (?)
+		SET title = ?
+		WHERE group_id = ?
 	`
 	_, err := global.DB.Exec(query, title, groupID)
 	return err
@@ -104,8 +104,8 @@ func SetGroupTitle(groupID int, title string) error {
 func SetGroupDescription(groupID int, description string) error {
 	query := `
 		UPDATE groups
-		SET (description) = (?)
-		WHERE group_id = (?)
+		SET description = ?
+		WHERE group_id = ?
 	`
 	_, err := global.DB.Exec(query, description, groupID)
 	return err
@@ -114,8 +114,8 @@ func SetGroupDescription(groupID int, description string) error {
 func SetGroupOwner(groupID int, ownerID int) error {
 	query := `
 		UPDATE groups
-		SET (owner_id) = (?)
-		WHERE group_id = (?)
+		SET owner_id = ?
+		WHERE group_id = ?
 	`
 	_, err := global.DB.Exec(query, ownerID, groupID)
 	return err
@@ -125,7 +125,7 @@ func SetGroupInformation(groupID, ownerID int, title, description string) error 
 	query := `
 		UPDATE groups
 		SET (owner_id, title, description) = (?, ?, ?)
-		WHERE group_id = (?)
+		WHERE group_id = ?
 	`
 	_, err := global.DB.Exec(query, ownerID, title, description, groupID)
 	return err
@@ -134,7 +134,7 @@ func SetGroupInformation(groupID, ownerID int, title, description string) error 
 func DeleteGroup(groupID int) error {
 	query := `
 		DELETE FROM groups
-		WHERE group_id = (?)
+		WHERE group_id = ?
 	`
 	_, err := global.DB.Exec(query, groupID)
 	return err
@@ -143,7 +143,7 @@ func DeleteGroup(groupID int) error {
 func DeleteGroupByUser(ownerID int) error {
 	query := `
 		DELETE FROM groups
-		WHERE owner_id = (?)
+		WHERE owner_id = ?
 	`
 	_, err := global.DB.Exec(query, ownerID)
 	return err

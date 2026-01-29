@@ -13,7 +13,7 @@ func AddLike(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, "Like", &req); err != nil {
 		return
 	}
-	if err := queries.AddLike(global.PostRecation, 3, 1); err != nil {
+	if err := queries.AddLike(global.PostReaction, 3, 1); err != nil {
 		log.Println("Like Error: ", err)
 		auth.JsonResponse(w, "Like", "Error Like", http.StatusInternalServerError)
 		return

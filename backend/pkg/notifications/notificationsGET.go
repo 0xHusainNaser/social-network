@@ -11,13 +11,13 @@ import (
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 
-	received, err := queries.GetNotificationByReceiver(session.UserID)
+	received, err := queries.GetNotificationsByReceiver(session.UserID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
 
-	sent, err := queries.GetNotificationBySender(session.UserID)
+	sent, err := queries.GetNotificationsBySender(session.UserID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

@@ -56,7 +56,7 @@ func GetAllMessages() ([]global.ChatMessage, error) {
 
 func GetGroupChat(groupID int) ([]global.ChatMessage, error) {
 	query := `
-		SELECT (message_id, group_id, user_id, body, image, created_at)
+		SELECT message_id, group_id, user_id, body, image, created_at
 		FROM chat_messages
 		WHERE group_id = ?
 	`

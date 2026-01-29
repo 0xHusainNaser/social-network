@@ -12,16 +12,14 @@ import (
 )
 
 /*
+accept follow request
 
-	accept follow request
 	{
-		"noticationId":1,
+		"notificationId":1,
 		"action" : ("accept_follow","accept_group",,
 					"reject_follow","reject_group")
 	}
-
 */
-
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.NotificationAction
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -34,7 +32,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	action, requestType := parts[0], parts[1]
 
-	if !slices.Contains([]string{"follow", "invitation", "request"}, requestType) {
+	if !slices.Contains([]string{"follow", "group"}, requestType) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -50,43 +48,38 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	if err := queries.DeleteNotification(request.ID); err != nil {
-		responses.DBError(w, err, path)
-		return
-	}
 
 	if action == "reject" {
-
 		if notificationFetch.SenderID != session.UserID && notificationFetch.ReceiverID != session.UserID {
 			responses.Forbidden(w, path)
 			return
 		}
-
 		err = queries.DeleteNotification(request.ID)
-
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-
 	} else {
+		if notificationFetch.ReceiverID != session.UserID {
+			responses.Forbidden(w, path)
+			return
+		}
 		if requestType == "follow" {
-			if notificationFetch.ReceiverID != session.UserID {
-				responses.Forbidden(w, path)
-				return
-			}
 			err := queries.SetFollowing(notificationFetch.SenderID, notificationFetch.ReceiverID)
 			if err != nil {
 				responses.DBError(w, err, path)
 				return
 			}
-		} else {
-			if notificationFetch.ReceiverID != session.UserID {
-				responses.Forbidden(w, path)
+			if err := queries.DeleteNotification(request.ID); err != nil {
+				responses.DBError(w, err, path)
 				return
 			}
-
+		} else {
 			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.ReceiverID, "member"); err != nil {
+				responses.DBError(w, err, path)
+				return
+			}
+			if err := queries.DeleteNotification(request.ID); err != nil {
 				responses.DBError(w, err, path)
 				return
 			}

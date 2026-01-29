@@ -7,6 +7,8 @@
 //! ban user and (reports)
 //! upload video and maybe do degrade
 //! edit chat message
+//! block users
+
 
 package main
 

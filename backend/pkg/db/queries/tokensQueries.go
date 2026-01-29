@@ -44,10 +44,10 @@ func GetSessionByUser(userID int) (global.SessionToken, error) {
 	}
 
 	if IsExpired(session.Expires) {
-		log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token , "- ERROR:", "expired Session DELETED!")
+		log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
 		err = DeleteSessionByToken(session.Token)
 		if err != nil {
-			log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token , "- ERROR:", err)
+			log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token, "- ERROR:", err)
 			return global.SessionToken{}, err
 		}
 		return global.SessionToken{}, errors.New("Expired Session Deleted!")
@@ -75,10 +75,10 @@ func GetSessionByToken(token string) (global.SessionToken, error) {
 	}
 
 	if IsExpired(session.Expires) {
-		log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token , "- ERROR:", "expired Session DELETED!")
+		log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
 		err = DeleteSessionByToken(session.Token)
 		if err != nil {
-			log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token , "- ERROR:", err)
+			log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", err)
 			return global.SessionToken{}, err
 		}
 		return global.SessionToken{}, errors.New("Expired Session Deleted!")
@@ -96,7 +96,7 @@ func DeleteSessionByToken(token string) error {
 		log.Println("DeleteSessionByToken()", "- token:", token, "- ERROR:", err)
 		return err
 	}
-	return nil 
+	return nil
 }
 
 func DeleteSessionByUser(user_id int) error {
@@ -108,5 +108,5 @@ func DeleteSessionByUser(user_id int) error {
 		log.Println("DeleteSessionByUser()", "- userID:", user_id, "- ERROR:", err)
 		return err
 	}
-	return nil 
+	return nil
 }

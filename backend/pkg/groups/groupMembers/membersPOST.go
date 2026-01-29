@@ -57,7 +57,8 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 		return
 	}
 
-	err = queries.SetNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest, "")
+	err = queries.SetGroupNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest)
+	// err = queries.SetNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest, "")
 
 	if err != nil {
 		responses.DBError(w, err, path)
@@ -68,7 +69,8 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 }
 
 func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Member, userID int) {
-	err := queries.SetNotification(userID, request.UserID, request.GroupID, global.GroupInvite, "")
+	err := queries.SetGroupNotification(userID, request.UserID, request.GroupID, global.GroupInvite)
+	// err := queries.SetNotification(userID, request.UserID, request.GroupID, global.GroupInvite, "")
 
 	if err != nil {
 		responses.DBError(w, err, path)

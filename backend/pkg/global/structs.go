@@ -19,6 +19,7 @@ type RegisterRequest struct {
 	Password    string `json:"password"`
 	Nickname    string `json:"nickName"`
 	Bio         string `json:"bio"`
+	Privacy     string `json:"privacy"`
 }
 
 type VerifyRequest struct {
@@ -41,6 +42,7 @@ type PendingUser struct {
 	Nickname    string
 	Image       ImageRequest
 	Bio         string
+	Privacy     string
 	Token       string
 	Expires     time.Time
 }
@@ -70,9 +72,9 @@ type Profile struct {
 }
 
 type SessionToken struct {
-	UserID  int
-	Token   string
-	Expires string
+	UserID  int    `json:"userId"`
+	Token   string `json:"token"`
+	Expires string `json:"expiresAt"` // ! deprecated
 }
 
 type CreatePostRequest struct {
@@ -83,22 +85,22 @@ type CreatePostRequest struct {
 }
 
 type PublicPosts struct {
-	Username  string
-	Title     string
-	Content   string
-	Image     string
-	CreatedAt string
+	Username  string `json:"username"`
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	Image     string `json:"image"`
+	CreatedAt string `json:"createdAt"`
 	// Comments []string
 	// Likes    int
 	// DisLikes int
 }
 
 type UserPosts struct {
-	Title     string
-	Content   string
-	Image     string
-	Privacy   int
-	CreatedAt string
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	Image     string `json:"image"`
+	Privacy   int    `json:"privacy"`
+	CreatedAt string `json:"createdAt"`
 }
 
 type CreateCommentRequest struct {
@@ -151,24 +153,29 @@ type Member struct {
 }
 
 type Notification struct {
-	ID         int `json:"notificationId"`
-	SenderID   int `json:"senderId"`
-	ReceiverID int `json:"receiverID"`
-	ObjectID   int
-	ObjectType string
-	Brief      string
-	IsRead     bool
-	TimeStamp  string
+	ID         int    `json:"notificationId"`
+	SenderID   int    `json:"senderId"`
+	ReceiverID int    `json:"receiverId"`
+	ObjectID   int    `json:"objectId"`
+	ObjectType string `json:"object"`
+	Action     string `json:"action"`
+	IsRead     bool   `json:"isRead"`
+	TimeStamp  string `json:"createdAt"`
 }
 
 type NotificationPacket struct {
-	Sent     []Notification
-	Received []Notification
+	Sent     []Notification `json:"sent"`
+	Received []Notification `json:"received"`
 }
 
 type FollowsPacket struct {
-	Following map[int]string
-	Followers map[int]string
+	Following map[int]string `json:"following"`
+	Followers map[int]string `json:"followers"`
+}
+
+type Following struct {
+	FollowerID int `json:"followerId"`
+	FollowedID int `json:"followedId"`
 }
 
 type UserID struct {
@@ -178,4 +185,21 @@ type UserID struct {
 type NotificationAction struct {
 	ID     int    `json:"notificationId"`
 	Action string `json:"action"`
+}
+
+type Event struct {
+	ID          int    `json:"eventId"`
+	UserID      int    `json:"userId"`
+	GroupID     int    `json:"groupId"`
+	Description string `json:"description"`
+	Time        string `json:"time"`
+	TimeStamp   string `json:"createdAt"`
+}
+
+type EventInteraction struct {
+	ID        int
+	UserID    int
+	EventID   int
+	Action    string
+	TimeStamp string
 }

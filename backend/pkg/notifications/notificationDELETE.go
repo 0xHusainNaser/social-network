@@ -27,11 +27,10 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
-		if notificationFetch.ReceiverID != session.UserID {
+		if notificationFetch.ReceiverID != session.UserID && notificationFetch.SenderID != session.UserID {
 			responses.Forbidden(w, path)
 			return
 		}
-
 		err = queries.DeleteNotification(request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
