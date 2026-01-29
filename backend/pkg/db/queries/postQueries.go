@@ -3,6 +3,7 @@ package queries
 import (
 	"database/sql"
 	"social-network/pkg/global"
+	"strings"
 )
 
 func InsertPost(userId, groupId, privacy int, header, body, image string) error {
@@ -25,6 +26,32 @@ func InsertPost(userId, groupId, privacy int, header, body, image string) error 
 		imageValue,
 		privacy,
 	)
+	return err
+}
+
+func UpdatePost(value global.UpdatePostRequest, privacy int) error {
+	query := "UPDATE posts SET "
+	var args []any
+	var sets []string
+	if value.Header != "" {
+		sets = append(sets, "header = ?")
+		args = append(args, value.Header)
+	}
+
+	if value.Body != "" {
+		sets = append(sets, "body = ?")
+		args = append(args, value.Body)
+	}
+
+	if value.Privacy != "" {
+		sets = append(sets, "privacy_level = ?")
+		args = append(args, privacy)
+	}
+	query += strings.Join(sets, ", ")
+	query += " WHERE post_id = ?"
+	args = append(args, value.PostID)
+
+	_, err := global.DB.Exec(query, args...)
 	return err
 }
 

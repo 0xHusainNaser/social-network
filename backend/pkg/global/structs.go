@@ -111,6 +111,13 @@ type GetPostsRequest struct {
 	GroupID int `json:"groupId"`
 }
 
+type UpdatePostRequest struct {
+	PostID  int    `json:"postId"`
+	Header  string `json:"header"`
+	Body    string `json:"body"`
+	Privacy string `json:"privacy"`
+}
+
 type DeletePostRequest struct {
 	PostId int `json:"postId"`
 }
