@@ -197,9 +197,9 @@ type Event struct {
 }
 
 type EventInteraction struct {
-	ID        int
-	UserID    int
-	EventID   int
-	Action    string
-	TimeStamp string
+	ID        int    `json:"interactionId"`
+	UserID    int    `json:"userId"`
+	EventID   int    `json:"eventId"`
+	Action    string `json:"action"`
+	TimeStamp string `json:"createdAt"`
 }

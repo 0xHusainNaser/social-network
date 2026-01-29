@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/follows"
+	eventinteractions "social-network/pkg/groups/eventInteractions"
 	"social-network/pkg/groups/events"
 	groupchats "social-network/pkg/groups/groupChats"
 	groupmembers "social-network/pkg/groups/groupMembers"
@@ -27,6 +28,7 @@ func Routes() {
 	http.HandleFunc("/api/notifications", middleware.Apply(notifications.NotificationsHandler))
 	http.HandleFunc("/api/follows", middleware.Apply(follows.HandlerFollows))
 	http.HandleFunc("/api/events", middleware.Apply(events.HandlerEvents))
+	http.HandleFunc("/api/events/interactions", middleware.Apply(eventinteractions.HandlerEventInteractions))
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/createPost", middleware.Apply(posts.CreatePostHandler))

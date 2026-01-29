@@ -17,6 +17,20 @@ func GetEventInteraction(interactionID int) (global.EventInteraction, error) {
 	return item, nil
 }
 
+func GetInteractionByUserAndEvent(userID, EventID int) (global.EventInteraction, error) {
+	query := `
+		SELECT *
+		FROM event_interactions
+		WHERE user_id = ? AND event_id = ?
+	`
+	var item global.EventInteraction
+	err := global.DB.QueryRow(query, userID, EventID).Scan(&item.ID, &item.UserID, &item.EventID, &item.Action, &item.TimeStamp)
+	if err != nil {
+		return global.EventInteraction{}, err
+	}
+	return item, nil
+}
+
 func GetEventInteractionsByEvent(eventID int) ([]global.EventInteraction, error) {
 	query := `
 		SELECT *
