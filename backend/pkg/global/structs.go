@@ -149,10 +149,25 @@ type UpdateCommentRequest struct {
 	Body      string `json:"body"`
 }
 
+type PostReactions struct {
+	PostID   int
+	Likes    int
+	DisLikes int
+}
+type CommentsReactions struct {
+	CommentID int
+	Likes     int
+	DisLikes  int
+}
 type CreateReactionRequest struct {
+	PostID    int    `json:"postId"`
+	CommentID int    `json:"commentId"`
+	Reaction  string `json:"reaction"`
+}
+
+type GetReactionRequest struct {
 	PostID    int `json:"postId"`
 	CommentID int `json:"commentId"`
-	Reaction  string `json:"reaction"`
 }
 type Group struct {
 	GroupID     int    `json:"groupId"`

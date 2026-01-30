@@ -51,3 +51,34 @@ func AddPostReaction(postId, userId, reaction int) error {
 func AddCommentReaction(commentId, userId, reaction int) error {
 	return addReaction(commentReactionTable, commentColomn, commentId, userId, reaction)
 }
+
+func GetPostReactions(postId int) (global.PostReactions, error) {
+	var reactions global.PostReactions
+	reactions.PostID = postId
+
+	query := `
+		SELECT
+			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS likes,
+			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS dislikes
+		FROM post_reactions
+		WHERE post_id = ?
+	`
+
+	err := global.DB.QueryRow(query, Like, Dislike, postId).Scan(&reactions.Likes, &reactions.DisLikes)
+	return reactions, err
+}
+func GetCommentReactions(commentId int) (global.CommentsReactions, error) {
+	var reactions global.CommentsReactions
+	reactions.CommentID = commentId
+
+	query := `
+		SELECT
+			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS likes,
+			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS dislikes
+		FROM comment_reactions
+		WHERE comment_id = ?
+	`
+
+	err := global.DB.QueryRow(query, Like, Dislike, commentId).Scan(&reactions.Likes, &reactions.DisLikes)
+	return reactions, err
+}

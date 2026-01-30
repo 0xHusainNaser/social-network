@@ -41,3 +41,37 @@ func addCommentReaction(w http.ResponseWriter, commentId, userId, reaction int) 
 	responses.SuccussCreated(w, path)
 	return nil
 }
+
+func getCommentReactions(w http.ResponseWriter, commentId, userId int) {
+	comment, err := queries.GetComment(commentId)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return
+	}
+	post, err := queries.GetPost(comment.PostID)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return
+	}
+	if post.Privacy == 1 {
+		followers, err := queries.GetFollowers(post.UserID)
+		if err != nil {
+			log.Println(path, ": ", err)
+			responses.DBError(w, err, path)
+			return
+		}
+		if !isFollower(userId, followers) && comment.UserID != userId {
+			responses.Forbidden(w, path)
+			return
+		}
+	}
+	reactions, err := queries.GetCommentReactions(commentId)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return
+	}
+	responses.SuccussFetch(w, reactions, path)
+}
