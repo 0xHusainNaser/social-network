@@ -10,6 +10,7 @@ import (
 	"social-network/pkg/notifications"
 	"social-network/pkg/posts/comments"
 	"social-network/pkg/posts/post"
+	"social-network/pkg/posts/reactions"
 
 	"social-network/pkg/users"
 )
@@ -29,5 +30,6 @@ func Routes() {
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))
 	http.HandleFunc("/api/comments", middleware.Apply(comments.CommentsHandler))
+	http.HandleFunc("/api/reactions", middleware.Apply(reactions.ReactionsHandler))
 	// http.HandleFunc("/api/addLike", likes.AddLike)
 }

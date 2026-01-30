@@ -149,8 +149,10 @@ type UpdateCommentRequest struct {
 	Body      string `json:"body"`
 }
 
-type LikeRequest struct {
-	Like int `json:"like"`
+type CreateReactionRequest struct {
+	PostID    int `json:"postId"`
+	CommentID int `json:"commentId"`
+	Reaction  string `json:"reaction"`
 }
 type Group struct {
 	GroupID     int    `json:"groupId"`

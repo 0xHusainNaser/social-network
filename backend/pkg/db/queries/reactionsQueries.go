@@ -2,60 +2,52 @@ package queries
 
 import (
 	"database/sql"
-	"errors"
-	"fmt"
-	"log"
 	"social-network/pkg/global"
 )
 
 const (
-	Like    = 1
-	Dislike = 2
+	postReactionTable    = "post_reactions"
+	postColomn           = "post_id"
+	commentReactionTable = "comment_reactions"
+	commentColomn        = "comment_id"
+	Like                 = 1
+	Dislike              = 2
 )
 
-func AddLike(where string, positionId, userId int) error {
-	// var IsLiked int
-	var table string
-	var colomn string
-	switch where {
-	case global.PostRecation:
-		table = "post_reactions"
-		colomn = "post_id"
-	case global.CommentReaction:
-		table = "comment_reactions"
-		colomn = "comment_id"
-	default:
-		return errors.New("Invalid Position")
-	}
-	query := "SELECT reaction FROM " + table + " WHERE user_id = ? AND " + colomn + " = ?"
-	var reaction int
-	err := global.DB.QueryRow(query, userId, positionId).Scan(&reaction)
-	if err == nil {
-		if reaction == Like {
-			err = deleteLike(table, colomn, positionId, userId)
-			log.Println("error delete Like: ", err)
-			return err
-		}
-		query = "UPDATE " + table + " SET reaction = ? WHERE user_id = ? AND " + colomn + " = ?"
-		_, err = global.DB.Exec(query, Like, userId, positionId)
+func addReaction(table, column string, itemID, userId, reaction int) error {
+	var exist int
+	query := "SELECT reaction FROM " + table + " WHERE " + column + " = ? AND user_id = ?"
+	err := global.DB.QueryRow(query, itemID, userId).Scan(&exist)
+	if err != nil && err != sql.ErrNoRows {
 		return err
 	}
-	if errors.Is(err, sql.ErrNoRows) {
-		query = "INSERT INTO " + table + " (" + colomn + ", user_id, reaction) VALUES (?, ?, ?)"
-		_, err = global.DB.Exec(
-			query,
-			positionId, userId, Like,
-		)
+	if err == sql.ErrNoRows {
+		query = "INSERT INTO " + table + " (" + column + ", user_id, reaction) VALUES (?, ?, ?)"
+		_, err = global.DB.Exec(query, itemID, userId, reaction)
 		return err
 	}
-	log.Println("error Found Like: ", err)
+	if exist == reaction {
+		return deleteReaction(table, column, itemID, userId, exist)
+	}
+	return updateReaction(table, column, itemID, userId, reaction)
+}
+
+func deleteReaction(table, colomn string, colomnId, userId, reaction int) error {
+	query := "DELETE FROM " + table + " WHERE " + colomn + " = ? AND user_id = ? AND reaction = ?"
+	_, err := global.DB.Exec(query, colomnId, userId, reaction)
 	return err
 }
 
-func deleteLike(table, colomn string, id, userId int) error {
-	_, err := global.DB.Exec(
-		fmt.Sprintf("DELETE FROM %s WHERE %s = ? AND user_id = ? AND reaction = ?", table, colomn),
-		id, userId, Like,
-	)
+func updateReaction(table, colomn string, colomnId, userId, reaction int) error {
+	query := "UPDATE " + table + " SET reaction = ? WHERE " + colomn + " = ? AND user_id = ?"
+	_, err := global.DB.Exec(query, reaction, colomnId, userId)
 	return err
+}
+
+func AddPostReaction(postId, userId, reaction int) error {
+	return addReaction(postReactionTable, postColomn, postId, userId, reaction)
+}
+
+func AddCommentReaction(commentId, userId, reaction int) error {
+	return addReaction(commentReactionTable, commentColomn, commentId, userId, reaction)
 }
