@@ -96,6 +96,8 @@ type Post struct {
 	Image     string
 	Privacy   int
 	CreatedAt string
+	Comment   []Comment
+	Reactions PostReactions
 }
 
 type CreatePostRequest struct {
@@ -128,6 +130,7 @@ type Comment struct {
 	Body      string
 	Image     string
 	TimeStamp string
+	Reactions CommentsReactions
 }
 
 type CreateComment struct {

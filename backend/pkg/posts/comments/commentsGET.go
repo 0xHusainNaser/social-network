@@ -33,5 +33,14 @@ func getPostComments(w http.ResponseWriter, postId int) {
 		responses.DBError(w, err, path)
 		return
 	}
+	comments = getCommentReactions(comments)
 	responses.SuccussFetch(w, comments, path)
+}
+
+func getCommentReactions(comments []global.Comment) []global.Comment {
+	for i := range comments {
+		reactions, _ := queries.GetCommentReactions(comments[i].ID)
+		comments[i].Reactions = reactions
+	}
+	return comments
 }

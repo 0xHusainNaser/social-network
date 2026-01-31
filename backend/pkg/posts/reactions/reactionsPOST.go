@@ -43,22 +43,3 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 }
-
-func reactionConvertor(reaction string) int {
-	if reaction == "like" {
-		return 1
-	}
-	if reaction == "dislike" {
-		return 2
-	}
-	return -1
-}
-
-func isFollower(userID int, followers map[int]string) bool {
-	for id, _ := range followers {
-		if userID == id {
-			return true
-		}
-	}
-	return false
-}
