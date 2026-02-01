@@ -11,6 +11,7 @@ import (
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"strconv"
+	"strings"
 )
 
 func isValidPatch(request global.UpdatePostRequest, privacy int, post global.Post) (string, bool) {
@@ -36,7 +37,7 @@ func isValidPatch(request global.UpdatePostRequest, privacy int, post global.Pos
 	if request.Body != "" && request.Body != post.Body {
 		changed = true
 	}
-	if request.Privacy != "" && privacy != post.Privacy {
+	if request.Privacy != "" && (privacy != post.Privacy || privacy == 2) {
 		changed = true
 	}
 
@@ -169,4 +170,20 @@ func groupConvertor(w http.ResponseWriter, groupIdRequest string, userId int) (i
 		return -1, errors.New("Not Member")
 	}
 	return groupId, nil
+}
+
+func getAllowedUsers(selectedUsers string) ([]int, error) {
+	if selectedUsers == "" {
+		return []int{}, errors.New("No users selected")
+	}
+	var users []int
+	selectedUsersArray := strings.Split(selectedUsers, ",")
+	for _, ids := range selectedUsersArray {
+		id, err := strconv.Atoi(ids)
+		if err != nil {
+			return []int{}, err
+		}
+		users = append(users, id)
+	}
+	return users, nil
 }

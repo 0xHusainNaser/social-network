@@ -2,31 +2,57 @@ package queries
 
 import (
 	"database/sql"
+	"log"
 	"social-network/pkg/global"
 	"strings"
 )
 
-func InsertPost(userId, groupId, privacy int, header, body, image string) error {
+func InsertPost(post global.CreatePost) error {
 
 	groupValue := sql.NullInt64{Valid: false}
-	if groupId != 0 {
-		groupValue = sql.NullInt64{Int64: int64(groupId), Valid: true}
+	if post.GroupID != 0 {
+		groupValue = sql.NullInt64{Int64: int64(post.GroupID), Valid: true}
 	}
 	imageValue := sql.NullString{Valid: false}
-	if image != "" {
-		imageValue = sql.NullString{String: image, Valid: true}
+	if post.Image.Name != "" {
+		imageValue = sql.NullString{String: post.Image.Name, Valid: true}
 	}
 
-	_, err := global.DB.Exec(
+	res, err := global.DB.Exec(
 		"INSERT INTO posts (user_id, group_id, header, body, image, privacy_level) VALUES (?, ?, ?, ?, ?, ?)",
-		userId,
+		post.UserID,
 		groupValue,
-		header,
-		body,
+		post.Header,
+		post.Body,
 		imageValue,
-		privacy,
+		post.Privacy,
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if len(post.SelectedUsersID) != 0 {
+		postId, err := res.LastInsertId()
+		if err != nil {
+			return err
+		}
+		if err = InsertAllowedUsers(int(postId), post.SelectedUsersID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func InsertAllowedUsers(postId int, usersIds []int) error {
+	query := `
+		INSERT INTO post_allowed_users (post_id, user_id) VALUES (?, ?)
+	`
+	for _, id := range usersIds {
+		log.Println("Ids: ", id)
+		if _, err := global.DB.Exec(query, postId, id); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func UpdatePost(value global.UpdatePostRequest, privacy int) error {
@@ -52,6 +78,11 @@ func UpdatePost(value global.UpdatePostRequest, privacy int) error {
 	args = append(args, value.PostID)
 
 	_, err := global.DB.Exec(query, args...)
+	if err != nil {
+		return err
+	}
+	log.Printf(":%#v\n", value.SelectedUsersID)
+	err = InsertAllowedUsers(value.PostID, value.SelectedUsersID)
 	return err
 }
 

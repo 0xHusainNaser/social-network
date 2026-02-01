@@ -116,3 +116,19 @@ func GetUserPrivacyLevel(userID int) (int, error) {
 	}
 	return id, nil
 }
+
+func CheckIfUsers(usersId []int) error {
+	query := `
+		SELECT user_id
+		FROM users
+		WHERE user_id = ?
+	`
+	for _, id := range usersId {
+		var userId int
+		err := global.DB.QueryRow(query, id).Scan(&userId)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

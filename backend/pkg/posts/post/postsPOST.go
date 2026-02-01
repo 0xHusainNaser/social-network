@@ -23,30 +23,43 @@ import (
 */
 
 func handlePost(w http.ResponseWriter, r *http.Request) {
-	var post global.CreatePostRequest
-	session, err := middleware.AuthMW(r)
-	if err != nil {
-		auth.JsonResponse(w, path, err.Error(), http.StatusUnauthorized)
-		return
-	}
-
+	var createPost global.CreatePost
+	session, _ := middleware.AuthMW(r)
+	createPost.UserID = session.UserID
 	header := r.FormValue("header")
 	body := r.FormValue("body")
 	privacyRequest := strings.ToLower(r.FormValue("privacy"))
 	groupIdRequest := r.FormValue("groupId")
 
-	groupId, err := groupConvertor(w, groupIdRequest, session.UserID)
+	groupId, err := groupConvertor(w, groupIdRequest, createPost.UserID)
 	if err != nil {
 		return
 	}
+	createPost.GroupID = groupId
 
 	if position, isValid := auth.IsValidPost(header, body, privacyRequest); !isValid {
 		log.Println(path, ": ", position)
 		responses.InvalidRequest(w, path)
 		return
 	}
+	createPost.Header = header
+	createPost.Body = body
 
 	privacy := privacyConvertor(privacyRequest)
+	createPost.Privacy = privacy
+	if privacy == 2 {
+		selected := r.FormValue("selected_users")
+		createPost.SelectedUsersID, err = getAllowedUsers(selected)
+		if err != nil {
+			responses.InvalidRequest(w, path)
+			return
+		}
+		if err = queries.CheckIfUsers(createPost.SelectedUsersID); err != nil {
+			log.Println(path, ": ", err)
+			responses.DBError(w, err, path)
+			return
+		}
+	}
 
 	file, fh, err := r.FormFile("image")
 	if err == nil {
@@ -55,7 +68,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			responses.InvalidRequest(w, path)
 			return
 		}
-		post.Image = image
+		createPost.Image = image
 		defer file.Close()
 	} else if err != http.ErrMissingFile {
 		responses.InvalidRequest(w, path)
@@ -63,7 +76,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = queries.InsertPost(session.UserID, groupId, privacy, header, body, post.Image.Name); err != nil {
+	if err = queries.InsertPost(createPost); err != nil {
 		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return

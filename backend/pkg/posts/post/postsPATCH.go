@@ -18,6 +18,7 @@ import (
 		"header":"header",
 		"body":"body",
 		"privacy","privacy"
+		"selected_users":[1,2,3,4] //!int
 	}
 */
 
@@ -40,6 +41,14 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	if post.UserID != session.UserID {
 		responses.Forbidden(w, path)
 		return
+	}
+	if len(request.SelectedUsersID) != 0 {
+		if err = queries.CheckIfUsers(request.SelectedUsersID); err != nil {
+			log.Println(path, ": ", err)
+			responses.DBError(w, err, path)
+			return
+		}
+		request.Privacy = "selected_users"
 	}
 	privacy := privacyConvertor(request.Privacy)
 	if message, isValid := isValidPatch(request, privacy, post); !isValid {

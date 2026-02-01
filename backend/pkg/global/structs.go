@@ -100,11 +100,14 @@ type Post struct {
 	Reactions PostReactions
 }
 
-type CreatePostRequest struct {
-	Header  string `json:"header"`
-	Body    string `json:"body"`
-	Image   Image  `json:"image"`
-	Privacy string `json:"privacy"`
+type CreatePost struct {
+	UserID          int    `json:"userId"`
+	GroupID         int    `json:"groupId"`
+	Header          string `json:"header"`
+	Body            string `json:"body"`
+	Image           Image  `json:"image"`
+	Privacy         int    `json:"privacy"`
+	SelectedUsersID []int  `json:"selected_users"`
 }
 
 type GetPostsRequest struct {
@@ -114,10 +117,11 @@ type GetPostsRequest struct {
 }
 
 type UpdatePostRequest struct {
-	PostID  int    `json:"postId"`
-	Header  string `json:"header"`
-	Body    string `json:"body"`
-	Privacy string `json:"privacy"`
+	PostID          int    `json:"postId"`
+	Header          string `json:"header"`
+	Body            string `json:"body"`
+	Privacy         string `json:"privacy"`
+	SelectedUsersID []int  `json:"selected_users"`
 }
 
 type DeletePostRequest struct {
