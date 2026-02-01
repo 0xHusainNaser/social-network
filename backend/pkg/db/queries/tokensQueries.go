@@ -1,23 +1,22 @@
 package queries
 
 import (
-	"errors"
 	"log"
 	"social-network/pkg/global"
 )
 
-func SetSession(userID int, token, expiry string) error {
-	if !IsValidDate(expiry) {
-		err := errors.New("Invalid expiry date.")
-		log.Println("SetSession()", "- userID:", userID, "- ERROR:", err)
-		return err
-	}
+func SetSession(userID int, token, browser string) error {
+	// if !IsValidDate(expiry) {
+	// 	err := errors.New("Invalid expiry date.")
+	// 	log.Println("SetSession()", "- userID:", userID, "- ERROR:", err)
+	// 	return err
+	// }
 
 	query := `
-	INSERT INTO tokens (user_id, token, expires_at)
+	INSERT INTO tokens (user_id, token, browser)
 	VALUES(?, ?, ?)
 	`
-	_, err := global.DB.Exec(query, userID, token, expiry)
+	_, err := global.DB.Exec(query, userID, token, browser)
 	if err != nil {
 		log.Println("SetSession()", "- userID:", userID, "- ERROR:", err)
 		return err
@@ -29,13 +28,14 @@ func GetSessionByUser(userID int) (global.SessionToken, error) {
 	var session global.SessionToken
 	query :=
 		`
-	SELECT user_id, token, expires_at FROM tokens WHERE user_id = ?
+	SELECT user_id, token, browser, created_at FROM tokens WHERE user_id = ?
 	`
 
 	err := global.DB.QueryRow(query, userID).Scan(
 		&session.UserID,
 		&session.Token,
-		&session.Expires,
+		&session.Browser,
+		&session.TimeStamp,
 	)
 
 	if err != nil {
@@ -43,15 +43,15 @@ func GetSessionByUser(userID int) (global.SessionToken, error) {
 		return global.SessionToken{}, err
 	}
 
-	if IsExpired(session.Expires) {
-		log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
-		err = DeleteSessionByToken(session.Token)
-		if err != nil {
-			log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token, "- ERROR:", err)
-			return global.SessionToken{}, err
-		}
-		return global.SessionToken{}, errors.New("Expired Session Deleted!")
-	}
+	// if IsExpired(session.Expires) {
+	// 	log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
+	// 	err = DeleteSessionByToken(session.Token)
+	// 	if err != nil {
+	// 		log.Println("GetSessionByUser()", "- userID:", userID, "- token:", session.Token, "- ERROR:", err)
+	// 		return global.SessionToken{}, err
+	// 	}
+	// 	return global.SessionToken{}, errors.New("Expired Session Deleted!")
+	// }
 
 	return session, nil
 }
@@ -60,13 +60,14 @@ func GetSessionByToken(token string) (global.SessionToken, error) {
 	var session global.SessionToken
 	query :=
 		`
-	SELECT user_id, token, expires_at FROM tokens WHERE token = ?
+	SELECT user_id, token, browser, created_at FROM tokens WHERE token = ?
 	`
 
 	err := global.DB.QueryRow(query, token).Scan(
 		&session.UserID,
 		&session.Token,
-		&session.Expires,
+		&session.Browser,
+		&session.TimeStamp,
 	)
 
 	if err != nil {
@@ -74,15 +75,15 @@ func GetSessionByToken(token string) (global.SessionToken, error) {
 		return global.SessionToken{}, err
 	}
 
-	if IsExpired(session.Expires) {
-		log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
-		err = DeleteSessionByToken(session.Token)
-		if err != nil {
-			log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", err)
-			return global.SessionToken{}, err
-		}
-		return global.SessionToken{}, errors.New("Expired Session Deleted!")
-	}
+	// if IsExpired(session.Expires) {
+	// 	log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
+	// 	err = DeleteSessionByToken(session.Token)
+	// 	if err != nil {
+	// 		log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", err)
+	// 		return global.SessionToken{}, err
+	// 	}
+	// 	return global.SessionToken{}, errors.New("Expired Session Deleted!")
+	// }
 
 	return session, nil
 }

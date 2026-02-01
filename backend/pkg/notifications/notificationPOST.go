@@ -75,7 +75,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		} else {
-			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.ReceiverID, "member"); err != nil {
+			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.SenderID, "member"); err != nil {
 				responses.DBError(w, err, path)
 				return
 			}

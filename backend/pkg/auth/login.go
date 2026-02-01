@@ -6,6 +6,7 @@ import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
 	"social-network/pkg/sessions"
 	"time"
 )
@@ -47,10 +48,14 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	// }
 
 	sessions.SetCookie(w, token, expiry)
-	err = queries.SetSession(userId, token, expiry.Format("2006-01-02"))
+	err = queries.DeleteSessionByUser(userId)
 	if err != nil {
-		log.Println("LoginHandler()", "- userID:", userId, "- token:", token, "- ERROR:", err)
-		JsonResponse(w, "Login", "Unable To Update DB", http.StatusInternalServerError)
+		responses.DBError(w, err, "Login")
+		return
+	}
+	err = queries.SetSession(userId, token, r.UserAgent())
+	if err != nil {
+		responses.DBError(w, err, "Login")
 		return
 	}
 	// log.Println("Username:", global.Req.Username)
