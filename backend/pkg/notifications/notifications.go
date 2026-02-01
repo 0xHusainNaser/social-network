@@ -11,6 +11,8 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
 		handleGet(w, r)
+	case http.MethodPost:
+		handlePost(w, r)
 	case http.MethodPatch:
 		handlePatch(w, r)
 	case http.MethodDelete:

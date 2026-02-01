@@ -61,7 +61,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage.GroupID = groupID
 	newMessage.Body = body
 
-	if !isValidBody(newMessage.Body) {
+	if !IsValidBody(newMessage.Body) {
 		responses.InvalidRequest(w, path)
 		return
 	}

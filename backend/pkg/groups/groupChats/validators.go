@@ -4,7 +4,7 @@ import (
 	"unicode"
 )
 
-func isValidBody(body string) bool {
+func IsValidBody(body string) bool {
 	if len(body) < 1 || len(body) > 250 {
 		return false
 	}

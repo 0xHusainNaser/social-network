@@ -14,13 +14,13 @@ var (
 )
 
 const (
-	PostRecation    = "Post"
+	PostReaction    = "Post"
 	CommentReaction = "Comment"
 )
 // notification types
 const (
-	GroupRequest = "group_request"
-	GroupInvite = "group_invite"
+	GroupRequest = "request"
+	GroupInvite = "invite"
 	FollowRequest = "follow_request"
 	EventNotification = "event"
 )

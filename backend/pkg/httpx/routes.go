@@ -3,6 +3,9 @@ package httpx
 import (
 	"net/http"
 	"social-network/pkg/auth"
+	"social-network/pkg/follows"
+	eventinteractions "social-network/pkg/groups/eventInteractions"
+	"social-network/pkg/groups/events"
 	groupchats "social-network/pkg/groups/groupChats"
 	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/groups/groups"
@@ -26,6 +29,9 @@ func Routes() {
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))
 	http.HandleFunc("/api/members", middleware.Apply(groupmembers.HandleMembers))
 	http.HandleFunc("/api/notifications", middleware.Apply(notifications.NotificationsHandler))
+	http.HandleFunc("/api/follows", middleware.Apply(follows.HandlerFollows))
+	http.HandleFunc("/api/events", middleware.Apply(events.HandlerEvents))
+	http.HandleFunc("/api/events/interactions", middleware.Apply(eventinteractions.HandlerEventInteractions))
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))

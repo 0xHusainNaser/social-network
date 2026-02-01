@@ -9,14 +9,18 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, password, nickname, bio string) error {
+func InsertNewUser(username, firstName, lastName, dateOfBirth, gender, email, password, nickname, bio, privacy string) error {
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		log.Println("error0:", err)
 		return err
 	}
-	_, err = global.DB.Exec("INSERT INTO users (username,first_name,last_name,date_of_birth,gender,email,password_hash) VALUES (?,?,?,?,?,?,?)", username, firstName, lastName, dateOfBirth, gender, email, string(hashedPassword))
+	privacyInt := global.Public
+	if privacy == "private" {
+		privacyInt = global.Private
+	}
+	_, err = global.DB.Exec("INSERT INTO users (username,first_name,last_name,date_of_birth,gender,email,password_hash,privacy_level) VALUES (?,?,?,?,?,?,?,?)", username, firstName, lastName, dateOfBirth, gender, email, string(hashedPassword), privacyInt)
 	if err != nil {
 		return err
 	}

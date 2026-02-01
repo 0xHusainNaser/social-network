@@ -45,7 +45,8 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		}
 		responses.SuccussCreated(w, path)
 	} else {
-		err := queries.SetNotification(session.UserID, request.ID, 0, global.FollowRequest, "")
+		// err := queries.SetNotification(session.UserID, request.ID, 0, global.FollowRequest, "")
+		err := queries.SetFollowNotification(session.UserID, request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return

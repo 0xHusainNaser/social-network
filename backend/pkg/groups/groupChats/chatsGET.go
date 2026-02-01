@@ -15,7 +15,6 @@ import (
 //
 //	{
 //		"messageId":1,
-//		"groupId":1
 //	}
 //
 // get a group chat
@@ -68,6 +67,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 func getMessage(w http.ResponseWriter, r *http.Request, messageID int) {
 	message, err := queries.GetMessage(messageID)
 	if err != nil {
+		log.Println("4:", err)
 		responses.DBError(w, err, path)
 		return
 	}
@@ -87,7 +87,6 @@ func getGroupChat(w http.ResponseWriter, r *http.Request, groupID int) {
 func getAllMessages(w http.ResponseWriter, r *http.Request) {
 	messages, err := queries.GetAllMessages()
 	if err != nil {
-		log.Println(err)
 		responses.DBError(w, err, path)
 		return
 	}
