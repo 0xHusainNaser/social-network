@@ -81,9 +81,26 @@ func UpdatePost(value global.UpdatePostRequest, privacy int) error {
 	if err != nil {
 		return err
 	}
-	log.Printf(":%#v\n", value.SelectedUsersID)
-	err = InsertAllowedUsers(value.PostID, value.SelectedUsersID)
-	return err
+	if privacy != 2 {
+		users, err := GetSelectedUsers(value.PostID)
+		if len(users) > 0 && err == nil {
+			err = deleteAllowdUsers(value.PostID)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if len(value.SelectedUsersID) != 0 {
+		err = deleteAllowdUsers(value.PostID)
+		if err != nil {
+			return err
+		}
+		err = InsertAllowedUsers(value.PostID, value.SelectedUsersID)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func DeletePost(postId int) error {
@@ -214,4 +231,37 @@ func GetGroupPosts(groupId int) ([]global.Post, error) {
 	}
 
 	return posts, nil
+}
+
+func GetSelectedUsers(postId int) ([]int, error) {
+	query := `
+		SELECT user_id
+		FROM post_allowed_users
+		WHERE post_id = ?
+	`
+	rows, err := global.DB.Query(query, postId)
+	if err != nil {
+		return nil, err
+	}
+	var users []int
+	for rows.Next() {
+		var userId int
+		if err = rows.Scan(&userId); err != nil {
+			return nil, err
+		}
+		users = append(users, userId)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
+func deleteAllowdUsers(postId int) error {
+	query := `
+		DELETE FROM post_allowed_users
+		WHERE post_id = ?
+	`
+	_, err := global.DB.Exec(query, postId)
+	return err
 }

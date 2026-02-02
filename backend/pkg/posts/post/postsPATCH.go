@@ -3,6 +3,7 @@ package post
 import (
 	"log"
 	"net/http"
+	"slices"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -46,6 +47,17 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		if err = queries.CheckIfUsers(request.SelectedUsersID); err != nil {
 			log.Println(path, ": ", err)
 			responses.DBError(w, err, path)
+			return
+		}
+		allowedUsers, err := queries.GetSelectedUsers(request.PostID)
+		if err != nil {
+			log.Println("Here: ", err)
+			return
+		}
+		slices.Sort(request.SelectedUsersID)
+		slices.Sort(allowedUsers)
+		if slices.Equal(request.SelectedUsersID, allowedUsers) {
+			responses.InvalidRequest(w, path)
 			return
 		}
 		request.Privacy = "selected_users"
