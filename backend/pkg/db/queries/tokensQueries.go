@@ -6,17 +6,29 @@ import (
 )
 
 func SetSession(userID int, token, browser string) error {
-	// if !IsValidDate(expiry) {
-	// 	err := errors.New("Invalid expiry date.")
-	// 	log.Println("SetSession()", "- userID:", userID, "- ERROR:", err)
-	// 	return err
-	// }
-
+	var exist int
 	query := `
+		SELECT id
+		FROM tokens
+		WHERE user_id = ?
+	`
+	err := global.DB.QueryRow(query, userID).Scan(&exist)
+	if exist != 0 {
+		query = `
+			UPDATE tokens
+			SET token = ? , browser = ?
+			WHERE id = ?
+		`
+		if _, err = global.DB.Exec(query, token, browser, exist); err != nil {
+			return err
+		}
+		return nil
+	}
+	query = `
 	INSERT INTO tokens (user_id, token, browser)
 	VALUES(?, ?, ?)
 	`
-	_, err := global.DB.Exec(query, userID, token, browser)
+	_, err = global.DB.Exec(query, userID, token, browser)
 	if err != nil {
 		log.Println("SetSession()", "- userID:", userID, "- ERROR:", err)
 		return err

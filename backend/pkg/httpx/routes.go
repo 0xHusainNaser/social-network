@@ -24,6 +24,7 @@ func Routes() {
 	http.HandleFunc("/api/verify", auth.VerifyHandler)
 	http.HandleFunc("/api/image", auth.ImageHandler)
 	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
+	http.HandleFunc("/api/logout", auth.LogoutHandler)
 
 	http.HandleFunc("/api/groups", middleware.Apply(groups.GroupsHandler))
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))
