@@ -35,6 +35,10 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	//! validate comment
+	if len(request.Body) > 50 {
+		responses.InvalidRequest(w, path)
+		return
+	}
 	if err = queries.UpdateComment(request.CommentId, request.Body); err != nil {
 		log.Printf(path, ": ", err)
 		responses.DBError(w, err, path)

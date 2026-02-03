@@ -2,9 +2,11 @@ package comments
 
 import (
 	"net/http"
+	"slices"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
@@ -24,10 +26,19 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	getPostComments(w, request.PostID)
+	session, _ := middleware.AuthMW(r)
+	getPostComments(w, request.PostID, session.UserID)
 }
 
-func getPostComments(w http.ResponseWriter, postId int) {
+func getPostComments(w http.ResponseWriter, postId, userId int) {
+	postFetch, err := queries.GetPost(postId)
+	followers, err := queries.GetFollowers(postFetch.UserID)
+	_, isFollower := followers[userId]
+	if userId != postFetch.UserID && ((postFetch.Privacy == 2 && !slices.Contains(postFetch.SelectedUsersID, userId)) || (postFetch.Privacy == 1 && !isFollower)) {
+		responses.Forbidden(w, path)
+		return
+	}
+
 	comments, err := queries.GetPostComments(postId)
 	if err != nil {
 		responses.DBError(w, err, path)
