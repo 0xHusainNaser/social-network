@@ -108,14 +108,31 @@ func DeletePost(postId int) error {
 	return err
 }
 
-func GetAllPublicPosts() ([]global.Post, error) {
+func GetAllPublicPosts(requesterId int) ([]global.Post, error) {
 	query := `
-		SELECT post_id, user_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
-		FROM posts
-		WHERE privacy_level = 0 AND group_id IS NULL
-		ORDER BY created_at DESC
+		SELECT p.post_id, p.user_id, COALESCE(p.group_id, 0) AS group_id,
+		       p.header, p.body, COALESCE(p.image, '') AS image,
+		       p.privacy_level, p.created_at
+		FROM posts p
+		WHERE
+			p.user_id = ?
+			OR (
+				(p.privacy_level = 0 AND p.group_id IS NULL)
+				OR (p.privacy_level = 2 AND EXISTS (
+					SELECT 1
+					FROM post_allowed_users au
+					WHERE au.post_id = p.post_id AND au.user_id = ?
+				))
+				OR (p.privacy_level = 1 AND EXISTS (
+					SELECT 1
+					FROM follows f
+					WHERE f.followed_id = p.user_id AND f.follower_id = ?
+				))
+			)
+		ORDER BY p.created_at DESC
 	`
-	rows, err := global.DB.Query(query)
+
+	rows, err := global.DB.Query(query, requesterId, requesterId, requesterId)
 	if err != nil {
 		return nil, err
 	}
@@ -124,16 +141,20 @@ func GetAllPublicPosts() ([]global.Post, error) {
 	posts := make([]global.Post, 0)
 	for rows.Next() {
 		var post global.Post
-		if err := rows.Scan(&post.ID, &post.UserID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
+		if err := rows.Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
 			return nil, err
 		}
+
+		selectedUsers, err := GetSelectedUsers(post.ID)
+		if err != nil {
+			return nil, err
+		}
+		post.SelectedUsersID = selectedUsers
+
 		posts = append(posts, post)
 	}
 
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return posts, nil
+	return posts, rows.Err()
 }
 
 func GetUserPosts(userId int) ([]global.Post, error) {
@@ -164,14 +185,20 @@ func GetUserPosts(userId int) ([]global.Post, error) {
 
 	return posts, nil
 }
-func GetUserPublicPosts(userId int) ([]global.Post, error) {
+func GetUserPublicPosts(reciverId, requesterId int) ([]global.Post, error) {
 	query := `
-		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
-		FROM posts
-		WHERE user_id = ? AND privacy_level = 0
-		ORDER BY created_at DESC
+		SELECT p.post_id, p.user_id, COALESCE(p.group_id, 0) AS group_id, p.header, p.body, COALESCE(p.image, '') AS image, p.privacy_level, p.created_at
+		FROM posts p
+		LEFT JOIN post_allowed_users au ON au.post_id = p.post_id
+		LEFT JOIN follows f ON f.followed_id = p.user_id
+		WHERE p.user_id = ? AND (
+			p.privacy_level = 0
+			OR (p.privacy_level = 2 AND au.user_id = ?)
+			OR (p.privacy_level = 1 AND f.follower_id = ?)
+		)
+		ORDER BY p.created_at DESC
 	`
-	rows, err := global.DB.Query(query, userId)
+	rows, err := global.DB.Query(query, requesterId, reciverId, reciverId)
 	if err != nil {
 		return nil, err
 	}
@@ -183,6 +210,11 @@ func GetUserPublicPosts(userId int) ([]global.Post, error) {
 		if err := rows.Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt); err != nil {
 			return nil, err
 		}
+		selectedUsers, err := GetSelectedUsers(post.ID)
+		if err != nil {
+			return nil, err
+		}
+		post.SelectedUsersID = selectedUsers
 		posts = append(posts, post)
 	}
 
@@ -201,6 +233,9 @@ func GetPost(postId int) (global.Post, error) {
 		WHERE post_id = ?
 	`
 	err := global.DB.QueryRow(query, postId).Scan(&post.ID, &post.UserID, &post.GroupID, &post.Header, &post.Body, &post.Image, &post.Privacy, &post.CreatedAt)
+
+	post.SelectedUsersID, err = GetSelectedUsers(post.ID)
+	// post.SelectedUsersID = selectedUsers
 	return post, err
 }
 
@@ -243,7 +278,8 @@ func GetSelectedUsers(postId int) ([]int, error) {
 	if err != nil {
 		return nil, err
 	}
-	var users []int
+	defer rows.Close()
+	users := make([]int, 0)
 	for rows.Next() {
 		var userId int
 		if err = rows.Scan(&userId); err != nil {

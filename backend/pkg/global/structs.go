@@ -92,16 +92,17 @@ type SessionToken struct {
 // }
 
 type Post struct {
-	ID        int
-	UserID    int
-	GroupID   int
-	Header    string
-	Body      string
-	Image     string
-	Privacy   int
-	CreatedAt string
-	Comment   []Comment
-	Reactions PostReactions
+	ID              int
+	UserID          int
+	GroupID         int
+	Header          string
+	Body            string
+	Image           string
+	Privacy         int
+	CreatedAt       string
+	Comment         []Comment
+	Reactions       PostReactions
+	SelectedUsersID []int
 }
 type PublicPosts struct {
 	Username  string `json:"username"`

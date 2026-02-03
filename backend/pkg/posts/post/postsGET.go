@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/global"
+	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
@@ -41,8 +42,9 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
+	session, _ := middleware.AuthMW(r)
 	if request.PostID == 0 && request.UserID == 0 && request.GroupID == 0 { // feth all public posts
-		if err := getAllPublicPost(w); err != nil {
+		if err := getAllPublicPost(w, session.UserID); err != nil {
 			return
 		}
 	} else if request.PostID == 0 && request.UserID != 0 && request.GroupID == 0 { // fetch all user posts

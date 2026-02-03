@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"slices"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -48,8 +49,8 @@ func isValidPatch(request global.UpdatePostRequest, privacy int, post global.Pos
 	return "", true
 }
 
-func getAllPublicPost(w http.ResponseWriter) error {
-	publicPosts, err := queries.GetAllPublicPosts()
+func getAllPublicPost(w http.ResponseWriter, userId int) error {
+	publicPosts, err := queries.GetAllPublicPosts(userId)
 	publicPosts = getCommentsAndReactions(publicPosts)
 
 	if err != nil {
@@ -88,7 +89,7 @@ func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
 		}
 		responses.SuccussFetch(w, userPosts, path)
 	} else {
-		userPosts, err := queries.GetUserPublicPosts(userId)
+		userPosts, err := queries.GetUserPublicPosts(session.UserID, userId)
 		userPosts = getCommentsAndReactions(userPosts)
 		if err != nil {
 			log.Println(path, ": ", err)
@@ -104,7 +105,9 @@ func getPost(w http.ResponseWriter, r *http.Request, postId int) error {
 	session, _ := middleware.AuthMW(r)
 	post, err := queries.GetPost(postId)
 	post = getCommentsAndReactions([]global.Post{post})[0]
-	if session.UserID != post.UserID && post.Privacy == 1 {
+	followers, err := queries.GetFollowers(session.UserID)
+	_, isFollower := followers[session.UserID]
+	if (post.Privacy == 1 && (session.UserID != post.UserID && !isFollower)) || (post.Privacy == 2 && !slices.Contains(post.SelectedUsersID, session.UserID)) {
 		responses.Forbidden(w, path)
 		return err
 	}
