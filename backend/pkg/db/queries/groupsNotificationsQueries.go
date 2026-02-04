@@ -160,3 +160,13 @@ func DeleteGroupNotification(notificationID int) error {
 	_, err := global.DB.Exec(query, notificationID)
 	return err
 }
+
+func DeleteGroupNotificationTx(tx global.Tx, notificationID int) error {
+	query := `
+		DELETE FROM group_notifications
+		WHERE notification_id = ?
+	`
+
+	_, err := global.DB.Exec(query, notificationID)
+	return err
+}

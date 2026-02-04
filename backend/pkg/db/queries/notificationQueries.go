@@ -142,24 +142,37 @@ func DeleteNotification(notificationID int) error {
 	return nil
 }
 
-// ! ===  DEPRECATED  ===
-// func SetNotification(sender, receiver, objectID int, objType, brief string) error {
-// 	query := `
-// 		INSERT INTO notifications
-// 		(notifier_id, notified_id, object_id, type, brief)
-// 		VALUES (?, ?, ?, ?, ?)
-// 	`
-//
-// 	_, err := global.DB.Exec(query, sender, receiver, objectID, objType, brief)
-// 	return err
-// }
 
-// func DeleteReceivedNotifications(receivedID int) error {
-// 	query := `
-// 		DELETE FROM notifications
-// 		WHERE notified_id = ?
-// 	`
+func DeleteNotificationTx(tx global.Tx, notificationID int) error {
+	err1 := DeleteFollowNotificationTx(tx, notificationID)
+	err2 := DeleteGroupNotificationTx(tx, notificationID)
+	err3 := DeleteEventNotificationTx(tx, notificationID)
+	if err1 != nil && err2 != nil && err3 != nil {
+		return errors.New(err1.Error() + " - " + err2.Error() + " - " + err3.Error())
+	}
+	return nil
+}
 
-// 	_, err := global.DB.Exec(query, receivedID)
-// 	return err
-// }
+// Deprecated: the notifications table is no longer in use.
+// Use Set[Follow | Event | Group]Notification instead
+func SetNotification(sender, receiver, objectID int, objType, brief string) error {
+	query := `
+		INSERT INTO notifications
+		(notifier_id, notified_id, object_id, type, brief)
+		VALUES (?, ?, ?, ?, ?)
+	`
+
+	_, err := global.DB.Exec(query, sender, receiver, objectID, objType, brief)
+	return err
+}
+
+// Deprecated: the notifications table is no longer in use.
+func DeleteReceivedNotifications(receivedID int) error {
+	query := `
+		DELETE FROM notifications
+		WHERE notified_id = ?
+	`
+
+	_, err := global.DB.Exec(query, receivedID)
+	return err
+}

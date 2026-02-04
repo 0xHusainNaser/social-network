@@ -11,15 +11,13 @@ import (
 	"strings"
 )
 
-/*
-accept follow request
-
-	{
-		"notificationId":1,
-		"action" : ("accept_follow","accept_group",,
-					"reject_follow","reject_group")
-	}
-*/
+// accept follow request
+//
+//	{
+//		"notificationId":1,
+//		"action" : ("accept_follow","accept_group",,
+//					"reject_follow","reject_group")
+//	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.NotificationAction
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -48,42 +46,59 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
+	tx, err := global.DB.Begin()
+	if err != nil {
+		responses.InternalError(w, err, path)
+		return
+	}
 
 	if action == "reject" {
 		if notificationFetch.SenderID != session.UserID && notificationFetch.ReceiverID != session.UserID {
+			tx.Rollback()
 			responses.Forbidden(w, path)
 			return
 		}
-		err = queries.DeleteNotification(request.ID)
+		err = queries.DeleteNotificationTx(tx, request.ID)
 		if err != nil {
+			tx.Rollback()
 			responses.DBError(w, err, path)
 			return
 		}
 	} else {
 		if notificationFetch.ReceiverID != session.UserID {
+			tx.Rollback()
 			responses.Forbidden(w, path)
 			return
 		}
 		if requestType == "follow" {
 			err := queries.SetFollowing(notificationFetch.SenderID, notificationFetch.ReceiverID)
 			if err != nil {
+				tx.Rollback()
 				responses.DBError(w, err, path)
 				return
 			}
-			if err := queries.DeleteNotification(request.ID); err != nil {
+			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
+				tx.Rollback()
 				responses.DBError(w, err, path)
 				return
 			}
 		} else {
 			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.SenderID, "member"); err != nil {
+				tx.Rollback()
 				responses.DBError(w, err, path)
 				return
 			}
-			if err := queries.DeleteNotification(request.ID); err != nil {
+			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
+				tx.Rollback()
 				responses.DBError(w, err, path)
 				return
 			}
 		}
+	}
+	err = tx.Commit()
+	if err != nil {
+		responses.InternalError(w, err, path)
+		return
 	}
 	responses.SuccussOK(w, path)
 }

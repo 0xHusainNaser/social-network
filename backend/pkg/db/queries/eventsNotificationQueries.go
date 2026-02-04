@@ -160,3 +160,13 @@ func DeleteEventNotification(notificationID int) error {
 	_, err := global.DB.Exec(query, notificationID)
 	return err
 }
+
+func DeleteEventNotificationTx(tx global.Tx, notificationID int) error {
+	query := `
+		DELETE FROM event_notifications
+		WHERE notification_id = ?
+	`
+
+	_, err := global.DB.Exec(query, notificationID)
+	return err
+}

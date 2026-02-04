@@ -9,10 +9,10 @@ import (
 	"social-network/pkg/responses"
 )
 
+// to delete a notification
 // {
 // 	notificationId:1
 // }
-
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.Notification
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {

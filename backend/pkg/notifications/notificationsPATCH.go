@@ -9,10 +9,11 @@ import (
 	"social-network/pkg/responses"
 )
 
-// {
-// 	notificationId:1
-// }
-
+// to mark a notification as read
+//
+//	{
+//		notificationId:1
+//	}
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	var request global.Notification
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -45,5 +46,5 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	responses.SuccussOK(w,path)
+	responses.SuccussOK(w, path)
 }

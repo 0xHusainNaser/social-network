@@ -8,6 +8,7 @@ import (
 	"social-network/pkg/responses"
 )
 
+// returns all sent and received notifications for the user
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 

@@ -127,3 +127,13 @@ func DeleteFollowNotification(notificationID int) error {
 	_, err := global.DB.Exec(query, notificationID)
 	return err
 }
+
+func DeleteFollowNotificationTx(tx global.Tx, notificationID int) error {
+	query := `
+		DELETE FROM follows_notifications
+		WHERE notification_id = ?
+	`
+
+	_, err := global.DB.Exec(query, notificationID)
+	return err
+}
