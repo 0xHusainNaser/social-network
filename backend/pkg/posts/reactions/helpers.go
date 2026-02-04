@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"slices"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/responses"
 )
@@ -58,6 +59,16 @@ func commentPrivacyValidator(w http.ResponseWriter, commentId, userId int) error
 			return errors.New("Not Follower")
 		}
 	}
+	if post.Privacy == 2 {
+		selectedUsers, err := queries.GetSelectedUsers(post.ID)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(selectedUsers, userId) {
+			responses.Forbidden(w, path)
+			return errors.New("Not Selected")
+		}
+	}
 	return nil
 }
 
@@ -104,6 +115,16 @@ func postPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
 		if !isFollower(userId, followers) && post.UserID != userId {
 			responses.Forbidden(w, path)
 			return errors.New("Not Follower")
+		}
+	}
+	if post.Privacy == 2 {
+		selectedUsers, err := queries.GetSelectedUsers(postId)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(selectedUsers, userId) {
+			responses.Forbidden(w, path)
+			return errors.New("Not Selected")
 		}
 	}
 	return nil
