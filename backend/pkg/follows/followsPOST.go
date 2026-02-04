@@ -19,7 +19,7 @@ import (
 //
 // returns 200-OK if the user profile is private
 func handlePost(w http.ResponseWriter, r *http.Request) {
-	var request global.UserID
+	var request global.User
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}

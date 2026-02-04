@@ -1,0 +1,81 @@
+package directmessages
+
+import (
+	"log"
+	"net/http"
+	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	groupchats "social-network/pkg/groups/groupChats"
+	"social-network/pkg/images"
+	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
+	"strconv"
+	"strings"
+)
+
+// set a message
+// { // ! must be a form NOT JSON
+//
+//		"userId":1, // the one u sending to
+//		"body":"content",
+//		"image":"imageData",
+//	}
+func handlePost(w http.ResponseWriter, r *http.Request) {
+	newMessage := global.DirectMessage{}
+	var err error
+	newMessage.Receiver.ID, err = strconv.Atoi(r.FormValue("userId"))
+	if err != nil {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	newMessage.Body = strings.TrimSpace(r.FormValue("body"))
+	session, _ := middleware.AuthMW(r)
+	newMessage.Sender.ID = session.UserID
+
+	if !groupchats.IsValidBody(newMessage.Body) {
+		responses.InvalidRequest(w, path)
+		return
+	}
+
+	followings, err := queries.GetFollowings(session.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	followers, err := queries.GetFollowers(session.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if _, exist := followers[newMessage.Receiver.ID]; !exist {
+		if _, exist := followings[newMessage.Receiver.ID]; !exist {
+			responses.Forbidden(w, path)
+			return
+		}
+	}
+
+	file, fh, err := r.FormFile("image")
+	log.Println(err == http.ErrMissingFile)
+	if err == nil {
+		image, err := images.HandleImage(file, fh)
+		if err != nil {
+			responses.InvalidRequest(w, path)
+			return
+		}
+		newMessage.Image = image.Name
+		defer file.Close()
+	} else if err != http.ErrMissingFile {
+		responses.InvalidRequest(w, path)
+		defer file.Close()
+		return
+	}
+
+	err = queries.SetDirectMessage(session.UserID, newMessage.Receiver.ID, newMessage.Body, newMessage.Image)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	responses.SuccussCreated(w, path)
+}
