@@ -9,6 +9,7 @@ import (
 	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 	"strings"
 )
 
@@ -63,10 +64,18 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		if member.UserID == session.UserID {
 			continue
 		}
-		errTemp := queries.SetEventNotification(session.UserID, member.UserID, request.ID)
+		res, errTemp := queries.SetEventNotification(session.UserID, member.UserID, request.ID)
 		if errTemp != nil {
 			err = errTemp
 		}
+		channel, exists := wssec.Connections[member.UserID]
+		if exists {
+			id, err := res.LastInsertId()
+			if err == nil {
+				channel <- wssec.Notification{Category: "notify-event", Action: "new", ObjectID: int(id)}
+			}
+		}
+
 	}
 
 	if err != nil {

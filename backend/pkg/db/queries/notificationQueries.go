@@ -85,7 +85,7 @@ func GetNotificationsByReceiver(receiverID int) ([]global.Notification, error) {
 	return list, nil
 }
 
-func GetNotification(notificationID int) (global.Notification, error) {
+func GetNotification(notificationID string) (global.Notification, error) {
 	query := `
 		SELECT
 			source,
@@ -112,7 +112,7 @@ func GetNotification(notificationID int) (global.Notification, error) {
 	return item, nil
 }
 
-func SetNotificationRead(notificationID int) error {
+func SetNotificationRead(notificationID string) error {
 	err1 := SetFollowNotificationRead(notificationID)
 	err2 := SetGroupNotificationRead(notificationID)
 	err3 := SetEventNotificationRead(notificationID)
@@ -132,7 +132,7 @@ func SetReceivedNotificationRead(receiverID int) error {
 	return nil
 }
 
-func DeleteNotification(notificationID int) error {
+func DeleteNotification(notificationID string) error {
 	err1 := DeleteFollowNotification(notificationID)
 	err2 := DeleteGroupNotification(notificationID)
 	err3 := DeleteEventNotification(notificationID)
@@ -143,7 +143,7 @@ func DeleteNotification(notificationID int) error {
 }
 
 
-func DeleteNotificationTx(tx global.Tx, notificationID int) error {
+func DeleteNotificationTx(tx global.Tx, notificationID string) error {
 	err1 := DeleteFollowNotificationTx(tx, notificationID)
 	err2 := DeleteGroupNotificationTx(tx, notificationID)
 	err3 := DeleteEventNotificationTx(tx, notificationID)

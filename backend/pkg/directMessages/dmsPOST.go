@@ -9,6 +9,7 @@ import (
 	"social-network/pkg/images"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 	"strconv"
 	"strings"
 )
@@ -71,11 +72,17 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = queries.SetDirectMessage(session.UserID, newMessage.Receiver.ID, newMessage.Body, newMessage.Image)
+	res, err := queries.SetDirectMessage(session.UserID, newMessage.Receiver.ID, newMessage.Body, newMessage.Image)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
-
+	channel, exists := wssec.Connections[newMessage.Receiver.ID]
+	if exists {
+		id, err := res.LastInsertId()
+		if err == nil {
+			channel <- wssec.Notification{Category: "direct", Action: "new", ObjectID: int(id)}
+		}
+	}
 	responses.SuccussCreated(w, path)
 }

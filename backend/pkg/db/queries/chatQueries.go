@@ -1,18 +1,19 @@
 package queries
 
 import (
+	"database/sql"
 	"log"
 	"social-network/pkg/global"
 )
 
-func SetChatMessage(groupID, userID int, body string, image string) error {
+func SetChatMessage(groupID, userID int, body string, image string) (sql.Result, error) {
 	query := `
 		INSERT INTO chat_messages 
 		(group_id, user_id, body, image)
 		VALUES (?, ?, ?, ?)
 	`
-	_, err := global.DB.Exec(query, groupID, userID, body, image)
-	return err
+	res, err := global.DB.Exec(query, groupID, userID, body, image)
+	return res, err
 }
 
 func GetMessage(messageID int) (global.ChatMessage, error) {

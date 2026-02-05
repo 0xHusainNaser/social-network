@@ -14,7 +14,7 @@ import (
 // accept follow request
 //
 //	{
-//		"notificationId":1,
+//		"notificationId":"uuid",
 //		"action" : ("accept_follow","accept_group",,
 //					"reject_follow","reject_group")
 //	}

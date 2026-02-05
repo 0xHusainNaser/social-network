@@ -7,6 +7,7 @@ import (
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 )
 
 // a user can follow some one by giving their id
@@ -46,10 +47,17 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.SuccussCreated(w, path)
 	} else {
 		// err := queries.SetNotification(session.UserID, request.ID, 0, global.FollowRequest, "")
-		err := queries.SetFollowNotification(session.UserID, request.ID)
+		res, err := queries.SetFollowNotification(session.UserID, request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
+		}
+		channel, exists := wssec.Connections[request.ID]
+		if exists {
+			id, err := res.LastInsertId()
+			if err == nil {
+				channel <- wssec.Notification{Category: "notify-follow", Action: "new", ObjectID: int(id)}
+			}
 		}
 		responses.SuccussOK(w, path)
 	}

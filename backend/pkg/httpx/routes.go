@@ -15,6 +15,7 @@ import (
 	"social-network/pkg/posts/comments"
 	"social-network/pkg/posts/post"
 	"social-network/pkg/posts/reactions"
+	"social-network/pkg/wssec"
 
 	"social-network/pkg/users"
 )
@@ -33,8 +34,10 @@ func Routes() {
 	http.HandleFunc("/api/follows", middleware.Apply(follows.HandlerFollows))
 	http.HandleFunc("/api/events", middleware.Apply(events.HandlerEvents))
 	http.HandleFunc("/api/events/interactions", middleware.Apply(eventinteractions.HandlerEventInteractions))
-	http.HandleFunc("/api/dms/images", middleware.Apply(directmessages.HandlerDirectMessagesImage))
 	http.HandleFunc("/api/dms", middleware.Apply(directmessages.HandlerDirectMessages))
+	http.HandleFunc("/api/dms/images", middleware.Apply(directmessages.HandlerDirectMessagesImage))
+	// http.HandleFunc("/api/dms/ws", middleware.Apply(directmessages.HandlerDirectMessagesWS)) // ! shit is deprecated.
+	http.HandleFunc("/api/ws", middleware.Apply(wssec.HandlerWebSocket))
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))

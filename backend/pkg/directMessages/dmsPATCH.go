@@ -9,6 +9,7 @@ import (
 	"social-network/pkg/images"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 	"strconv"
 	"strings"
 	"time"
@@ -141,6 +142,10 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		responses.InternalError(w, err, path)
 		return
+	}
+	channel, exists := wssec.Connections[messageFetch.Receiver.ID]
+	if exists {
+		channel <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
 	}
 	responses.SuccussOK(w, path)
 }

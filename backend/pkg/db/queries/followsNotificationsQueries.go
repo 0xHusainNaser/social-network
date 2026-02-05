@@ -1,8 +1,11 @@
 package queries
 
-import "social-network/pkg/global"
+import (
+	"database/sql"
+	"social-network/pkg/global"
+)
 
-func GetFollowNotification(notificationID int) (global.Notification, error) {
+func GetFollowNotification(notificationID string) (global.Notification, error) {
 	query := `
 		SELECT * 
 		FROM follows_notifications
@@ -87,18 +90,18 @@ func GetFollowsNotificationsByReceiver(receiverID int) ([]global.Notification, e
 	return list, nil
 }
 
-func SetFollowNotification(senderID, receiverID int) error {
+func SetFollowNotification(senderID, receiverID int) (sql.Result, error) {
 	query := `
 		INSERT INTO follows_notifications
 		(sender_id, receiver_id)
 		VALUES (?, ?)
 	`
 
-	_, err := global.DB.Exec(query, senderID, receiverID)
-	return err
+	res, err := global.DB.Exec(query, senderID, receiverID)
+	return res, err
 }
 
-func SetFollowNotificationRead(notificationID int) error {
+func SetFollowNotificationRead(notificationID string) error {
 	query := `
 		UPDATE follows_notifications
 		SET is_read = 1
@@ -118,7 +121,7 @@ func SetReceivedFollowNotificationsRead(receivedID int) error {
 	return err
 }
 
-func DeleteFollowNotification(notificationID int) error {
+func DeleteFollowNotification(notificationID string) error {
 	query := `
 		DELETE FROM follows_notifications
 		WHERE notification_id = ?
@@ -128,7 +131,7 @@ func DeleteFollowNotification(notificationID int) error {
 	return err
 }
 
-func DeleteFollowNotificationTx(tx global.Tx, notificationID int) error {
+func DeleteFollowNotificationTx(tx global.Tx, notificationID string) error {
 	query := `
 		DELETE FROM follows_notifications
 		WHERE notification_id = ?

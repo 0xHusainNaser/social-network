@@ -1,6 +1,7 @@
 package queries
 
 import (
+	"database/sql"
 	"social-network/pkg/global"
 )
 
@@ -59,14 +60,14 @@ func GetDirectChat(user1, user2 int) ([]global.DirectMessage, error) {
 	return chat, nil
 }
 
-func SetDirectMessage(senderID, receiverID int, body, image string) error {
+func SetDirectMessage(senderID, receiverID int, body, image string) (sql.Result, error) {
 	query := `
 		INSERT INTO direct_messages
 		(sender_id, receiver_id, body, image)
 		VALUES (?, ?, ?, ?)
 	`
-	_, err := global.DB.Exec(query, senderID, receiverID, body, image)
-	return err
+	res, err := global.DB.Exec(query, senderID, receiverID, body, image)
+	return res, err
 }
 
 // tx is a DB transaction

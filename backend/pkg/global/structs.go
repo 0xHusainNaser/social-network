@@ -233,7 +233,7 @@ type Member struct {
 }
 
 type Notification struct {
-	ID         int    `json:"notificationId"`
+	ID         string    `json:"notificationId"`
 	SenderID   int    `json:"senderId"`
 	ReceiverID int    `json:"receiverId"`
 	ObjectID   int    `json:"objectId"`
@@ -264,7 +264,7 @@ type User struct {
 }
 
 type NotificationAction struct {
-	ID     int    `json:"notificationId"`
+	ID     string    `json:"notificationId"`
 	Action string `json:"action"`
 }
 
@@ -315,5 +315,14 @@ type Tx interface {
 	Query(query string, args ...any) (*sql.Rows, error)
 	QueryRow(query string, args ...any) *sql.Row
 }
+
+// as in direct messages web socket message
+type DMWSMessage struct {
+	Session string `json:"session"`
+	Method string `json:"method"`
+	MessageId int
+	body string
+}
+
 
 // DIRECT MESSAGES END

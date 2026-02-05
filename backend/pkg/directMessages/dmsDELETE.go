@@ -7,6 +7,7 @@ import (
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 	"time"
 )
 
@@ -28,9 +29,10 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	session, _ := middleware.AuthMW(r)
-
+	var messageFetch global.DirectMessage
 	if request.ID != 0 {
-		messageFetch, err := queries.GetDirectMessage(request.ID)
+		var err error
+		messageFetch, err = queries.GetDirectMessage(request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -50,12 +52,16 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		}
 		err = queries.DeleteDirectMessage(global.DB, request.ID)
 		if err != nil {
-			responses.DBError(w,err,path)
+			responses.DBError(w, err, path)
 			return
 		}
 	} else {
-		responses.InvalidRequest(w,path)
+		responses.InvalidRequest(w, path)
+		return
 	}
-
-	responses.SuccussOK(w,path)
+	channel, exists := wssec.Connections[messageFetch.Receiver.ID]
+	if exists {
+		channel <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
+	}
+	responses.SuccussOK(w, path)
 }

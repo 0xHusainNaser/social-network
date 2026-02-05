@@ -11,7 +11,7 @@ import (
 
 // to delete a notification
 // {
-// 	notificationId:1
+// 	notificationId:"uuid"
 // }
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.Notification
@@ -21,7 +21,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 
 	session, _ := middleware.AuthMW(r)
 
-	if request.ID != 0 {
+	if request.ID != "" {
 		notificationFetch, err := queries.GetNotification(request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
