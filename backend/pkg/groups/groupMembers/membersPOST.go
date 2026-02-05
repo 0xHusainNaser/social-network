@@ -7,6 +7,7 @@ import (
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 )
 
 // var roles = []string{"owner","admin","member"}
@@ -57,7 +58,14 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 		return
 	}
 
-	err = queries.SetGroupNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest)
+	res, err := queries.SetGroupNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest)
+	channel, exists := wssec.Connections[groupFetch.OwnerID]
+	if exists {
+		id, err := res.LastInsertId()
+		if err == nil {
+			channel <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
+		}
+	}
 	// err = queries.SetNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest, "")
 
 	if err != nil {
@@ -69,7 +77,14 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 }
 
 func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Member, userID int) {
-	err := queries.SetGroupNotification(userID, request.UserID, request.GroupID, global.GroupInvite)
+	res, err := queries.SetGroupNotification(userID, request.UserID, request.GroupID, global.GroupInvite)
+	channel, exists := wssec.Connections[request.UserID]
+	if exists {
+		id, err := res.LastInsertId()
+		if err == nil {
+			channel <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
+		}
+	}
 	// err := queries.SetNotification(userID, request.UserID, request.GroupID, global.GroupInvite, "")
 
 	if err != nil {

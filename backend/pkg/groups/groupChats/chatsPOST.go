@@ -9,15 +9,17 @@ import (
 	"social-network/pkg/images"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"social-network/pkg/wssec"
 	"strconv"
 )
 
 // send a message
 // { // ! must be a form NOT JSON
-// 	"groupId":1, // not nil
-// 	"body":"string", // not nil
-// 	"image":{image}
-// }
+//
+//		"groupId":1, // not nil
+//		"body":"string", // not nil
+//		"image":{image}
+//	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage := global.ChatMessage{}
 	gID := r.FormValue("groupId")
@@ -48,12 +50,12 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	membersFetch, err := queries.GetGroupMembers(groupID)
 	if err != nil {
-		responses.DBError(w,err,path)
+		responses.DBError(w, err, path)
 		return
 	}
 
 	if !groupmembers.IsMember(session.UserID, membersFetch) {
-		responses.Forbidden(w,path)
+		responses.Forbidden(w, path)
 		return
 	}
 
@@ -65,10 +67,21 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-
-	if err = queries.SetChatMessage(newMessage.GroupID, newMessage.UserID, newMessage.Body, newMessage.Image.Name); err != nil {
+	res, err := queries.SetChatMessage(newMessage.GroupID, newMessage.UserID, newMessage.Body, newMessage.Image.Name)
+	if err != nil {
 		responses.DBError(w, err, path)
 		return
+	}
+	lastRow, err := res.LastInsertId()
+	if err == nil {
+		for _, member := range membersFetch {
+			if session.UserID != member.UserID {
+				channel, exist := wssec.Connections[member.UserID]
+				if exist {
+					channel <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}
+				}
+			}
+		}
 	}
 	responses.SuccussCreated(w, path)
 }

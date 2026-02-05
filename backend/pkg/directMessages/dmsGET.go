@@ -1,0 +1,92 @@
+package directmessages
+
+import (
+	"net/http"
+	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
+	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
+)
+
+// to get a single message
+//
+//	{
+//		"messageId"=1
+//	}
+//
+// to get a private chat
+//
+//	{
+//		"userId":1 // the one u messaging
+//	}
+func handleGet(w http.ResponseWriter, r *http.Request) {
+	var request global.DMRequest
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+
+	session, _ := middleware.AuthMW(r)
+
+	if request.ID != 0 {
+		messageFetch, err := queries.GetDirectMessage(request.ID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+
+		if session.UserID != messageFetch.Sender.ID && session.UserID != messageFetch.Receiver.ID {
+			responses.Forbidden(w, path)
+			return
+		}
+
+		responses.SuccussFetch(w, prepareResponse(messageFetch), path)
+	} else if request.UserID != 0 {
+		chatsFetch, err := queries.GetDirectChat(session.UserID, request.UserID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+
+		responses.SuccussFetch(w, prepareResponseChat(chatsFetch), path)
+	} else {
+		responses.InvalidRequest(w, path)
+	}
+}
+
+// to get a single message image
+//
+//	{
+//		"messageId":1
+//	}
+func HandlerDirectMessagesImage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		responses.InvalidMethod(w, path)
+		return
+	}
+
+	var request global.DMRequest
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+
+	session, _ := middleware.AuthMW(r)
+
+	if request.ID == 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	
+	messageFetch, err := queries.GetDirectMessage(request.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if session.UserID != messageFetch.Sender.ID && session.UserID != messageFetch.Receiver.ID {
+		responses.Forbidden(w, path)
+		return
+	}
+
+	http.ServeFile(w, r, "uploads/"+messageFetch.Image)
+}
