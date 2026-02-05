@@ -1,7 +1,15 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS group_notifications (
-    notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    notification_id TEXT PRIMARY KEY DEFAULT (
+        lower(
+            substr(hex(randomblob(16)),1,8) || '-' ||
+            substr(hex(randomblob(16)),9,4) || '-' ||
+            substr(hex(randomblob(16)),13,4) || '-' ||
+            substr(hex(randomblob(16)),17,4) || '-' ||
+            substr(hex(randomblob(16)),21)
+        )
+    ),
     receiver_id INTEGER NOT NULL,
     sender_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,

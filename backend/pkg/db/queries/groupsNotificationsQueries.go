@@ -1,8 +1,11 @@
 package queries
 
-import "social-network/pkg/global"
+import (
+	"database/sql"
+	"social-network/pkg/global"
+)
 
-func GetGroupNotification(notificationID int) (global.Notification, error) {
+func GetGroupNotification(notificationID string) (global.Notification, error) {
 	query := `
 		SELECT * 
 		FROM group_notifications
@@ -120,18 +123,18 @@ func GetGroupNotificationByGroup(groupID int) ([]global.Notification, error) {
 	return list, nil
 }
 
-func SetGroupNotification(senderID, receiverID, groupID int, action string) error {
+func SetGroupNotification(senderID, receiverID, groupID int, action string) (sql.Result, error) {
 	query := `
 		INSERT INTO group_notifications
 		(sender_id, receiver_id, group_id, action)
 		VALUES (?, ?, ?, ?)
 	`
 
-	_, err := global.DB.Exec(query, senderID, receiverID, groupID, action)
-	return err
+	res, err := global.DB.Exec(query, senderID, receiverID, groupID, action)
+	return res, err
 }
 
-func SetGroupNotificationRead(notificationID int) error {
+func SetGroupNotificationRead(notificationID string) error {
 	query := `
 		UPDATE group_notifications
 		SET is_read = 1
@@ -151,7 +154,17 @@ func SetReceivedGroupNotificationsRead(receiverID int) error {
 	return err
 }
 
-func DeleteGroupNotification(notificationID int) error {
+func DeleteGroupNotification(notificationID string) error {
+	query := `
+		DELETE FROM group_notifications
+		WHERE notification_id = ?
+	`
+
+	_, err := global.DB.Exec(query, notificationID)
+	return err
+}
+
+func DeleteGroupNotificationTx(tx global.Tx, notificationID string) error {
 	query := `
 		DELETE FROM group_notifications
 		WHERE notification_id = ?

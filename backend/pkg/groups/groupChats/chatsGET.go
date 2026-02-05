@@ -60,7 +60,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	} else {
 		responses.InvalidRequest(w, path)
 
-		// getAllMessages(w, r)
+		// getAllMessages(w,r)
 	}
 }
 
@@ -83,7 +83,12 @@ func getGroupChat(w http.ResponseWriter, r *http.Request, groupID int) {
 	responses.SuccussFetch(w, chat, path)
 }
 
-// ! SHOULDN'T BE USED, I MEAN WTF?
+// This function is insecure, making any user able to get messages in all group chats
+//
+// If must be used, let only admin of the application able to use it
+//
+// Deprecated: getAllMessages is deprecated.
+// Use getGroupChat instead.
 func getAllMessages(w http.ResponseWriter, r *http.Request) {
 	messages, err := queries.GetAllMessages()
 	if err != nil {

@@ -1,6 +1,7 @@
 package global
 
 import (
+	"database/sql"
 	"time"
 )
 
@@ -79,6 +80,7 @@ type SessionToken struct {
 	TimeStamp string `json:"timestamp"`
 }
 
+//! DEPRECATED
 // type PublicPosts struct {
 // 	PostID    int
 // 	Username  string
@@ -232,7 +234,7 @@ type Member struct {
 }
 
 type Notification struct {
-	ID         int    `json:"notificationId"`
+	ID         string    `json:"notificationId"`
 	SenderID   int    `json:"senderId"`
 	ReceiverID int    `json:"receiverId"`
 	ObjectID   int    `json:"objectId"`
@@ -257,12 +259,13 @@ type Following struct {
 	FollowedID int `json:"followedId"`
 }
 
-type UserID struct {
-	ID int `json:"userId"`
+type User struct {
+	ID       int    `json:"userId"`
+	Username string `json:"username"`
 }
 
 type NotificationAction struct {
-	ID     int    `json:"notificationId"`
+	ID     string    `json:"notificationId"`
 	Action string `json:"action"`
 }
 
@@ -282,3 +285,45 @@ type EventInteraction struct {
 	Action    string `json:"action"`
 	TimeStamp string `json:"createdAt"`
 }
+
+// DIRECT MESSAGES STRUCTS
+
+type DMRequest struct {
+	ID     int `json:"messageId"`
+	UserID int `json:"userId"`
+}
+
+type DirectMessage struct {
+	ID        int    `json:"messageId"`
+	Sender    User   `json:"sender"`
+	Receiver  User   `json:"receiver"`
+	Body      string `json:"body"`
+	Image     string `json:"image"`
+	TimeStamp string `json:"createdAt"`
+}
+
+type DMResponse struct {
+	ID        int    `json:"messageId"`
+	Sender    User   `json:"sender"`
+	Receiver  User   `json:"receiver"`
+	Body      string `json:"body"`
+	HasImage  bool   `json:"hasImage"`
+	TimeStamp string `json:"createdAt"`
+}
+
+type Tx interface {
+	Exec(query string, args ...any) (sql.Result, error)
+	Query(query string, args ...any) (*sql.Rows, error)
+	QueryRow(query string, args ...any) *sql.Row
+}
+
+// as in direct messages web socket message
+type DMWSMessage struct {
+	Session string `json:"session"`
+	Method string `json:"method"`
+	MessageId int
+	body string
+}
+
+
+// DIRECT MESSAGES END

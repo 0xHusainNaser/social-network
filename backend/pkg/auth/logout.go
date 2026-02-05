@@ -18,7 +18,7 @@ import (
 const path = "Logout"
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	var request global.UserID
+	var request global.User
 	if err := JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
