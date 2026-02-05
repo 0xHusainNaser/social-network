@@ -1,8 +1,11 @@
 package queries
 
-import "social-network/pkg/global"
+import (
+	"database/sql"
+	"social-network/pkg/global"
+)
 
-func GetEventNotification(notificationID int) (global.Notification, error) {
+func GetEventNotification(notificationID string) (global.Notification, error) {
 	query := `
 		SELECT * 
 		FROM event_notifications
@@ -120,18 +123,18 @@ func GetEventNotificationByEvent(eventID int) ([]global.Notification, error) {
 	return list, nil
 }
 
-func SetEventNotification(senderID, receiverID, eventID int) error {
+func SetEventNotification(senderID, receiverID, eventID int) (sql.Result, error) {
 	query := `
 		INSERT INTO event_notifications
 		(sender_id, receiver_id, event_id)
 		VALUES (?, ?, ?)
 	`
 
-	_, err := global.DB.Exec(query, senderID, receiverID, eventID)
-	return err
+	res, err := global.DB.Exec(query, senderID, receiverID, eventID)
+	return res, err
 }
 
-func SetEventNotificationRead(notificationID int) error {
+func SetEventNotificationRead(notificationID string) error {
 	query := `
 		UPDATE event_notifications
 		SET is_read = 1
@@ -151,7 +154,17 @@ func SetReceivedEventNotificationsRead(receiverID int) error {
 	return err
 }
 
-func DeleteEventNotification(notificationID int) error {
+func DeleteEventNotification(notificationID string) error {
+	query := `
+		DELETE FROM event_notifications
+		WHERE notification_id = ?
+	`
+
+	_, err := global.DB.Exec(query, notificationID)
+	return err
+}
+
+func DeleteEventNotificationTx(tx global.Tx, notificationID string) error {
 	query := `
 		DELETE FROM event_notifications
 		WHERE notification_id = ?

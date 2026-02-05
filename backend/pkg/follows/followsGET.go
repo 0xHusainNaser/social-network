@@ -16,7 +16,7 @@ import (
 //			"userId":1 // if null the user self id will be used
 //	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
-	var request global.UserID
+	var request global.User
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}

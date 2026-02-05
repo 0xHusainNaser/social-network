@@ -9,10 +9,11 @@ import (
 	"social-network/pkg/responses"
 )
 
-// {
-// 	notificationId:1
-// }
-
+// to mark a notification as read
+//
+//	{
+//		notificationId:"uuid"
+//	}
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	var request global.Notification
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -21,7 +22,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 
 	session, _ := middleware.AuthMW(r)
 
-	if request.ID != 0 {
+	if request.ID != "" {
 		notificationFetch, err := queries.GetNotification(request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
@@ -45,5 +46,5 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	responses.SuccussOK(w,path)
+	responses.SuccussOK(w, path)
 }
