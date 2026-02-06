@@ -234,7 +234,7 @@ type Member struct {
 }
 
 type Notification struct {
-	ID         string    `json:"notificationId"`
+	ID         string `json:"notificationId"`
 	SenderID   int    `json:"senderId"`
 	ReceiverID int    `json:"receiverId"`
 	ObjectID   int    `json:"objectId"`
@@ -265,7 +265,7 @@ type User struct {
 }
 
 type NotificationAction struct {
-	ID     string    `json:"notificationId"`
+	ID     string `json:"notificationId"`
 	Action string `json:"action"`
 }
 
@@ -319,11 +319,39 @@ type Tx interface {
 
 // as in direct messages web socket message
 type DMWSMessage struct {
-	Session string `json:"session"`
-	Method string `json:"method"`
+	Session   string `json:"session"`
+	Method    string `json:"method"`
 	MessageId int
-	body string
+	body      string
 }
 
-
 // DIRECT MESSAGES END
+
+// INTRA START
+
+type IntraRequest struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+type IntraResponse struct {
+	Data IntraData `json:"data"`
+}
+
+type IntraData struct {
+	User []IntraUser `json:"user"`
+}
+
+type IntraUser struct {
+	Attrs IntraAttrs `json:"attrs"`
+}
+
+type IntraAttrs struct {
+	Email       string `json:"email"`
+	Firstname   string `json:"firstName"`
+	Lastname    string `json:"lastName"`
+	DateOfBirth string `json:"dateOfBirth"`
+	Gender      string `json:"genders"`
+}
+
+// INTRA END

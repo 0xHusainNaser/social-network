@@ -10,6 +10,7 @@ import (
 	groupchats "social-network/pkg/groups/groupChats"
 	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/groups/groups"
+	"social-network/pkg/intra"
 	"social-network/pkg/middleware"
 	"social-network/pkg/notifications"
 	"social-network/pkg/posts/comments"
@@ -27,6 +28,8 @@ func Routes() {
 	http.HandleFunc("/api/image", auth.ImageHandler)
 	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
 	http.HandleFunc("/api/logout", auth.LogoutHandler)
+	http.HandleFunc("/api/login/intra", intra.IntraLoginHandler)
+	http.HandleFunc("/api/register/intra", intra.IntraRegisterHandler)
 
 	http.HandleFunc("/api/groups", middleware.Apply(groups.GroupsHandler))
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))

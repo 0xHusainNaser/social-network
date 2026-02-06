@@ -1,6 +1,7 @@
 package queries
 
 import (
+	"database/sql"
 	"errors"
 	"log"
 	"social-network/pkg/global"
@@ -135,4 +136,27 @@ func CheckIfUsers(usersId []int) error {
 		}
 	}
 	return nil
+}
+
+func CheckUserByEmail(email string) int {
+	query := `
+		SELECT user_id 
+		From users
+		WHERE email = ?
+	`
+	var exist int
+	global.DB.QueryRow(query, email).Scan(&exist)
+	log.Println(email)
+	log.Println(exist)
+	return exist
+}
+
+func UsernameExists(username string) bool {
+	query := `
+		SELECT username 
+		From users
+		WHERE username = ?
+	`
+	err := global.DB.QueryRow(query, username).Scan()
+	return err == sql.ErrNoRows
 }
