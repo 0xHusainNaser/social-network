@@ -81,6 +81,15 @@ func DeleteFollowing(followerID, followedID int) error {
 	return err
 }
 
+func DeleteFollowingTx(tx global.Tx, followerID, followedID int) error {
+	query :=`
+		DELETE FROM follows
+		WHERE follower_id = ? AND followed_id = ?
+	`
+	_, err := tx.Exec(query, followerID, followedID)
+	return err
+}
+
 func DeleteAllUserFollowing(followerID int) error {
 	query :=`
 		DELETE FROM follows

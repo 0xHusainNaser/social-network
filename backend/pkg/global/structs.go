@@ -218,6 +218,15 @@ type ChatMessage struct {
 	TimeStamp string `json:"timestamp"`
 }
 
+type ChatMessageRes struct {
+	MessageID int    `json:"messageId"`
+	GroupID   int    `json:"groupId"`
+	UserID    int    `json:"userId"`
+	Body      string `json:"body"`
+	HasImage  bool   `json:"hasImage"`
+	TimeStamp string `json:"timestamp"`
+}
+
 type Image struct {
 	Data []byte
 	Name string
@@ -355,3 +364,8 @@ type IntraAttrs struct {
 }
 
 // INTRA END
+
+type BlocksPacket struct {
+	Blocking map[int]string `json:"blocking"`
+	Blockers map[int]string `json:"blockers"`
+}

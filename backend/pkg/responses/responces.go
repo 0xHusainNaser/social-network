@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"social-network/pkg/db/queries"
 )
 
 func InvalidRequest(w http.ResponseWriter, path string) {
@@ -77,4 +78,23 @@ func Forbidden(w http.ResponseWriter, path string) {
 	json.NewEncoder(w).Encode(map[string]string{
 		path: "Forbidden Operation",
 	})
+}
+
+// returns true if there is a block.
+//
+// as in if user1 had blocked user2 or the other way around.
+func BlockCheck(w http.ResponseWriter, path string, user1, user2 int) bool {
+	blockings, _ := queries.GetBlockings(user1)
+	blockers, _ := queries.GetBlockers(user1)
+	_, exists1 := blockings[user2]
+	_, exists2 := blockers[user2]
+	if exists1 || exists2 {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusForbidden)
+		json.NewEncoder(w).Encode(map[string]string{
+			path: "Operation Blocked",
+		})
+		return true
+	}
+	return false
 }

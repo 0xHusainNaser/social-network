@@ -13,7 +13,7 @@ import (
 // a user can follow some one by giving their id
 //
 //	{
-//		"userId"1 // this is the user that will be followed by the sender
+//		"userId"1
 //	}
 //
 // returns 201-Created if the user profile is public
@@ -31,6 +31,11 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
+
+	if responses.BlockCheck(w, path, session.UserID, request.ID) {
+		return
+	}
+	
 
 	privacyLevel, err := queries.GetUserPrivacyLevel(request.ID)
 	if err != nil {

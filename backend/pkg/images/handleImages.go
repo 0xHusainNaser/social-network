@@ -3,7 +3,6 @@ package images
 import (
 	"errors"
 	"io"
-	"log"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -33,11 +32,11 @@ func HandleImage(file multipart.File, header *multipart.FileHeader) (global.Imag
 	if err != nil {
 		return global.Image{}, err
 	}
-	
+
 	detected := http.DetectContentType(b)
 	parts := strings.Split(detected, "/")
 	detected = parts[len(parts)-1]
-	log.Println(detected)
+	// log.Println(detected)
 	if !slices.Contains([]string{"jpeg", "gif", "png"}, detected) {
 		return global.Image{}, errors.New("Invalid File Type")
 	}

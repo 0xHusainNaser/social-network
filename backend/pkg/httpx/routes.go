@@ -3,6 +3,7 @@ package httpx
 import (
 	"net/http"
 	"social-network/pkg/auth"
+	"social-network/pkg/blocks"
 	directmessages "social-network/pkg/directMessages"
 	"social-network/pkg/follows"
 	eventinteractions "social-network/pkg/groups/eventInteractions"
@@ -33,6 +34,7 @@ func Routes() {
 
 	http.HandleFunc("/api/groups", middleware.Apply(groups.GroupsHandler))
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))
+	http.HandleFunc("/api/chats/images", middleware.Apply(groupchats.HandlerGroupChatImages))
 	http.HandleFunc("/api/members", middleware.Apply(groupmembers.HandleMembers))
 	http.HandleFunc("/api/notifications", middleware.Apply(notifications.NotificationsHandler))
 	http.HandleFunc("/api/follows", middleware.Apply(follows.HandlerFollows))
@@ -42,6 +44,7 @@ func Routes() {
 	http.HandleFunc("/api/dms/images", middleware.Apply(directmessages.HandlerDirectMessagesImage))
 	// http.HandleFunc("/api/dms/ws", middleware.Apply(directmessages.HandlerDirectMessagesWS)) // ! shit is deprecated.
 	http.HandleFunc("/api/ws", middleware.Apply(wssec.HandlerWebSocket))
+	http.HandleFunc("/api/blocks", middleware.Apply(blocks.HandlerBlocks))
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))

@@ -15,8 +15,8 @@ import (
 //
 //	{
 //		"notificationId":"uuid",
-//		"action" : ("accept_follow","accept_group",,
-//					"reject_follow","reject_group")
+//		"action" : ("accept_follow","accept_request","accept_invite",
+//					"reject_follow","reject_request","reject_invite")
 //	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.NotificationAction
@@ -30,7 +30,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	action, requestType := parts[0], parts[1]
 
-	if !slices.Contains([]string{"follow", "group"}, requestType) {
+	if !slices.Contains([]string{"follow", "invite", "request"}, requestType) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -82,15 +82,26 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 				responses.DBError(w, err, path)
 				return
 			}
-		} else {
+		} else if requestType == "request" {
 			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.SenderID, "member"); err != nil {
 				tx.Rollback()
-				responses.DBError(w, err, path)
+				responses.DBError(w, err, path+"H")
 				return
 			}
 			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
 				tx.Rollback()
-				responses.DBError(w, err, path)
+				responses.DBError(w, err, path+"D")
+				return
+			}
+		} else { // requestType == "invite"
+			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.ReceiverID, "member"); err != nil {
+				tx.Rollback()
+				responses.DBError(w, err, path+"H")
+				return
+			}
+			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
+				tx.Rollback()
+				responses.DBError(w, err, path+"D")
 				return
 			}
 		}

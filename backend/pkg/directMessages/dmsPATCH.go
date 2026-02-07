@@ -55,6 +55,10 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		responses.Forbidden(w, path)
 		return
 	}
+	if responses.BlockCheck(w, path, session.UserID, messageFetch.Receiver.ID) {
+		return
+	}
+	
 
 	sentAt, err := time.Parse("2006-01-02 15:04:05", messageFetch.TimeStamp)
 	if err != nil {

@@ -55,6 +55,9 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if responses.BlockCheck(w, path, session.UserID, newMessage.Receiver.ID) {
+		return
+	}
 
 	file, fh, err := r.FormFile("image")
 	log.Println(err == http.ErrMissingFile)

@@ -22,6 +22,9 @@ import (
 //	{
 //		"groupId":1
 //	}
+//
+// info: to get a group chat or a single message,
+// the user must be in the group where the message was sent.
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.ChatMessage
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -71,7 +74,7 @@ func getMessage(w http.ResponseWriter, r *http.Request, messageID int) {
 		responses.DBError(w, err, path)
 		return
 	}
-	responses.SuccussFetch(w, message, path)
+	responses.SuccussFetch(w, prepareResponse(message), path)
 }
 
 func getGroupChat(w http.ResponseWriter, r *http.Request, groupID int) {
@@ -80,12 +83,12 @@ func getGroupChat(w http.ResponseWriter, r *http.Request, groupID int) {
 		responses.DBError(w, err, path)
 		return
 	}
-	responses.SuccussFetch(w, chat, path)
+	responses.SuccussFetch(w, prepareResponseChat(chat), path)
 }
 
 // This function is insecure, making any user able to get messages in all group chats
 //
-// If must be used, let only admin of the application able to use it
+// # If must be used, let only admin of the application able to use it
 //
 // Deprecated: getAllMessages is deprecated.
 // Use getGroupChat instead.
@@ -95,5 +98,46 @@ func getAllMessages(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	responses.SuccussFetch(w, messages, path)
+	responses.SuccussFetch(w, prepareResponseChat(messages), path)
+}
+
+// get a specific message
+//
+//	must be in the group
+//	{
+//		"messageId":1,
+//	}
+func HandlerGroupChatImages(w http.ResponseWriter, r *http.Request) {
+	var request struct {
+		ID int `json:"messageId"`
+	}
+	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+	if request.ID == 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	session, _ := middleware.AuthMW(r)
+	messageFetch, err := queries.GetMessage(request.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	membersFetch, err := queries.GetGroupMembers(messageFetch.GroupID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	if !groupmembers.IsMember(session.UserID, membersFetch) {
+		responses.Forbidden(w, path)
+		return
+	}
+	message, err := queries.GetMessage(request.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	http.ServeFile(w, r, "uploads/"+message.Image.Name)
 }

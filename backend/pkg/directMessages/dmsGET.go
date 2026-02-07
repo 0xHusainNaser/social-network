@@ -40,14 +40,26 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		otherGuy := messageFetch.Receiver.ID
+		if session.UserID == otherGuy {
+			otherGuy = messageFetch.Sender.ID
+		}
+		if responses.BlockCheck(w, path, session.UserID, otherGuy) {
+			return
+		}
+		
 		responses.SuccussFetch(w, prepareResponse(messageFetch), path)
-	} else if request.UserID != 0 {
+	} else if request.UserID != 0 && request.UserID != session.UserID{
 		chatsFetch, err := queries.GetDirectChat(session.UserID, request.UserID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-
+		
+		if responses.BlockCheck(w, path, session.UserID, request.UserID) {
+			return
+		}
+		
 		responses.SuccussFetch(w, prepareResponseChat(chatsFetch), path)
 	} else {
 		responses.InvalidRequest(w, path)

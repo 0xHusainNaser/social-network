@@ -1,7 +1,6 @@
 package groupchats
 
 import (
-	"log"
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -31,7 +30,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	body := r.FormValue("body")
 
 	file, fh, err := r.FormFile("image")
-	log.Println(err == http.ErrMissingFile)
 	if err == nil {
 		image, err := images.HandleImage(file, fh)
 		if err != nil {
