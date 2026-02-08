@@ -9,7 +9,7 @@ import (
 )
 
 // edit a group
-//
+//	must be an admin or above.
 //	{
 //		"groupId":1, // not nil
 //		"title":"string",

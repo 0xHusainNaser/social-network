@@ -14,12 +14,16 @@ import (
 
 var DefaultRole = "member"
 
-// get request to join a group or invite a user to the group
+// request to join a group or invite a user to the group
 //
 //	{
 //		"groupId":1, // not nil
 //		"userId":1 => (self id to request | another id to invite) // it will be self request if nil
 //	}
+//
+// if it was an invite, the invited user will be notified, to accept the the invitation.
+//
+// if it was a request, the owner of the group will be notified, to accept the request.
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.Member
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -63,7 +67,7 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 	if exists {
 		id, err := res.LastInsertId()
 		if err == nil {
-			channel <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
+			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
 		}
 	}
 	// err = queries.SetNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest, "")
@@ -82,7 +86,7 @@ func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Mem
 	if exists {
 		id, err := res.LastInsertId()
 		if err == nil {
-			channel <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
+			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
 		}
 	}
 	// err := queries.SetNotification(userID, request.UserID, request.GroupID, global.GroupInvite, "")

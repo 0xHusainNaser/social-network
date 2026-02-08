@@ -22,13 +22,7 @@ import (
 //		"groupId":1
 //	}
 //
-// get all groups a user is in
-//
-//	{
-//		"userId":1 (him self)
-//	}
-//
-// or
+// get all groups the user him self is in
 //
 //	{
 //			// nil
@@ -43,8 +37,10 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		getMember(w, r, memberReq)
 	} else if memberReq.GroupID != 0 {
 		getGroupMembers(w, r, memberReq)
+	} else if memberReq.UserID == 0 {
+		getMemberships(w, r)
 	} else {
-		getMemberships(w, r, memberReq)
+		responses.InvalidRequest(w, path)
 	}
 }
 
@@ -86,13 +82,8 @@ func getGroupMembers(w http.ResponseWriter, r *http.Request, memberReq global.Me
 	responses.SuccussFetch(w, members, path)
 }
 
-func getMemberships(w http.ResponseWriter, r *http.Request, request global.Member) {
+func getMemberships(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
-
-	if request.UserID != 0 && request.UserID != session.UserID {
-		responses.Forbidden(w, path)
-		return
-	}
 
 	members, err := queries.GetMemberships(session.UserID)
 	if err != nil {

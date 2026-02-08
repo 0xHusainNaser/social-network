@@ -14,6 +14,17 @@ import (
 //	{
 //		"userId":1
 //	}
+//
+// blocking some one will remove him from the followers and followings lists.
+//
+// blocks have the following side effects:
+// couldn't see each others posts,
+// couldn't see each others comments,
+// couldn't message each other directly,
+// couldn't see each others profiles,
+// couldn't follow each other.
+//
+// info: blocks are not effective under groups, in any way.
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		ID int `json:"userId"`
@@ -51,9 +62,9 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	err = tx.Commit()
 	if err != nil {
-		responses.InternalError(w,err,path)
+		responses.InternalError(w, err, path)
 		return
 	}
-	
+
 	responses.SuccussCreated(w, path)
 }

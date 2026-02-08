@@ -10,7 +10,7 @@ import (
 )
 
 // delete a member of a group
-//
+//	must be an admin or above.
 //	{
 //		"groupId":1, not nil
 //		"user":1, not nil

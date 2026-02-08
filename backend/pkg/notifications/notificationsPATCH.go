@@ -10,7 +10,7 @@ import (
 )
 
 // to mark a notification as read
-//
+//	must be the receiver.
 //	{
 //		notificationId:"uuid"
 //	}

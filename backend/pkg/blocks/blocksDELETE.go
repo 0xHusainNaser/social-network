@@ -9,7 +9,7 @@ import (
 )
 
 // to unblock some one
-//
+// must be blocked before hand.
 //	{
 //		"userId":1
 //	}

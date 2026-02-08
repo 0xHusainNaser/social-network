@@ -16,7 +16,7 @@ import (
 )
 
 // edit a message
-// must be the sender in 1 minute time frame
+// must be the sender and within a certain timeframe. ~ 1m
 //
 //	{ //! FORM PLEASE
 //		"messageId":1
@@ -58,7 +58,6 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	if responses.BlockCheck(w, path, session.UserID, messageFetch.Receiver.ID) {
 		return
 	}
-	
 
 	sentAt, err := time.Parse("2006-01-02 15:04:05", messageFetch.TimeStamp)
 	if err != nil {
@@ -149,7 +148,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 	channel, exists := wssec.Connections[messageFetch.Receiver.ID]
 	if exists {
-		channel <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
+		channel.Chan <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
 	}
 	responses.SuccussOK(w, path)
 }

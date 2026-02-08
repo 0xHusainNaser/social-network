@@ -13,7 +13,7 @@ import (
 // user must not be private
 //
 //	{
-//			"userId":1 // if null the user self id will be used
+//		"userId":1 // if null the user's self id will be used
 //	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.User
@@ -45,7 +45,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if privacyLevel == global.Private && !isFollower(session.UserID, followers) {
-			responses.Forbidden(w,path)
+			responses.Forbidden(w, path)
 			return
 		}
 	}

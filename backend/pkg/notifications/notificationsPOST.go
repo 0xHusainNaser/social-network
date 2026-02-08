@@ -12,7 +12,7 @@ import (
 )
 
 // accept follow request
-//
+//	must be the receiver
 //	{
 //		"notificationId":"uuid",
 //		"action" : ("accept_follow","accept_request","accept_invite",

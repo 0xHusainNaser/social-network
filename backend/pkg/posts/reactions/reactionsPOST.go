@@ -9,15 +9,14 @@ import (
 )
 
 //add like or dislike
-//! must postid or commentid not nil (can't be both filled in same time)
-/*
+//! must postId or commentId not nil (can't be both filled in same time)
+/*	must be able to see the post
 	{
 		"postId":1,
 		"commentId":1,
 		"reaction":("like","dislike") //! not nil
 	}
 */
-
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.CreateReactionRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {

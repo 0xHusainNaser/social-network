@@ -72,7 +72,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		if exists {
 			id, err := res.LastInsertId()
 			if err == nil {
-				channel <- wssec.Notification{Category: "notify-event", Action: "new", ObjectID: int(id)}
+				channel.Chan <- wssec.Notification{Category: "notify-event", Action: "new", ObjectID: int(id)}
 			}
 		}
 

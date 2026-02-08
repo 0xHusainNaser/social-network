@@ -89,12 +89,16 @@ func BlockCheck(w http.ResponseWriter, path string, user1, user2 int) bool {
 	_, exists1 := blockings[user2]
 	_, exists2 := blockers[user2]
 	if exists1 || exists2 {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusForbidden)
-		json.NewEncoder(w).Encode(map[string]string{
-			path: "Operation Blocked",
-		})
+		Blocked(w, path)
 		return true
 	}
 	return false
+}
+
+func Blocked(w http.ResponseWriter, path string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusForbidden)
+	json.NewEncoder(w).Encode(map[string]string{
+		path: "Operation Blocked",
+	})
 }

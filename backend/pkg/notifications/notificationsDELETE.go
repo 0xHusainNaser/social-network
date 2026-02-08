@@ -10,6 +10,7 @@ import (
 )
 
 // to delete a notification
+// 	must be the sender or receiver.
 // {
 // 	notificationId:"uuid"
 // }

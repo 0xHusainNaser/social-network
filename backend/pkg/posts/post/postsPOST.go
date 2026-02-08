@@ -13,15 +13,15 @@ import (
 )
 
 //! Must be form not json
-
 /*
+{
 	"header":"header" //! not null
 	"body": "body", //! not null
 	"image": {image},
 	"groupId": 1
 	"privacy": ("public", "private", "selected_users")
+}
 */
-
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var createPost global.CreatePost
 	session, _ := middleware.AuthMW(r)

@@ -18,7 +18,7 @@ import (
 //
 // returns 201-Created if the user profile is public
 //
-// returns 200-OK if the user profile is private
+// returns 200-OK if the user profile is private, and a notification will be sent.
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.User
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -35,7 +35,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if responses.BlockCheck(w, path, session.UserID, request.ID) {
 		return
 	}
-	
 
 	privacyLevel, err := queries.GetUserPrivacyLevel(request.ID)
 	if err != nil {
@@ -61,7 +60,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		if exists {
 			id, err := res.LastInsertId()
 			if err == nil {
-				channel <- wssec.Notification{Category: "notify-follow", Action: "new", ObjectID: int(id)}
+				channel.Chan <- wssec.Notification{Category: "notify-follow", Action: "new", ObjectID: int(id)}
 			}
 		}
 		responses.SuccussOK(w, path)

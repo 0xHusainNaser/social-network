@@ -14,13 +14,8 @@ import (
 	"github.com/gofrs/uuid/v5"
 )
 
-const (
-	maxFileSize = 2_000_000
-	uploadDir   = "./uploads"
-)
-
 func HandleImage(file multipart.File, header *multipart.FileHeader) (global.Image, error) {
-	if header.Size > maxFileSize {
+	if header.Size > global.MaxFileSize {
 		return global.Image{}, errors.New("Invalid Image Size")
 	}
 
@@ -63,10 +58,10 @@ func SaveImageToDisk(image global.Image) error {
 		return errors.New("Empty Image Bytes")
 	}
 
-	if err := os.MkdirAll(uploadDir, 0755); err != nil {
+	if err := os.MkdirAll(global.UploadDir, 0755); err != nil {
 		return err
 	}
-	dstPath := filepath.Join(uploadDir, image.Name)
+	dstPath := filepath.Join(global.UploadDir, image.Name)
 
 	if err := os.WriteFile(dstPath, image.Data, 0644); err != nil {
 		return err

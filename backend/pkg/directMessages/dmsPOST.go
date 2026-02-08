@@ -15,6 +15,7 @@ import (
 )
 
 // set a message
+// must be following the receiver, or the receiver following you.
 // { // ! must be a form NOT JSON
 //
 //		"userId":1, // the one u sending to
@@ -51,6 +52,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	if _, exist := followers[newMessage.Receiver.ID]; !exist {
 		if _, exist := followings[newMessage.Receiver.ID]; !exist {
+			log.Printf("error %s:{ for }", path)
 			responses.Forbidden(w, path)
 			return
 		}
@@ -84,7 +86,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if exists {
 		id, err := res.LastInsertId()
 		if err == nil {
-			channel <- wssec.Notification{Category: "direct", Action: "new", ObjectID: int(id)}
+			channel.Chan <- wssec.Notification{Category: "direct", Action: "new", ObjectID: int(id)}
 		}
 	}
 	responses.SuccussCreated(w, path)

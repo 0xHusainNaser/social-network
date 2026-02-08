@@ -9,7 +9,7 @@ import (
 )
 
 // delete a group by its id
-//
+// must be the owner of the group.
 //	{
 //			"groupId":1 // not nil
 //	}

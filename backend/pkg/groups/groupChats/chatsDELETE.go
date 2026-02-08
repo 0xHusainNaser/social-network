@@ -73,7 +73,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		if session.UserID != member.UserID {
 			channel, exist := wssec.Connections[member.UserID]
 			if exist {
-				channel <- wssec.Notification{Category: "group", Action: "delete", ObjectID: messageReq.MessageID}
+				channel.Chan <- wssec.Notification{Category: "group", Action: "delete", ObjectID: messageReq.MessageID}
 			}
 		}
 	}

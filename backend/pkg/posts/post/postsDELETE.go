@@ -11,13 +11,14 @@ import (
 	"social-network/pkg/responses"
 )
 
-//delete one post
-/*
-	{
-		postId:1
-	}
-*/
-
+// delete one post
+//
+//	{
+//		postId:1
+//	}
+// if it was normal post, only the author of the post can delete the post
+//
+// if it was a group post, the author and all admins in the group, can delete the post. 
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.DeletePostRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -37,7 +38,9 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
-		if !groupmembers.IsOwner(session.UserID, membersFetch) {
+		// ? maybe make admins able to delete posts? not only owners? [done]
+		// ? and make the user him self able to delete a his own post? [done]
+		if !groupmembers.IsAdmin(session.UserID, membersFetch) && post.UserID != session.UserID {
 			responses.Forbidden(w, path)
 			return
 		}

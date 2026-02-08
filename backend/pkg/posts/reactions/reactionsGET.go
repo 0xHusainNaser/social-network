@@ -1,8 +1,10 @@
 package reactions
 
 import (
+	"log"
 	"net/http"
 	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
@@ -10,13 +12,12 @@ import (
 
 // get reactions
 //! must one of them be not nil not both
-/*
+/* must be able to see the post in the first place
 	{
 		"postId";1,
 		"commentId";1
 	}
 */
-
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.GetReactionRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -36,4 +37,30 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+}
+
+func getPostReactions(w http.ResponseWriter, postId, userId int) {
+	if err := PostPrivacyValidator(w, postId, userId); err != nil {
+		return
+	}
+	reactions, err := queries.GetPostReactions(postId)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return
+	}
+	responses.SuccussFetch(w, reactions, path)
+}
+
+func getCommentReactions(w http.ResponseWriter, commentId, userId int) {
+	if err := commentPrivacyValidator(w, commentId, userId); err != nil {
+		return
+	}
+	reactions, err := queries.GetCommentReactions(commentId)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return
+	}
+	responses.SuccussFetch(w, reactions, path)
 }

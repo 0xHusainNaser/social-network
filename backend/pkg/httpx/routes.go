@@ -42,7 +42,6 @@ func Routes() {
 	http.HandleFunc("/api/events/interactions", middleware.Apply(eventinteractions.HandlerEventInteractions))
 	http.HandleFunc("/api/dms", middleware.Apply(directmessages.HandlerDirectMessages))
 	http.HandleFunc("/api/dms/images", middleware.Apply(directmessages.HandlerDirectMessagesImage))
-	// http.HandleFunc("/api/dms/ws", middleware.Apply(directmessages.HandlerDirectMessagesWS)) // ! shit is deprecated.
 	http.HandleFunc("/api/ws", middleware.Apply(wssec.HandlerWebSocket))
 	http.HandleFunc("/api/blocks", middleware.Apply(blocks.HandlerBlocks))
 

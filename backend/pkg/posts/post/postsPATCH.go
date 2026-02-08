@@ -13,6 +13,7 @@ import (
 
 //edit post
 //! must at least one not nil
+// must be the author
 /*
 	{
 		"postId":1, //! not nil always
@@ -22,7 +23,6 @@ import (
 		"selected_users":[1,2,3,4] //!int
 	}
 */
-
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	var request global.UpdatePostRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {

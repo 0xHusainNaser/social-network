@@ -58,7 +58,13 @@ func getAllPublicPost(w http.ResponseWriter, userId int) error {
 		responses.DBError(w, err, path)
 		return err
 	}
-	responses.SuccussFetch(w, publicPosts, path)
+	filteredPosts, err := checkForBlockedPosts(publicPosts, userId)
+	if err != nil {
+		log.Printf("error %s:{ H } - %v", path, err)
+		responses.InternalError(w, err, path)
+		return err
+	}
+	responses.SuccussFetch(w, filteredPosts, path)
 	return nil
 }
 
@@ -104,7 +110,25 @@ func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
 func getPost(w http.ResponseWriter, r *http.Request, postId int) error {
 	session, _ := middleware.AuthMW(r)
 	post, err := queries.GetPost(postId)
+	if err != nil {
+		log.Printf("error %s:{ POI } - %v", path, err)
+		responses.DBError(w, err, path)
+		return err
+	}
 	post = getCommentsAndReactions([]global.Post{post})[0]
+	posts, err := checkForBlockedPosts([]global.Post{post}, session.UserID)
+	if err != nil {
+		log.Printf("error %s:{ LAD } - %v", path, err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	if len(posts) != 1 {
+		err := errors.New("Blocked By Author")
+		log.Printf("error %s:{ MIK } - %v", path, err)
+		responses.Blocked(w, path)
+		return err
+	}
+	post = posts[0]
 	followers, err := queries.GetFollowers(session.UserID)
 	_, isFollower := followers[session.UserID]
 	if (post.Privacy == 1 && (session.UserID != post.UserID && !isFollower)) || (post.Privacy == 2 && !slices.Contains(post.SelectedUsersID, session.UserID)) {
@@ -189,4 +213,104 @@ func getAllowedUsers(selectedUsers string) ([]int, error) {
 		users = append(users, id)
 	}
 	return users, nil
+}
+
+func checkForBlockedPosts(posts []global.Post, userID int) ([]global.Post, error) {
+	blockings, err1 := queries.GetBlockings(userID)
+	blockers, err2 := queries.GetBlockers(userID)
+	if err1 != nil || err2 != nil {
+		log.Println("error - ", err1, "-", err2)
+		return nil, errors.New(err1.Error() + " - " + err2.Error())
+	}
+	filteredPosts := make([]global.Post, 0)
+	for _, post := range posts {
+		if post.GroupID == 0 {
+			_, exists1 := blockings[post.UserID]
+			_, exists2 := blockers[post.UserID]
+			if !exists1 && !exists2 {
+				filteredPosts = append(filteredPosts, post)
+			}
+		}
+	}
+	for i, post := range filteredPosts {
+		filteredComments := make([]global.Comment, 0)
+		for _, comment := range post.Comment {
+			if post.GroupID != 0 { // ! should this constraint exist? // dev
+				_, exists1 := blockings[comment.UserID]
+				_, exists2 := blockers[comment.UserID]
+				if !exists1 && !exists2 {
+					filteredComments = append(filteredComments, comment)
+				}
+			}
+		}
+		filteredPosts[i].Comment = filteredComments
+	}
+	return filteredPosts, nil
+}
+
+// func checkForBlockedComments(post global.Post, userID int) (global.Post, error) {
+// 	blockings, err1 := queries.GetBlockings(userID)
+// 	blockers, err2 := queries.GetBlockers(userID)
+// 	if err1 != nil || err2 != nil {
+// 		err := errors.New(err1.Error()+ " - " + err2.Error())
+// 		log.Printf("error %s:{ CFBC } - %v" , path, err)
+// 		return global.Post{}, err
+// 	}
+// 	filteredComments := make([]global.Comment, 0)
+// 	for _, comment := range post.Comment {
+// 		if post.GroupID == 0 { // ! should this constraint exist? // dev
+// 			_, exists1 := blockings[comment.UserID]
+// 			_, exists2 := blockers[comment.UserID]
+// 			if !exists1 && !exists2 {
+// 				filteredComments = append(filteredComments, comment)
+// 			}
+// 		}
+// 	}
+// 	post.Comment = filteredComments
+// 	return post, nil
+// }
+
+func PostPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
+	post, err := queries.GetPost(postId)
+	if err != nil {
+		log.Printf("error %s:{ BTR? } - %v" , path, err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	if post.Privacy == 1 && post.GroupID == 0 { // ? please check this // dev
+		followers, err := queries.GetFollowers(post.UserID)
+		if err != nil {
+			log.Printf("error %s:{ :DWA } - %v" , path, err)
+			responses.DBError(w, err, path)
+			return err
+		}
+		if _, exists := followers[userId]; !exists {
+			responses.Forbidden(w, path)
+			return errors.New("Not Follower")
+		}
+	}
+
+	// checking if the post was in a group.
+	// if so, then we check if he is in the given group,
+	// if not, we check if the user blocked him or not.
+	if post.GroupID != 0 {
+		membersFetch, err := queries.GetGroupMembers(post.GroupID)
+		if err != nil {
+			log.Printf("error %s:{ MD1 } - %v", path, err)
+			responses.DBError(w, err, path)
+			return err
+		}
+		if !groupmembers.IsMember(userId, membersFetch) {
+			err := errors.New("Not a member of the group that the post was posted in")
+			log.Printf("error %s:{ MDS1 } - %v", path, err)
+			responses.Forbidden(w, path)
+			return err
+		}
+	} else if responses.BlockCheck(w, path, userId, post.UserID) {
+		err := errors.New("User Blocked")
+		log.Printf("error %s:{ MLKX1 } - %v", path, err)
+		return err
+	}
+
+	return nil
 }

@@ -11,13 +11,12 @@ import (
 )
 
 // update comment
-/*
+/*	must be the commenter
 	{
 		commentId:1,
 		body:""
 	}
 */
-
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	var request global.UpdateCommentRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {

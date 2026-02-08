@@ -13,6 +13,7 @@ import (
 )
 
 // send a message
+// must be in the group.
 // { // ! must be a form NOT JSON
 //
 //		"groupId":1, // not nil
@@ -76,7 +77,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			if session.UserID != member.UserID {
 				channel, exist := wssec.Connections[member.UserID]
 				if exist {
-					channel <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}
+					channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}
 				}
 			}
 		}

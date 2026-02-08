@@ -13,14 +13,10 @@ import (
 
 // delete a single message
 //
+//	needs to be the one who sent it, and within a cretin
+//	timeframe from sending the message.
 //	{
 //		"messageId":1
-//	}
-//
-// delete all sent messages to a user
-//
-//	{
-//		"userId":1
 //	}
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.DMRequest
@@ -61,7 +57,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	channel, exists := wssec.Connections[messageFetch.Receiver.ID]
 	if exists {
-		channel <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
+		channel.Chan <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
 	}
 	responses.SuccussOK(w, path)
 }

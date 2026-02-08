@@ -8,6 +8,7 @@ import (
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"social-network/pkg/sessions"
+	"social-network/pkg/wssec"
 	"time"
 )
 
@@ -33,7 +34,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	token := sessions.GenerateToken(32)
 	expiry := time.Now().Add(14 * 24 * time.Hour) // ! should be no expire session (remove it after logout only)
-	
+
 	sessions.SetCookie(w, token, expiry)
 	// err = queries.DeleteSessionByUser(userId)
 	// if err != nil {
@@ -44,6 +45,12 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		responses.DBError(w, err, "Login")
 		return
+	}
+	if channel, exists := wssec.Connections[userId]; exists {
+		select {
+		case channel.Chan <- wssec.Notification{Category: wssec.ControlCat, Action: wssec.CloseAction}:
+		default:
+		}
 	}
 
 	log.Println("userId:", userId)

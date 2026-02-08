@@ -11,25 +11,26 @@ import (
 )
 
 // Delete comment
-/*
-	{
-		commentId:1
-	}
-*/
-
+// must be the commenter.
+// 	{
+// 		commentId:1
+// 	}
+// ? if it was a comment on a group post, shouldn't group admins be able to delete it?
+//
+// ? even if not, shouldn't the post author be able to delete comments on his post?
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.DeleteCommentRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	commentFeth, err := queries.GetComment(request.CommentId)
+	commentFetch, err := queries.GetComment(request.CommentId)
 	if err != nil {
 		log.Printf(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	if commentFeth.UserID != session.UserID {
+	if commentFetch.UserID != session.UserID {
 		responses.Forbidden(w, path)
 		return
 	}

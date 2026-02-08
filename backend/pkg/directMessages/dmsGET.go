@@ -10,7 +10,7 @@ import (
 )
 
 // to get a single message
-//
+//	must be the sender of receiver of that message.
 //	{
 //		"messageId"=1
 //	}
@@ -67,7 +67,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 // to get a single message image
-//
+//	must be the sender or receiver of that message
 //	{
 //		"messageId":1
 //	}

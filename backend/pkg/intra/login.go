@@ -10,6 +10,7 @@ import (
 	"social-network/pkg/global"
 	"social-network/pkg/responses"
 	"social-network/pkg/sessions"
+	"social-network/pkg/wssec"
 	"strings"
 	"time"
 )
@@ -104,6 +105,12 @@ func IntraLoginHandler(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
+		}
+		if channel, exists := wssec.Connections[userId]; exists {
+			select {
+			case channel.Chan <- wssec.Notification{Category: wssec.ControlCat, Action: wssec.CloseAction}:
+			default:
+			}
 		}
 		responses.SuccussOK(w, path)
 		return

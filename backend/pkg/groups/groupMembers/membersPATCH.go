@@ -10,7 +10,7 @@ import (
 )
 
 // to change the role of a user
-//
+//	must be an admin or above in the group
 //	{
 //		groupId:1, // not nil
 //		user:1, // not nil

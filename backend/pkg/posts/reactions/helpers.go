@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"social-network/pkg/db/queries"
+	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/responses"
 )
 
@@ -20,19 +21,6 @@ func addCommentReaction(w http.ResponseWriter, commentId, userId, reaction int) 
 	responses.SuccussCreated(w, path)
 }
 
-func getCommentReactions(w http.ResponseWriter, commentId, userId int) {
-	if err := commentPrivacyValidator(w, commentId, userId); err != nil {
-		return
-	}
-	reactions, err := queries.GetCommentReactions(commentId)
-	if err != nil {
-		log.Println(path, ": ", err)
-		responses.DBError(w, err, path)
-		return
-	}
-	responses.SuccussFetch(w, reactions, path)
-}
-
 func commentPrivacyValidator(w http.ResponseWriter, commentId, userId int) error {
 	comment, err := queries.GetComment(commentId)
 	if err != nil {
@@ -40,12 +28,14 @@ func commentPrivacyValidator(w http.ResponseWriter, commentId, userId int) error
 		responses.DBError(w, err, path)
 		return err
 	}
+
 	post, err := queries.GetPost(comment.PostID)
 	if err != nil {
 		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return err
 	}
+
 	if post.Privacy == 1 {
 		followers, err := queries.GetFollowers(post.UserID)
 		if err != nil {
@@ -58,11 +48,41 @@ func commentPrivacyValidator(w http.ResponseWriter, commentId, userId int) error
 			return errors.New("Not Follower")
 		}
 	}
+
+	// checking if the post was in a group.
+	// if so, then we check if he is in the given group,
+	// if not, we check if the user blocked him or not.
+	if post.GroupID != 0 {
+		membersFetch, err := queries.GetGroupMembers(post.GroupID)
+		if err != nil {
+			log.Printf("error %s:{ LD } - %v", path, err)
+			responses.DBError(w, err, path)
+			return err
+		}
+		if !groupmembers.IsMember(userId, membersFetch) {
+			err := errors.New("Not a member of the group that the post was posted in")
+			log.Printf("error %s:{ LDS } - %v", path, err)
+			responses.Forbidden(w, path)
+			return err
+		}
+	} else if responses.BlockCheck(w, path, userId, post.UserID) {
+		err := errors.New("User Blocked")
+		log.Printf("error %s:{ LKW } - %v", path, err)
+		return err
+	}
+
+	// if the commenter is blocked by or is blocking the user
+	if responses.BlockCheck(w, path, userId, comment.UserID) {
+		err := errors.New("User Blocked")
+		log.Printf("error %s:{ LKG } - %v", path, err)
+		return err
+	}
+
 	return nil
 }
 
 func addPostReaction(w http.ResponseWriter, postId, userId, reaction int) {
-	if err := postPrivacyValidator(w, postId, userId); err != nil {
+	if err := PostPrivacyValidator(w, postId, userId); err != nil {
 		return
 	}
 	if err := queries.AddPostReaction(postId, userId, reaction); err != nil {
@@ -74,20 +94,7 @@ func addPostReaction(w http.ResponseWriter, postId, userId, reaction int) {
 
 }
 
-func getPostReactions(w http.ResponseWriter, postId, userId int) {
-	if err := postPrivacyValidator(w, postId, userId); err != nil {
-		return
-	}
-	reactions, err := queries.GetPostReactions(postId)
-	if err != nil {
-		log.Println(path, ": ", err)
-		responses.DBError(w, err, path)
-		return
-	}
-	responses.SuccussFetch(w, reactions, path)
-}
-
-func postPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
+func PostPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
 	post, err := queries.GetPost(postId)
 	if err != nil {
 		log.Println(path, ": ", err)
@@ -106,6 +113,29 @@ func postPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
 			return errors.New("Not Follower")
 		}
 	}
+
+	// checking if the post was in a group.
+	// if so, then we check if he is in the given group,
+	// if not, we check if the user blocked him or not.
+	if post.GroupID != 0 {
+		membersFetch, err := queries.GetGroupMembers(post.GroupID)
+		if err != nil {
+			log.Printf("error %s:{ MD } - %v", path, err)
+			responses.DBError(w, err, path)
+			return err
+		}
+		if !groupmembers.IsMember(userId, membersFetch) {
+			err := errors.New("Not a member of the group that the post was posted in")
+			log.Printf("error %s:{ MDS } - %v", path, err)
+			responses.Forbidden(w, path)
+			return err
+		}
+	} else if responses.BlockCheck(w, path, userId, post.UserID) {
+		err := errors.New("User Blocked")
+		log.Printf("error %s:{ MLKX } - %v", path, err)
+		return err
+	}
+
 	return nil
 }
 
@@ -119,6 +149,7 @@ func reactionConvertor(reaction string) int {
 	return -1
 }
 
+// we have this in the follows pkg. maybe its private tho.
 func isFollower(userID int, followers map[int]string) bool {
 	for id, _ := range followers {
 		if userID == id {
