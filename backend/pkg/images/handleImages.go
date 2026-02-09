@@ -16,6 +16,7 @@ import (
 
 func HandleImage(file multipart.File, header *multipart.FileHeader) (global.Image, error) {
 	if header.Size > global.MaxFileSize {
+		// log.Printf("error %s:{ LSO }", header.Size)
 		return global.Image{}, errors.New("Invalid Image Size")
 	}
 

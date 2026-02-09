@@ -4,12 +4,10 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"slices"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	groupmembers "social-network/pkg/groups/groupMembers"
-	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"strconv"
 	"strings"
@@ -49,25 +47,6 @@ func isValidPatch(request global.UpdatePostRequest, privacy int, post global.Pos
 	return "", true
 }
 
-func getAllPublicPost(w http.ResponseWriter, userId int) error {
-	publicPosts, err := queries.GetAllPublicPosts(userId)
-	publicPosts = getCommentsAndReactions(publicPosts)
-
-	if err != nil {
-		log.Println(path, ", 1: ", err)
-		responses.DBError(w, err, path)
-		return err
-	}
-	filteredPosts, err := checkForBlockedPosts(publicPosts, userId)
-	if err != nil {
-		log.Printf("error %s:{ H } - %v", path, err)
-		responses.InternalError(w, err, path)
-		return err
-	}
-	responses.SuccussFetch(w, filteredPosts, path)
-	return nil
-}
-
 func getCommentsAndReactions(posts []global.Post) []global.Post {
 	for i := range posts {
 		comments, _ := queries.GetPostComments(posts[i].ID)
@@ -81,91 +60,6 @@ func getCommentsAndReactions(posts []global.Post) []global.Post {
 		posts[i].Reactions = reactions
 	}
 	return posts
-}
-
-func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
-	session, _ := middleware.AuthMW(r)
-	if userId == session.UserID {
-		userPosts, err := queries.GetUserPosts(userId)
-		userPosts = getCommentsAndReactions(userPosts)
-		if err != nil {
-			log.Println(path, ": ", err)
-			responses.DBError(w, err, path)
-			return err
-		}
-		responses.SuccussFetch(w, userPosts, path)
-	} else {
-		userPosts, err := queries.GetUserPublicPosts(session.UserID, userId)
-		userPosts = getCommentsAndReactions(userPosts)
-		if err != nil {
-			log.Println(path, ": ", err)
-			responses.DBError(w, err, path)
-			return err
-		}
-		responses.SuccussFetch(w, userPosts, path)
-	}
-	return nil
-}
-
-func getPost(w http.ResponseWriter, r *http.Request, postId int) error {
-	session, _ := middleware.AuthMW(r)
-	post, err := queries.GetPost(postId)
-	if err != nil {
-		log.Printf("error %s:{ POI } - %v", path, err)
-		responses.DBError(w, err, path)
-		return err
-	}
-	post = getCommentsAndReactions([]global.Post{post})[0]
-	posts, err := checkForBlockedPosts([]global.Post{post}, session.UserID)
-	if err != nil {
-		log.Printf("error %s:{ LAD } - %v", path, err)
-		responses.DBError(w, err, path)
-		return err
-	}
-	if len(posts) != 1 {
-		err := errors.New("Blocked By Author")
-		log.Printf("error %s:{ MIK } - %v", path, err)
-		responses.Blocked(w, path)
-		return err
-	}
-	post = posts[0]
-	followers, err := queries.GetFollowers(session.UserID)
-	_, isFollower := followers[session.UserID]
-	if (post.Privacy == 1 && (session.UserID != post.UserID && !isFollower)) || (post.Privacy == 2 && !slices.Contains(post.SelectedUsersID, session.UserID)) {
-		responses.Forbidden(w, path)
-		return err
-	}
-	if err != nil {
-		log.Println(path, ": ", err)
-		responses.DBError(w, err, path)
-		return err
-	}
-
-	responses.SuccussFetch(w, post, path)
-	return nil
-}
-
-func getGroupPosts(w http.ResponseWriter, r *http.Request, groupId int) error {
-	session, _ := middleware.AuthMW(r)
-	members, err := queries.GetGroupMembers(groupId)
-	if err != nil {
-		log.Println(path, ": ", err)
-		responses.DBError(w, err, path)
-		return err
-	}
-	if !groupmembers.IsMember(session.UserID, members) {
-		responses.Forbidden(w, path)
-		return errors.New("Not Member")
-	}
-	groupPosts, err := queries.GetGroupPosts(groupId)
-	if err != nil {
-		log.Println(path, ": ", err)
-		responses.DBError(w, err, path)
-		return err
-	}
-	groupPosts = getCommentsAndReactions(groupPosts)
-	responses.SuccussFetch(w, groupPosts, path)
-	return nil
 }
 
 func privacyConvertor(privacy string) int {
@@ -230,6 +124,8 @@ func checkForBlockedPosts(posts []global.Post, userID int) ([]global.Post, error
 			if !exists1 && !exists2 {
 				filteredPosts = append(filteredPosts, post)
 			}
+		} else {
+			filteredPosts = append(filteredPosts, post)
 		}
 	}
 	for i, post := range filteredPosts {
@@ -241,6 +137,8 @@ func checkForBlockedPosts(posts []global.Post, userID int) ([]global.Post, error
 				if !exists1 && !exists2 {
 					filteredComments = append(filteredComments, comment)
 				}
+			} else {
+				filteredComments = append(filteredComments, comment)
 			}
 		}
 		filteredPosts[i].Comment = filteredComments
@@ -248,45 +146,23 @@ func checkForBlockedPosts(posts []global.Post, userID int) ([]global.Post, error
 	return filteredPosts, nil
 }
 
-// func checkForBlockedComments(post global.Post, userID int) (global.Post, error) {
-// 	blockings, err1 := queries.GetBlockings(userID)
-// 	blockers, err2 := queries.GetBlockers(userID)
-// 	if err1 != nil || err2 != nil {
-// 		err := errors.New(err1.Error()+ " - " + err2.Error())
-// 		log.Printf("error %s:{ CFBC } - %v" , path, err)
-// 		return global.Post{}, err
-// 	}
-// 	filteredComments := make([]global.Comment, 0)
-// 	for _, comment := range post.Comment {
-// 		if post.GroupID == 0 { // ! should this constraint exist? // dev
-// 			_, exists1 := blockings[comment.UserID]
-// 			_, exists2 := blockers[comment.UserID]
-// 			if !exists1 && !exists2 {
-// 				filteredComments = append(filteredComments, comment)
-// 			}
-// 		}
-// 	}
-// 	post.Comment = filteredComments
-// 	return post, nil
-// }
-
 func PostPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
 	post, err := queries.GetPost(postId)
 	if err != nil {
-		log.Printf("error %s:{ BTR? } - %v" , path, err)
+		log.Printf("error %s:{ BTR? } - %v", path, err)
 		responses.DBError(w, err, path)
 		return err
 	}
 	if post.Privacy == 1 && post.GroupID == 0 { // ? please check this // dev
 		followers, err := queries.GetFollowers(post.UserID)
 		if err != nil {
-			log.Printf("error %s:{ :DWA } - %v" , path, err)
+			log.Printf("error %s:{ :DWA } - %v", path, err)
 			responses.DBError(w, err, path)
 			return err
 		}
 		if _, exists := followers[userId]; !exists {
 			responses.Forbidden(w, path)
-			return errors.New("Not Follower")
+			return errors.New("Not Follower - Private Post")
 		}
 	}
 
@@ -313,4 +189,66 @@ func PostPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
 	}
 
 	return nil
+}
+
+// this shit needs to be cleaned.
+
+type post struct {
+	ID              int
+	UserID          int
+	GroupID         int
+	Header          string
+	Body            string
+	HasImage        bool
+	Privacy         int
+	CreatedAt       string
+	Comment         []comment
+	Reactions       global.PostReactions
+	SelectedUsersID []int
+}
+
+func preparePosts(posts []global.Post) []post {
+	newPosts := make([]post, 0)
+	for _, p := range posts {
+		newPosts = append(newPosts, post{
+			ID:              p.ID,
+			UserID:          p.UserID,
+			GroupID:         p.GroupID,
+			Header:          p.Header,
+			Body:            p.Body,
+			HasImage:        p.Image != "",
+			Privacy:         p.Privacy,
+			CreatedAt:       p.CreatedAt,
+			Comment:         PrepareComments(p.Comment),
+			Reactions:       p.Reactions,
+			SelectedUsersID: p.SelectedUsersID,
+		})
+	}
+	return newPosts
+}
+
+type comment struct {
+	ID        int
+	PostID    int
+	UserID    int
+	Body      string
+	HasImage  bool
+	TimeStamp string
+	Reactions global.CommentsReactions
+}
+
+func PrepareComments(comments []global.Comment) []comment {
+	newComments := make([]comment, 0)
+	for _, c := range comments {
+		newComments = append(newComments, comment{
+			ID:        c.ID,
+			PostID:    c.PostID,
+			UserID:    c.UserID,
+			Body:      c.Body,
+			HasImage:  c.Image != "",
+			TimeStamp: c.TimeStamp,
+			Reactions: c.Reactions,
+		})
+	}
+	return newComments
 }

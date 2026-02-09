@@ -50,7 +50,7 @@ func getPostComments(w http.ResponseWriter, postId, userId int) {
 	}
 
 	comments = getCommentReactions(comments)
-	responses.SuccussFetch(w, comments, path)
+	responses.SuccussFetch(w, post.PrepareComments(comments), path)
 }
 
 func getCommentReactions(comments []global.Comment) []global.Comment {

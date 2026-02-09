@@ -47,7 +47,9 @@ func Routes() {
 
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))
+	http.HandleFunc("/api/posts/images", middleware.Apply(post.HandlerPostsImages))
 	http.HandleFunc("/api/comments", middleware.Apply(comments.CommentsHandler))
+	http.HandleFunc("/api/comments/images", middleware.Apply(comments.HandlerCommentImages))
 	http.HandleFunc("/api/reactions", middleware.Apply(reactions.ReactionsHandler))
 	// http.HandleFunc("/api/addLike", likes.AddLike)
 }

@@ -1,38 +1,48 @@
 package post
 
 import (
+	"errors"
+	"log"
 	"net/http"
+	"slices"
 	"social-network/pkg/auth"
+	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	groupmembers "social-network/pkg/groups/groupMembers"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
 // get All Public Posts
-// 	{
+//
+//	{
 //	// nil
-// 	}
+//	}
 //
 // get group Posts
+//
 //	must be in the group
-// 	{
-// 		groupId:1
-// 	}
+//	{
+//		groupId:1
+//	}
 //
 // get user posts
-// 	{
-// 		userId:1
-// 	}
+//
+//	{
+//		userId:1
+//	}
 //
 // get specific post
-// 	{
-// 		postId:1
-// 	}
+//
+//	{
+//		postId:1
+//	}
 //
 // info: the return posts, will contain public posts,
-// 		 group posts if the user in the group,
-//		 private posts if the user is following the author
-//		 selected users posts, if the user is one of the selections
+//
+//	group posts if the user in the group,
+//	private posts if the user is following the author
+//	selected users posts, if the user is one of the selections
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.GetPostsRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -59,4 +69,109 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
+}
+
+func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
+	session, _ := middleware.AuthMW(r)
+	if userId == session.UserID {
+		userPosts, err := queries.GetUserPosts(userId)
+		userPosts = getCommentsAndReactions(userPosts)
+		if err != nil {
+			log.Println(path, ": ", err)
+			responses.DBError(w, err, path)
+			return err
+		}
+		responses.SuccussFetch(w, userPosts, path)
+	} else {
+		userPosts, err := queries.GetUserPublicPosts(session.UserID, userId)
+		userPosts = getCommentsAndReactions(userPosts)
+		if err != nil {
+			log.Println(path, ": ", err)
+			responses.DBError(w, err, path)
+			return err
+		}
+		responses.SuccussFetch(w, preparePosts(userPosts), path)
+	}
+	return nil
+}
+
+func getAllPublicPost(w http.ResponseWriter, userId int) error {
+	publicPosts, err := queries.GetAllPublicPosts(userId)
+	publicPosts = getCommentsAndReactions(publicPosts)
+
+	if err != nil {
+		log.Println(path, ", 1: ", err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	filteredPosts, err := checkForBlockedPosts(publicPosts, userId)
+	if err != nil {
+		log.Printf("error %s:{ H } - %v", path, err)
+		responses.InternalError(w, err, path)
+		return err
+	}
+	responses.SuccussFetch(w, preparePosts(filteredPosts), path)
+	return nil
+}
+
+// this really needs to be cleaned
+func getPost(w http.ResponseWriter, r *http.Request, postId int) error {
+	session, _ := middleware.AuthMW(r)
+	post, err := queries.GetPost(postId)
+	if err != nil {
+		log.Printf("error %s:{ POI } - %v", path, err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	post = getCommentsAndReactions([]global.Post{post})[0]
+	posts, err := checkForBlockedPosts([]global.Post{post}, session.UserID)
+	if err != nil {
+		log.Printf("error %s:{ LAD } - %v", path, err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	if len(posts) != 1 {
+		err := errors.New("Blocked By Author")
+		log.Printf("error %s:{ MIK } - %v", path, err)
+		responses.Blocked(w, path)
+		return err
+	}
+	post = posts[0]
+	followers, err := queries.GetFollowers(session.UserID)
+	_, isFollower := followers[session.UserID]
+	if (post.Privacy == 1 && (session.UserID != post.UserID && !isFollower)) || (post.Privacy == 2 && !slices.Contains(post.SelectedUsersID, session.UserID)) {
+		responses.Forbidden(w, path)
+		return err
+	}
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return err
+	}
+
+	responses.SuccussFetch(w, preparePosts([]global.Post{post})[0], path)
+	return nil
+}
+
+func getGroupPosts(w http.ResponseWriter, r *http.Request, groupId int) error {
+	session, _ := middleware.AuthMW(r)
+	members, err := queries.GetGroupMembers(groupId)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	if !groupmembers.IsMember(session.UserID, members) {
+		responses.Forbidden(w, path)
+		return errors.New("Not Member")
+	}
+	groupPosts, err := queries.GetGroupPosts(groupId)
+	if err != nil {
+		log.Println(path, ": ", err)
+		responses.DBError(w, err, path)
+		return err
+	}
+	groupPosts = getCommentsAndReactions(groupPosts)
+	responses.SuccussFetch(w, preparePosts(groupPosts), path)
+	return nil
 }

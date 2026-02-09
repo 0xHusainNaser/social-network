@@ -65,6 +65,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		image, err := images.HandleImage(file, fh)
 		if err != nil {
+			log.Printf("error %s:{ LOS } - %v", path, err)
 			responses.InvalidRequest(w, path)
 			return
 		}

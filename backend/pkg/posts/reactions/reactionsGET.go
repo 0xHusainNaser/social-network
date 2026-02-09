@@ -7,6 +7,7 @@ import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
+	"social-network/pkg/posts/comments"
 	"social-network/pkg/responses"
 )
 
@@ -53,7 +54,7 @@ func getPostReactions(w http.ResponseWriter, postId, userId int) {
 }
 
 func getCommentReactions(w http.ResponseWriter, commentId, userId int) {
-	if err := commentPrivacyValidator(w, commentId, userId); err != nil {
+	if err := comments.CommentPrivacyValidator(w, commentId, userId); err != nil {
 		return
 	}
 	reactions, err := queries.GetCommentReactions(commentId)
