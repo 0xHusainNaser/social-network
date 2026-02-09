@@ -69,7 +69,7 @@ type Profile struct {
 	Avatar      string
 	Nickname    string
 	Bio         string
-	Posts       []Post
+	Privacy     int
 }
 
 type SessionToken struct {
