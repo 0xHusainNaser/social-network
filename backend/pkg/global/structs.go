@@ -69,7 +69,7 @@ type Profile struct {
 	Avatar      string
 	Nickname    string
 	Bio         string
-	Posts       []Post
+	Privacy     int
 }
 
 type SessionToken struct {
@@ -234,7 +234,7 @@ type Member struct {
 }
 
 type Notification struct {
-	ID         string    `json:"notificationId"`
+	ID         string `json:"notificationId"`
 	SenderID   int    `json:"senderId"`
 	ReceiverID int    `json:"receiverId"`
 	ObjectID   int    `json:"objectId"`
@@ -265,7 +265,7 @@ type User struct {
 }
 
 type NotificationAction struct {
-	ID     string    `json:"notificationId"`
+	ID     string `json:"notificationId"`
 	Action string `json:"action"`
 }
 
@@ -319,11 +319,10 @@ type Tx interface {
 
 // as in direct messages web socket message
 type DMWSMessage struct {
-	Session string `json:"session"`
-	Method string `json:"method"`
+	Session   string `json:"session"`
+	Method    string `json:"method"`
 	MessageId int
-	body string
+	body      string
 }
-
 
 // DIRECT MESSAGES END

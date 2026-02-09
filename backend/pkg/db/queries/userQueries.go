@@ -86,7 +86,7 @@ func GetUsernameByID(userId int) (string, error) {
 
 func GetUserProfile(userID int) (global.Profile, error) {
 	var profile global.Profile
-	query := "SELECT user_id, username, first_name, last_name, COALESCE(strftime('%Y-%m-%d', date_of_birth), '') AS date_of_birth, gender, email, COALESCE(strftime('%Y-%m-%d', created_at), '') AS created_at, COALESCE(avatar, '') AS avatar, COALESCE(nickname, '') AS nickname, COALESCE(bio, '') AS bio FROM users WHERE user_id = ?"
+	query := "SELECT user_id, username, first_name, last_name, COALESCE(strftime('%Y-%m-%d', date_of_birth), '') AS date_of_birth, gender, email, COALESCE(strftime('%Y-%m-%d', created_at), '') AS created_at, COALESCE(avatar, '') AS avatar, COALESCE(nickname, '') AS nickname, COALESCE(bio, '') AS bio,privacy_level FROM users WHERE user_id = ?"
 	err := global.DB.QueryRow(query, userID).Scan(
 		&profile.ID,
 		&profile.Username,
@@ -99,8 +99,8 @@ func GetUserProfile(userID int) (global.Profile, error) {
 		&profile.Avatar,
 		&profile.Nickname,
 		&profile.Bio,
+		&profile.Privacy,
 	)
-	// log.Println("error:", err)
 	if err != nil {
 		return profile, err
 	}
@@ -135,4 +135,14 @@ func CheckIfUsers(usersId []int) error {
 		}
 	}
 	return nil
+}
+
+func UpdateProfile(profile global.Profile) error {
+	query := `
+		UPDATE users
+		SET username = ?, first_name = ?,  last_name = ?,  date_of_birth = ?,  gender = ?,  privacy_level = ?,  avatar = ?,  nickname = ?,  bio = ?
+		WHERE user_id = ?
+	`
+	_, err := global.DB.Exec(query, profile.Username, profile.FirstName, profile.LastName, profile.DateOfBirth, profile.Gender, profile.Privacy, profile.Avatar, profile.Nickname, profile.Bio, profile.ID)
+	return err
 }
