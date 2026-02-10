@@ -14,6 +14,9 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 	} else if r.Method == http.MethodPatch {
 		handlePatch(w, r)
 		return
+	} else if r.Method == http.MethodDelete {
+		handleDelete(w, r)
+		return
 	}
 	responses.InvalidMethod(w, path)
 

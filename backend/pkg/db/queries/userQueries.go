@@ -169,3 +169,24 @@ func UpdateProfile(profile global.Profile) error {
 	_, err := global.DB.Exec(query, profile.Username, profile.FirstName, profile.LastName, profile.DateOfBirth, profile.Gender, profile.Privacy, profile.Avatar, profile.Nickname, profile.Bio, profile.ID)
 	return err
 }
+
+func AvatarExist(userId int) bool {
+	query := `
+		SELECT avatar
+		FROM users
+		WHERE user_id = ?
+	`
+	var avatar sql.NullString
+	global.DB.QueryRow(query, userId).Scan(&avatar)
+	return avatar.Valid && avatar.String != ""
+}
+
+func DeleteAvatar(userId int) error {
+	query := `
+		UPDATE users
+		SET avatar = NULL
+		WHERE user_id = ?;
+	`
+	_, err := global.DB.Exec(query, userId)
+	return err
+}
