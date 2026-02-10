@@ -2,6 +2,7 @@ package users
 
 import (
 	"net/http"
+	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/images"
@@ -37,6 +38,11 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	request.Username = r.FormValue("username")
 	if request.Username == "" {
 		request.Username = profile.Username
+	} else {
+		if !queries.UsernameExists(request.Username) {
+			responses.InvalidRequest(w, path)
+			return
+		}
 	}
 	request.FirstName = r.FormValue("firstName")
 	if request.FirstName == "" {
@@ -74,6 +80,11 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		request.Privacy = profile.Privacy
+	}
+
+	if !auth.IsValidUpdate(request) {
+		responses.InvalidRequest(w, path)
+		return
 	}
 
 	file, fh, err := r.FormFile("avatar")

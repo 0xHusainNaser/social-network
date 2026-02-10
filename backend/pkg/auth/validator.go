@@ -3,6 +3,7 @@ package auth
 import (
 	"log"
 	"regexp"
+	"social-network/pkg/global"
 	"strings"
 	"time"
 	"unicode"
@@ -39,6 +40,25 @@ func IsValid(username, firstName, lastName, dateOfBirth, gender, email, password
 		return "bio", false
 	}
 	return "", true
+}
+
+func IsValidUpdate(profile global.Profile) bool {
+	if !IsValidUsername(profile.Username) {
+		return false
+	}
+	if !IsValidName(profile.FirstName) {
+		return false
+	}
+	if !IsValidName(profile.LastName) {
+		return false
+	}
+	if !IsValidDateOfBirth(profile.DateOfBirth) {
+		return false
+	}
+	if !IsValidGender(profile.Gender) {
+		return false
+	}
+	return true
 }
 
 func IsValidUsername(username string) bool {
