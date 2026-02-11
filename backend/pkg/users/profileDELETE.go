@@ -4,20 +4,29 @@ import (
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
-	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
+const (
+	nickname = "nickname"
+	bio      = "bio"
+	avatar   = "avatar"
+)
+
 /*
-!that's used only to remove avatar for the user himself
+!that's used only to remove specific information for the user himself
 
 	{
 		"userId":1,
+		"type":[nickname","bio","avatar"] //!must be one of them filled
 	}
 */
 func handleDelete(w http.ResponseWriter, r *http.Request) {
-	var request global.User
+	var request struct {
+		ID   int      `json:"userId"`
+		Type []string `json:"type"`
+	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
@@ -26,13 +35,59 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	if !queries.AvatarExist(session.UserID) {
-		responses.InvalidRequest(w,path)
+	if len(request.Type) == 0 {
+		responses.InvalidRequest(w, path)
 		return
 	}
-	if err := queries.DeleteAvatar(request.ID); err != nil {
-		responses.DBError(w, err, path)
+	if !generateQueries(w, request.ID, request.Type) {
 		return
 	}
 	responses.SuccussOK(w, path)
+}
+
+// ahen al user (lazm ay she u76h ukon 97 w mwgod) n8dr nshelha
+func generateQueries(w http.ResponseWriter, userId int, targets []string) bool {
+	for _, target := range targets {
+		switch target {
+		case nickname:
+			if !queries.NicknameExist(userId) {
+				responses.InvalidRequest(w, path)
+				return false
+			}
+		case bio:
+			if !queries.BioExist(userId) {
+				responses.InvalidRequest(w, path)
+				return false
+			}
+		case avatar:
+			if !queries.AvatarExist(userId) {
+				responses.InvalidRequest(w, path)
+				return false
+			}
+		default:
+			responses.InvalidRequest(w, path)
+			return false
+		}
+	}
+
+	for _, target := range targets {
+		switch target {
+		case nickname:
+			if err := queries.DeleteNickname(userId); err != nil {
+				responses.DBError(w, err, path)
+				return false
+			}
+		case bio:
+			if err := queries.DeleteBio(userId); err != nil {
+				responses.DBError(w, err, path)
+				return false
+			}
+		case avatar:
+			if err := queries.DeleteAvatar(userId); err != nil {
+				responses.DBError(w, err, path)
+				return false
+			}
+		}
+	}
+	return true
 }

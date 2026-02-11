@@ -181,10 +181,52 @@ func AvatarExist(userId int) bool {
 	return avatar.Valid && avatar.String != ""
 }
 
+func NicknameExist(userId int) bool {
+	query := `
+		SELECT nickname
+		FROM users
+		WHERE user_id = ?
+	`
+	var nickname sql.NullString
+	global.DB.QueryRow(query, userId).Scan(&nickname)
+	return nickname.Valid && nickname.String != ""
+}
+
+func BioExist(userId int) bool {
+	query := `
+		SELECT bio
+		FROM users
+		WHERE user_id = ?
+	`
+	var bio sql.NullString
+	global.DB.QueryRow(query, userId).Scan(&bio)
+	return bio.Valid && bio.String != ""
+}
+
 func DeleteAvatar(userId int) error {
 	query := `
 		UPDATE users
 		SET avatar = NULL
+		WHERE user_id = ?;
+	`
+	_, err := global.DB.Exec(query, userId)
+	return err
+}
+
+func DeleteNickname(userId int) error {
+	query := `
+		UPDATE users
+		SET nickname = NULL
+		WHERE user_id = ?;
+	`
+	_, err := global.DB.Exec(query, userId)
+	return err
+}
+
+func DeleteBio(userId int) error {
+	query := `
+		UPDATE users
+		SET bio = NULL
 		WHERE user_id = ?;
 	`
 	_, err := global.DB.Exec(query, userId)
