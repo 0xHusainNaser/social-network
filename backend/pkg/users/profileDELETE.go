@@ -2,6 +2,7 @@ package users
 
 import (
 	"net/http"
+	"os"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/middleware"
@@ -83,9 +84,17 @@ func generateQueries(w http.ResponseWriter, userId int, targets []string) bool {
 				return false
 			}
 		case avatar:
-			if err := queries.DeleteAvatar(userId); err != nil {
+			oldImage, err := queries.DeleteAvatar(userId)
+			if err != nil {
 				responses.DBError(w, err, path)
 				return false
+			}
+			if oldImage != "" {
+				err = os.Remove("uploads/" + oldImage)
+				if err != nil {
+					responses.InternalError(w, err, path)
+					return false
+				}
 			}
 		}
 	}

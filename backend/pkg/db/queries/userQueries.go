@@ -203,21 +203,31 @@ func BioExist(userId int) bool {
 	return bio.Valid && bio.String != ""
 }
 
-func DeleteAvatar(userId int) error {
+func DeleteAvatar(userId int) (string, error) {
+	var avatar string
 	query := `
+		SELECT avatar
+		FROM users
+		WHERE user_id = ?
+	`
+	if err := global.DB.QueryRow(query, userId).Scan(&avatar); err != nil {
+		return "", err
+	}
+
+	query = `
 		UPDATE users
 		SET avatar = NULL
-		WHERE user_id = ?;
+		WHERE user_id = ?
 	`
 	_, err := global.DB.Exec(query, userId)
-	return err
+	return avatar, err
 }
 
 func DeleteNickname(userId int) error {
 	query := `
 		UPDATE users
 		SET nickname = NULL
-		WHERE user_id = ?;
+		WHERE user_id = ?
 	`
 	_, err := global.DB.Exec(query, userId)
 	return err
@@ -227,7 +237,7 @@ func DeleteBio(userId int) error {
 	query := `
 		UPDATE users
 		SET bio = NULL
-		WHERE user_id = ?;
+		WHERE user_id = ?
 	`
 	_, err := global.DB.Exec(query, userId)
 	return err
