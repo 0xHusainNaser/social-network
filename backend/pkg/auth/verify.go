@@ -67,10 +67,11 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Lock()
 	delete(global.PendingUsers, req.Email)
 	global.Mu.Unlock()
-
-	if err = images.SaveImageToDisk(pending.Avatar); err != nil {
-		responses.InternalError(w, err, path)
-		return
+	if pending.Avatar.Name != "" {
+		if err = images.SaveImageToDisk(pending.Avatar); err != nil {
+			responses.InternalError(w, err, path)
+			return
+		}
 	}
 	responses.SuccussCreated(w, global.Verify)
 }
