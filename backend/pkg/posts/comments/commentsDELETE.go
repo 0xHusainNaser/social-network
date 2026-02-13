@@ -15,7 +15,7 @@ import (
 // must be the commenter.
 //
 //	{
-//		commentId:1
+//		"commentId":1
 //	}
 //
 // ? if it was a comment on a group post, shouldn't group admins be able to delete it? [yes, anwar: Done]

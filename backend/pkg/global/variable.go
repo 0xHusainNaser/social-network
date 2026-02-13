@@ -8,25 +8,33 @@ import (
 var DB *sql.DB
 
 var (
-	PendingUsers  = make(map[string]PendingUser)
-	PendingImages = make(map[string]ImageRequest)
-	Mu            sync.Mutex
+	PendingUsers = make(map[string]PendingUser)
+	Mu           sync.Mutex
+)
+
+const (
+	Login    = "Login"
+	Register = "Register"
+	Logout   = "Logout"
+	Verify   = "Verify"
+	Resend   = "Resend"
 )
 
 const (
 	PostReaction    = "Post"
 	CommentReaction = "Comment"
 )
+
 // notification types
 const (
-	GroupRequest = "request"
-	GroupInvite = "invite"
-	FollowRequest = "follow_request"
+	GroupRequest      = "request"
+	GroupInvite       = "invite"
+	FollowRequest     = "follow_request"
 	EventNotification = "event"
 )
 
 // Privacy Levels
 const (
 	Private = 1
-	Public = 0
+	Public  = 0
 )

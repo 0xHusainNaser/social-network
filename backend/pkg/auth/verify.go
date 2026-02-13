@@ -7,87 +7,91 @@ import (
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/images"
 	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
 	"strings"
 	"time"
 )
 
+/*
+	{
+		"email":"",
+		"token":""
+	}
+*/
 func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
 	if r.Method != http.MethodPost {
-		JsonResponse(w, "Verify", "Method not allowed", http.StatusMethodNotAllowed)
+		responses.InvalidMethod(w, global.Verify)
 		return
 	}
 
 	var req global.VerifyRequest
-	if err := JsonRequest(w, r, "Verify", &req); err != nil {
+	if err := JsonRequest(w, r, global.Verify, &req); err != nil {
 		return
 	}
 
 	global.Mu.Lock()
 	pending, exists := global.PendingUsers[strings.ToLower(req.Email)]
 	global.Mu.Unlock()
-	log.Printf("penVer:%#v:",global.PendingUsers)
 
 	if !exists {
-		JsonResponse(w, "Verify", "No pending verification", http.StatusBadRequest)
+		JsonResponse(w, global.Verify, "No pending verification", http.StatusBadRequest)
 		return
 	}
 
 	if time.Now().After(pending.Expires) {
-		JsonResponse(w, "Verify", "Verification code expired", http.StatusBadRequest)
+		JsonResponse(w, global.Verify, "Verification code expired", http.StatusBadRequest)
 		return
 	}
 
 	if pending.Token != req.Token {
-		JsonResponse(w, "Verify", "Invalid verification code", http.StatusBadRequest)
+		JsonResponse(w, global.Verify, "Invalid verification code", http.StatusBadRequest)
 		return
 	}
-	log.Println("nickname:", pending.Nickname)
-	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname, pending.Bio,pending.Privacy); err != nil {
-		log.Println("Register Error:", err)
+	if err := queries.InsertNewUser(pending.Username, pending.FirstName, pending.LastName, pending.DateOfBirth, pending.Gender, pending.Email, pending.Password, pending.Nickname, pending.Bio, pending.Privacy); err != nil {
+		responses.DBError(w, err, global.Verify)
 		return
 	}
 
-	if len(pending.Image.Image) > 0 {
-		avatarPath, err := SaveImageToDisk(pending.Image)
-		avatarPathModified := strings.Split(string(avatarPath), "/")[1]
-		i := strings.LastIndex(avatarPathModified, ".")
-		if i != -1 {
-			avatarPathModified = avatarPathModified[:i]
+	if len(pending.Avatar.Name) > 0 {
+		if err := queries.AddProfileAvatar(pending.Username, pending.Avatar.Name); err != nil {
+			responses.DBError(w, err, global.Verify)
 		}
-		if err != nil {
-			log.Println("Profile avatar save error:", err)
-		} else {
-			if err := queries.AddProfileAvatar(pending.Username, avatarPathModified); err != nil {
-				log.Println("Profile avatar db error:", err)
-			}
-		}
-		log.Printf("image saved:", avatarPath)
 	}
 
 	global.Mu.Lock()
 	delete(global.PendingUsers, req.Email)
 	global.Mu.Unlock()
 
-	JsonResponse(w, "Verify", "Email verified and account created", http.StatusOK)
+	if err = images.SaveImageToDisk(pending.Avatar); err != nil {
+		responses.InternalError(w, err, path)
+		return
+	}
+	responses.SuccussCreated(w, global.Verify)
 }
 
+/*
+	{
+		"email":"",
+	}
+*/
 func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
 	if r.Method != http.MethodPost {
-		JsonResponse(w, "Resend", "Method not allowed", http.StatusMethodNotAllowed)
+		JsonResponse(w, global.Resend, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	var req global.ResendCodeRequest
-	if err := JsonRequest(w, r, "Resend", &req); err != nil {
+	if err := JsonRequest(w, r, global.Resend, &req); err != nil {
 		return
 	}
 
@@ -96,13 +100,13 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Unlock()
 
 	if !exists {
-		JsonResponse(w, "Resend", "Email not found. Please register again.", http.StatusBadRequest)
+		JsonResponse(w, global.Resend, "Email not found. Please register again.", http.StatusBadRequest)
 		return
 	}
 
 	if time.Until(pending.Expires) > time.Second*60 {
 		log.Println(time.Until(pending.Expires), time.Second*60)
-		JsonResponse(w, "Resend", "Wait 30 seconds to resend", http.StatusForbidden)
+		JsonResponse(w, global.Resend, "Wait 30 seconds to resend", http.StatusForbidden)
 		return
 	}
 
@@ -119,9 +123,9 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Unlock()
 
 	if err := SendVerificationEmail(req.Email, token); err != nil {
-		JsonResponse(w, "Resend", err.Error(), http.StatusInternalServerError)
+		JsonResponse(w, global.Resend, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	JsonResponse(w, "Resend", "New verification code sent", http.StatusOK)
+	JsonResponse(w, global.Resend, "New verification code sent", http.StatusOK)
 }

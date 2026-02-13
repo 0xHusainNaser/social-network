@@ -15,7 +15,7 @@ import (
 // delete one post
 //
 //	{
-//		postId:1
+//		"postId":1
 //	}
 //
 // if it was normal post, only the author of the post can delete the post

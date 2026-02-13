@@ -12,6 +12,12 @@ import (
 	"time"
 )
 
+/*
+	{
+		"username":"",
+		"password":""
+	}
+*/
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {

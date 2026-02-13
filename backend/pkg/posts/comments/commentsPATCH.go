@@ -1,7 +1,6 @@
 package comments
 
 import (
-	"log"
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
@@ -13,8 +12,8 @@ import (
 // update comment
 /*	must be the commenter
 	{
-		commentId:1,
-		body:""
+		"commentId":1,
+		"body":""
 	}
 */
 func handlePatch(w http.ResponseWriter, r *http.Request) {
@@ -24,7 +23,6 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 	commentFetch, err := queries.GetComment(request.CommentId)
 	if err != nil {
-		log.Printf(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}
@@ -39,7 +37,6 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = queries.UpdateComment(request.CommentId, request.Body); err != nil {
-		log.Printf(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}

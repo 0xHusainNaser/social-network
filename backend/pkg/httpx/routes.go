@@ -26,9 +26,8 @@ func Routes() {
 	http.HandleFunc("/api/login", auth.LoginHandler)
 	http.HandleFunc("/api/register", auth.RegisterHandler)
 	http.HandleFunc("/api/verify", auth.VerifyHandler)
-	http.HandleFunc("/api/image", auth.ImageHandler)
 	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
-	http.HandleFunc("/api/logout", auth.LogoutHandler)
+	http.HandleFunc("/api/logout", middleware.Apply(auth.LogoutHandler))
 	http.HandleFunc("/api/login/intra", intra.IntraLoginHandler)
 	http.HandleFunc("/api/register/intra", intra.IntraRegisterHandler)
 

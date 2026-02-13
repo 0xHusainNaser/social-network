@@ -11,16 +11,17 @@ type LoginRequest struct {
 }
 
 type RegisterRequest struct {
-	Username    string `json:"username"`
-	FirstName   string `json:"firstName"`
-	LastName    string `json:"lastName"`
-	DateOfBirth string `json:"dateOfBirth"`
-	Gender      string `json:"gender"`
-	Email       string `json:"email"`
-	Password    string `json:"password"`
-	Nickname    string `json:"nickName"`
-	Bio         string `json:"bio"`
-	Privacy     string `json:"privacy"`
+	Username    string
+	FirstName   string
+	LastName    string
+	DateOfBirth string
+	Gender      string
+	Email       string
+	Password    string
+	Nickname    string
+	Bio         string
+	Avatar      Image
+	Privacy     string
 }
 
 type VerifyRequest struct {
@@ -41,20 +42,11 @@ type PendingUser struct {
 	Email       string
 	Password    string
 	Nickname    string
-	Image       ImageRequest
+	Avatar      Image
 	Bio         string
 	Privacy     string
 	Token       string
 	Expires     time.Time
-}
-
-type ImageRequest struct {
-	Username string `json:"username"`
-	Type     string `json:"type"`
-	Image    []byte `json:"-"`
-	Filename string `json:"filename"`
-	MimeType string `json:"mimetype"`
-	Size     int64  `json:"size"`
 }
 
 type Profile struct {
