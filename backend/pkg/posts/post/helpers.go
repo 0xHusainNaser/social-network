@@ -160,7 +160,8 @@ func PostPrivacyValidator(w http.ResponseWriter, postId, userId int) error {
 			responses.DBError(w, err, path)
 			return err
 		}
-		if _, exists := followers[userId]; !exists {
+		if _, exists := followers[userId]; !exists && userId != post.UserID {
+			log.Println("1")
 			responses.Forbidden(w, path)
 			return errors.New("Not Follower - Private Post")
 		}

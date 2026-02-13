@@ -52,6 +52,11 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	post.Comment, err = queries.GetPostComments(post.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
 	if err = queries.DeletePost(request.PostId); err != nil {
 		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
@@ -64,5 +69,22 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+
+	if err = deleteCommentsImage(post.Comment); err != nil {
+		responses.InternalError(w, err, path)
+		return
+	}
 	responses.SuccussOK(w, path)
+}
+
+func deleteCommentsImage(comments []global.Comment) error {
+	for _, comment := range comments {
+		if comment.Image != "" {
+			err := os.Remove("uploads/" + comment.Image)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
