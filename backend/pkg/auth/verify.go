@@ -87,7 +87,7 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
 	if r.Method != http.MethodPost {
-		JsonResponse(w, global.Resend, "Method not allowed", http.StatusMethodNotAllowed)
+		responses.InvalidMethod(w, global.Resend)
 		return
 	}
 
@@ -124,9 +124,9 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Unlock()
 
 	if err := SendVerificationEmail(req.Email, token); err != nil {
-		JsonResponse(w, global.Resend, err.Error(), http.StatusInternalServerError)
+		responses.InternalError(w, err, global.Resend)
 		return
 	}
 
-	JsonResponse(w, global.Resend, "New verification code sent", http.StatusOK)
+	responses.SuccussOK(w, global.Resend)
 }

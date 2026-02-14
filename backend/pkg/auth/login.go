@@ -24,17 +24,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
 	if r.Method != http.MethodPost {
-		JsonResponse(w, "Login", "Method not allowed", http.StatusBadRequest)
+		responses.InvalidMethod(w, global.Login)
 		return
 	}
 
 	var req global.LoginRequest
-	if err := JsonRequest(w, r, "Login", &req); err != nil {
+	if err := JsonRequest(w, r, global.Login, &req); err != nil {
 		return
 	}
 	userId, err := queries.CheckCredential(req.Username, req.Password)
 	if err != nil {
-		JsonResponse(w, "Login", "Invalid credentials", http.StatusBadRequest)
+		responses.InvalidRequest(w, global.Login)
 		return
 	}
 
@@ -42,14 +42,10 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	expiry := time.Now().Add(14 * 24 * time.Hour) // ! should be no expire session (remove it after logout only)
 
 	sessions.SetCookie(w, token, expiry)
-	// err = queries.DeleteSessionByUser(userId)
-	// if err != nil {
-	// 	responses.DBError(w, err, "Login")
-	// 	return
-	// }
+
 	err = queries.SetSession(userId, token, r.UserAgent())
 	if err != nil {
-		responses.DBError(w, err, "Login")
+		responses.DBError(w, err, global.Login)
 		return
 	}
 	if channel, exists := wssec.Connections[userId]; exists {
@@ -61,6 +57,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	log.Println("userId:", userId)
 
-	JsonResponse(w, "Login", "User Login Successfully", http.StatusOK)
+	responses.SuccussOK(w, global.Login)
 
 }

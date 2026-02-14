@@ -24,7 +24,7 @@ import (
 const path = "Register"
 
 /*
-//!must be form
+!must be form
 
 	{
 		username:"",
@@ -46,7 +46,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
 	if r.Method != http.MethodPost {
-		JsonResponse(w, "Register", "Method not allowed", http.StatusBadRequest)
+		responses.InvalidMethod(w, global.Register)
 		return
 	}
 	var request global.RegisterRequest
@@ -66,7 +66,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string][]string{
-			"error": []string{errorPosition},
+			"error": {errorPosition},
 		})
 		return
 	}
