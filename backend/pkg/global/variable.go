@@ -38,3 +38,9 @@ const (
 	Private = 1
 	Public  = 0
 )
+
+const (
+	OwnerRole = "owner"
+	AdminRole = "admin"
+	UserRole  = "user"
+)

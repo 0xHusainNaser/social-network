@@ -87,9 +87,10 @@ func GetUsernameByID(userId int) (string, error) {
 
 func GetUserProfile(userID int) (global.Profile, error) {
 	var profile global.Profile
-	query := "SELECT user_id, username, first_name, last_name, COALESCE(strftime('%Y-%m-%d', date_of_birth), '') AS date_of_birth, gender, email, COALESCE(strftime('%Y-%m-%d', created_at), '') AS created_at, COALESCE(avatar, '') AS avatar, COALESCE(nickname, '') AS nickname, COALESCE(bio, '') AS bio,privacy_level FROM users WHERE user_id = ?"
+	query := "SELECT user_id, role, username, first_name, last_name, COALESCE(strftime('%Y-%m-%d', date_of_birth), '') AS date_of_birth, gender, email, COALESCE(strftime('%Y-%m-%d', created_at), '') AS created_at, COALESCE(avatar, '') AS avatar, COALESCE(nickname, '') AS nickname, COALESCE(bio, '') AS bio,privacy_level FROM users WHERE user_id = ?"
 	err := global.DB.QueryRow(query, userID).Scan(
 		&profile.ID,
+		&profile.Role,
 		&profile.Username,
 		&profile.FirstName,
 		&profile.LastName,
@@ -241,4 +242,100 @@ func DeleteBio(userId int) error {
 	`
 	_, err := global.DB.Exec(query, userId)
 	return err
+}
+
+func GetUserRole(userId int) (string, error) {
+	query := `
+		SELECT role
+		FROM users
+		WHERE user_id = ?;
+	`
+	var role string
+	err := global.DB.QueryRow(query, userId).Scan(&role)
+	return role, err
+}
+
+func GetAllUsers() ([]global.UserInfo, error) {
+	query := `
+		SELECT user_id, username, role
+		FROM users
+	`
+	users := make([]global.UserInfo, 0)
+
+	rows, err := global.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var user global.UserInfo
+		err := rows.Scan(&user.ID, &user.Username, &user.Role)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+	return users, err
+}
+
+func UpdateUserRole(userId int, role string) error {
+	query := `
+		UPDATE users
+		SET role = ?
+		WHERE user_id = ?;
+	`
+	_, err := global.DB.Exec(query, role, userId)
+	return err
+}
+
+func DeleteUser(userId int) error {
+	query := `
+		DELETE FROM users
+		WHERE user_id = ?;
+	`
+	_, err := global.DB.Exec(query, userId)
+	return err
+}
+
+func GetUserEmail(userId int) (string, error) {
+	query := `
+		SELECT email
+		FROM users
+		WHERE user_id = ?;
+	`
+	var email string
+	err := global.DB.QueryRow(query, userId).Scan(&email)
+	return email, err
+}
+
+func BanUser(bannedEmail string, bannerId int) error {
+	query := `
+		INSERT INTO bans (banned_email, banner_id) VALUES (?, ?);
+	`
+	_, err := global.DB.Exec(query, bannedEmail, bannerId)
+	return err
+}
+
+func GetBannedUsers() ([]string, error) {
+	query := `
+		SELECT banned_email
+		FROM bans;
+	`
+	rows, err := global.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var bannedEmails []string
+
+	for rows.Next() {
+		var email string
+		if err := rows.Scan(&email); err != nil {
+			return nil, err
+		}
+		bannedEmails = append(bannedEmails, email)
+	}
+	return bannedEmails, err
 }

@@ -51,6 +51,7 @@ type PendingUser struct {
 
 type Profile struct {
 	ID          int
+	Role        string
 	Username    string
 	FirstName   string
 	LastName    string
@@ -263,6 +264,12 @@ type Following struct {
 type User struct {
 	ID       int    `json:"userId"`
 	Username string `json:"username"`
+}
+
+type UserInfo struct {
+	ID       int
+	Username string
+	Role     string
 }
 
 type NotificationAction struct {

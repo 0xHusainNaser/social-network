@@ -61,6 +61,16 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	request.Bio = r.FormValue("bio")
 	request.Privacy = r.FormValue("privacy")
 
+	bannedEmails, err := queries.GetBannedUsers()
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	if slices.Contains(bannedEmails, request.Email) {
+		responses.InvalidRequest(w, path)
+		return
+	}
+
 	if errorPosition, valid := IsValid(request.Username, request.FirstName, request.LastName, request.DateOfBirth, request.Gender, request.Email, request.Password, request.Nickname, request.Bio); !valid {
 		log.Println("error:", errorPosition, ", ", valid)
 		w.Header().Set("Content-Type", "application/json")
