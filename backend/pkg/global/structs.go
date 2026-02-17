@@ -263,6 +263,7 @@ type FollowsPacket struct {
 	Followers map[int]string `json:"followers"`
 }
 
+// Deprecated: useless.
 type Following struct {
 	FollowerID int `json:"followerId"`
 	FollowedID int `json:"followedId"`
@@ -297,6 +298,7 @@ type EventInteraction struct {
 
 // DIRECT MESSAGES STRUCTS
 
+// Deprecated: bro its bad
 type DMRequest struct {
 	ID     int `json:"messageId"`
 	UserID int `json:"userId"`

@@ -77,8 +77,15 @@ func HandlerWebSocket(w http.ResponseWriter, r *http.Request) {
 	// handle connection
 	for notification := range channel {
 		if notification.Category == ControlCat {
-			if notification.Action == CloseAction {
+			switch notification.Action {
+			case CloseAction:
+				// am not sure that we need this, maybe we can just delete it.
+				if c, ok := Connections[session.UserID]; !ok || c.Conn == ws {
+					delete(Connections, session.UserID)
+				}
 				return
+			default:
+				log.Printf("error %s:{ INVALID CONTROL ACTION }", path)
 			}
 			continue
 		}

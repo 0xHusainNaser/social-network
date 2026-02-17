@@ -24,15 +24,14 @@ import (
 //	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage := global.DirectMessage{}
+	session, _ := middleware.AuthMW(r)
 	var err error
 	newMessage.Receiver.ID, err = strconv.Atoi(r.FormValue("userId"))
-	if err != nil {
+	if err != nil || newMessage.Receiver.ID == session.UserID {
 		responses.InvalidRequest(w, path)
 		return
 	}
 	newMessage.Body = strings.TrimSpace(r.FormValue("body"))
-	session, _ := middleware.AuthMW(r)
-	newMessage.Sender.ID = session.UserID
 
 	if !groupchats.IsValidBody(newMessage.Body) {
 		responses.InvalidRequest(w, path)
@@ -73,7 +72,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		defer file.Close()
 	} else if err != http.ErrMissingFile {
 		responses.InvalidRequest(w, path)
-		defer file.Close()
 		return
 	}
 
@@ -86,7 +84,10 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if exists {
 		id, err := res.LastInsertId()
 		if err == nil {
-			channel.Chan <- wssec.Notification{Category: "direct", Action: "new", ObjectID: int(id)}
+			select {
+			case channel.Chan <- wssec.Notification{Category: "direct", Action: "new", ObjectID: int(id)}:
+			default:
+			}
 		}
 	}
 	responses.SuccussCreated(w, path)

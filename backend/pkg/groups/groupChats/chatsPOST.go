@@ -22,26 +22,16 @@ import (
 //	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage := global.ChatMessage{}
-	gID := r.FormValue("groupId")
-	groupID, err := strconv.Atoi(gID)
+	groupID, err := strconv.Atoi(r.FormValue("groupId"))
 	if err != nil {
 		responses.InvalidRequest(w, path)
 		return
 	}
+
 	body := r.FormValue("body")
 
-	file, fh, err := r.FormFile("image")
-	if err == nil {
-		image, err := images.HandleImage(file, fh)
-		if err != nil {
-			responses.InvalidRequest(w, path)
-			return
-		}
-		newMessage.Image = image
-		defer file.Close()
-	} else if err != http.ErrMissingFile {
+	if !IsValidBody(newMessage.Body) {
 		responses.InvalidRequest(w, path)
-		defer file.Close()
 		return
 	}
 
@@ -62,10 +52,20 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage.GroupID = groupID
 	newMessage.Body = body
 
-	if !IsValidBody(newMessage.Body) {
+	file, fh, err := r.FormFile("image")
+	if err == nil {
+		image, err := images.HandleImage(file, fh)
+		if err != nil {
+			responses.InvalidRequest(w, path)
+			return
+		}
+		newMessage.Image = image
+		defer file.Close() // why defer closing the file, this is the last time u use, just close it. // dev
+	} else if err != http.ErrMissingFile {
 		responses.InvalidRequest(w, path)
 		return
 	}
+
 	res, err := queries.SetChatMessage(newMessage.GroupID, newMessage.UserID, newMessage.Body, newMessage.Image.Name)
 	if err != nil {
 		responses.DBError(w, err, path)
@@ -75,10 +75,12 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		for _, member := range membersFetch {
 			if session.UserID != member.UserID {
-				channel, exist := wssec.Connections[member.UserID]
-				if exist {
-					channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}
-				}
+				continue
+			}
+			
+			channel, exist := wssec.Connections[member.UserID]
+			if exist {
+				channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}
 			}
 		}
 	}

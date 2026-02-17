@@ -11,6 +11,7 @@ import (
 
 // get group member information
 //
+//	must be in the group
 //	{
 //		"groupId":1,
 //		"userId":1
@@ -18,6 +19,7 @@ import (
 //
 // get all members of a group
 //
+//	must be in the group
 //	{
 //		"groupId":1
 //	}
@@ -37,7 +39,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		getMember(w, r, memberReq)
 	} else if memberReq.GroupID != 0 {
 		getGroupMembers(w, r, memberReq)
-	} else if memberReq.UserID == 0 {
+	} else if memberReq.UserID == 0 { // group id is nil
 		getMemberships(w, r)
 	} else {
 		responses.InvalidRequest(w, path)
@@ -45,14 +47,8 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func getMember(w http.ResponseWriter, r *http.Request, memberReq global.Member) {
-
-	member, err := queries.GetMember(memberReq.GroupID, memberReq.UserID)
-	if err != nil {
-		responses.DBError(w, err, path)
-		return
-	}
 	//if the user is not a member of the group requested forbid him
-	members, err := queries.GetGroupMembers(member.GroupID)
+	members, err := queries.GetGroupMembers(memberReq.GroupID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
@@ -60,6 +56,11 @@ func getMember(w http.ResponseWriter, r *http.Request, memberReq global.Member) 
 	sessions, _ := middleware.AuthMW(r)
 	if !IsMember(sessions.UserID, members) {
 		responses.Forbidden(w, path)
+		return
+	}
+	member, err := queries.GetMember(memberReq.GroupID, memberReq.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
 		return
 	}
 

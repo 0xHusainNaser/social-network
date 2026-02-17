@@ -6,6 +6,7 @@ import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
 )
 
 // to create a group
@@ -24,15 +25,15 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	trimInputs(&group)
 	if !isValidNewGroup(group) {
-		invalidRequest(w)
+		responses.InvalidRequest(w, path)
 		return
 	}
 
 	err := queries.SetNewGroup(group.OwnerID, group.Title, group.Description)
 	if err != nil {
-		dbError(w, err)
+		responses.DBError(w, err, path)
 		return
 	}
 
-	succussCreated(w)
+	responses.SuccussCreated(w, path)
 }

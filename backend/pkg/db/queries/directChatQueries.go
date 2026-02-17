@@ -11,7 +11,7 @@ func GetDirectMessage(messageID int) (global.DirectMessage, error) {
 		m.message_id,
 		m.sender_id, s.username,
 		m.receiver_id, r.username,
-		m.body, m.image, m.created_at
+		m.body, COALESCE(m.image, ''), m.created_at
 		FROM direct_messages AS m
 		JOIN users AS s ON m.sender_id = s.user_id
 		JOIN users AS r ON m.receiver_id = r.user_id

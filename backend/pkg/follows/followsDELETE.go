@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
-	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
@@ -23,7 +22,10 @@ import (
 //		"followerId":1
 //	}
 func handleDelete(w http.ResponseWriter, r *http.Request) {
-	var request global.Following
+	var request struct {
+		FollowedID int `json:"followedId"` // unfollow
+		FollowerID int `json:"followerId"` // remove follower
+	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
@@ -35,13 +37,13 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if request.FollowedID != 0 {
-		followed, err := queries.GetFollowings(session.UserID)
+	if request.FollowedID != 0 { // unfollow
+		followings, err := queries.GetFollowings(session.UserID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-		if !isFollower(request.FollowedID, followed) {
+		if _, exists := followings[request.FollowedID]; !exists {
 			responses.InvalidRequest(w, path)
 			return
 		}
@@ -50,13 +52,13 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
-	} else {
+	} else { // request.FollowerID != 0 | remove follower
 		followers, err := queries.GetFollowers(session.UserID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-		if !isFollower(request.FollowerID, followers) {
+		if _, exists := followers[request.FollowerID]; !exists {
 			responses.InvalidRequest(w, path)
 			return
 		}

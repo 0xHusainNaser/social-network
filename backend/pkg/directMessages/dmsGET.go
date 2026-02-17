@@ -4,12 +4,12 @@ import (
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
-	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
 // to get a single message
+//
 //	must be the sender of receiver of that message.
 //	{
 //		"messageId"=1
@@ -21,15 +21,23 @@ import (
 //		"userId":1 // the one u messaging
 //	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
-	var request global.DMRequest
+	var request struct {
+		MessageID int `json:"messageId"`
+		UserID    int `json:"userId"`
+	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
 
 	session, _ := middleware.AuthMW(r)
 
-	if request.ID != 0 {
-		messageFetch, err := queries.GetDirectMessage(request.ID)
+	if request.MessageID != 0 && request.UserID != 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+
+	if request.MessageID != 0 {
+		messageFetch, err := queries.GetDirectMessage(request.MessageID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -47,19 +55,19 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		if responses.BlockCheck(w, path, session.UserID, otherGuy) {
 			return
 		}
-		
+
 		responses.SuccussFetch(w, prepareResponse(messageFetch), path)
-	} else if request.UserID != 0 && request.UserID != session.UserID{
+	} else if request.UserID != 0 && request.UserID != session.UserID {
 		chatsFetch, err := queries.GetDirectChat(session.UserID, request.UserID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-		
+
 		if responses.BlockCheck(w, path, session.UserID, request.UserID) {
 			return
 		}
-		
+
 		responses.SuccussFetch(w, prepareResponseChat(chatsFetch), path)
 	} else {
 		responses.InvalidRequest(w, path)
@@ -67,6 +75,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 // to get a single message image
+//
 //	must be the sender or receiver of that message
 //	{
 //		"messageId":1
@@ -77,7 +86,9 @@ func HandlerDirectMessagesImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var request global.DMRequest
+	var request struct {
+		ID int `json:"messageId"`
+	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
@@ -88,7 +99,7 @@ func HandlerDirectMessagesImage(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	
+
 	messageFetch, err := queries.GetDirectMessage(request.ID)
 	if err != nil {
 		responses.DBError(w, err, path)

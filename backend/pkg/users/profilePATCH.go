@@ -65,9 +65,9 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	p := r.FormValue("privacy")
 	if p != "" {
 		if p == "private" {
-			request.Privacy = 1
+			request.Privacy = global.Private
 		} else if p == "public" {
-			request.Privacy = 2
+			request.Privacy = global.Public
 		} else {
 			responses.InvalidRequest(w, path)
 			return

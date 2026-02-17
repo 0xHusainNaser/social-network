@@ -10,13 +10,17 @@ import (
 )
 
 // get the followings and the followers of a user
-// user must not be private
+//
+// if the user is private,
+// the requester must be one of his followers.
 //
 //	{
 //		"userId":1 // if null the user's self id will be used
 //	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
-	var request global.User
+	var request struct {
+		ID int `json:"userId"`
+	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
@@ -39,12 +43,17 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if session.UserID != request.ID {
+		if responses.BlockCheck(w, path, session.UserID, request.ID) {
+			return
+		}
+
 		privacyLevel, err := queries.GetUserPrivacyLevel(request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-		if privacyLevel == global.Private && !isFollower(session.UserID, followers) {
+		_, exist := followers[session.UserID]
+		if privacyLevel == global.Private && !exist {
 			responses.Forbidden(w, path)
 			return
 		}

@@ -73,7 +73,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		defer file.Close()
 	} else if err != http.ErrMissingFile {
 		responses.InvalidRequest(w, path)
-		defer file.Close()
 		return
 	}
 

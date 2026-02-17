@@ -1,11 +1,13 @@
 package middleware
 
 import (
+	"log"
 	"net/http"
 )
 
 func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("error :{ BANG }")
 		w = HeadersMW(w)
 		session, err := AuthMW(r)
 		if err != nil {
@@ -17,6 +19,6 @@ func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.Res
 			http.Error(w, err.Error(), http.StatusTooManyRequests)
 			return
 		}
-		handler(w,r)
+		handler(w, r)
 	}
 }

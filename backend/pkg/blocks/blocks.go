@@ -1,6 +1,9 @@
 package blocks
 
-import "net/http"
+import (
+	"net/http"
+	"social-network/pkg/responses"
+)
 
 const path = "Blocks"
 
@@ -12,5 +15,7 @@ func HandlerBlocks(w http.ResponseWriter, r *http.Request) {
 		handlePost(w, r)
 	case http.MethodDelete:
 		handleDelete(w, r)
+	default:
+		responses.InvalidMethod(w, path)
 	}
 }

@@ -8,19 +8,16 @@ import (
 const path = "GroupMembers"
 
 func HandleMembers(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
+	switch r.Method {
+	case http.MethodGet:
 		handleGet(w, r)
-		return
-	} else if r.Method == http.MethodPost {
+	case http.MethodPost:
 		handlePost(w, r)
-		return
-	} else if r.Method == http.MethodPatch {
+	case http.MethodPatch:
 		handlePatch(w, r)
-		return
-	} else if r.Method == http.MethodDelete {
+	case http.MethodDelete:
 		handleDelete(w, r)
-		return
-	} else {
-		responses.InvalidMethod(w, path)
+	default:
+		responses.InvalidRequest(w, path)
 	}
 }

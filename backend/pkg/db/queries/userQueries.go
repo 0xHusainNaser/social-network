@@ -169,3 +169,33 @@ func UpdateProfile(profile global.Profile) error {
 	_, err := global.DB.Exec(query, profile.Username, profile.FirstName, profile.LastName, profile.DateOfBirth, profile.Gender, profile.Privacy, profile.Avatar, profile.Nickname, profile.Bio, profile.ID)
 	return err
 }
+
+func DeleteAvatar(tx global.Tx, userID int) error {
+	query := `
+		UPDATE users
+		SET avatar = NULL
+		WHERE user_id = ?
+	`
+	_, err := tx.Exec(query, userID)
+	return err
+}
+
+func DeleteBio(tx global.Tx, userID int) error {
+	query := `
+		UPDATE users
+		SET bio = NULL
+		WHERE user_id = ?
+	`
+	_, err := tx.Exec(query, userID)
+	return err
+}
+
+func DeleteNickname(tx global.Tx, userID int) error {
+	query := `
+		UPDATE users
+		SET nickname = NULL
+		WHERE user_id = ?
+	`
+	_, err := tx.Exec(query, userID)
+	return err
+}

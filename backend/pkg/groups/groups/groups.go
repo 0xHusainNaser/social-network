@@ -2,6 +2,7 @@ package groups
 
 import (
 	"net/http"
+	"social-network/pkg/responses"
 )
 
 const path = "Groups"
@@ -9,17 +10,13 @@ const path = "Groups"
 func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		handleGet(w, r)
-		return
 	} else if r.Method == http.MethodPost {
 		handlePost(w, r)
-		return
-	} else if r.Method == http.MethodPatch { 
-		handlePatch(w,r)
-		return
+	} else if r.Method == http.MethodPatch {
+		handlePatch(w, r)
 	} else if r.Method == http.MethodDelete {
-		handleDelete(w,r)
-		return
+		handleDelete(w, r)
 	} else {
-		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		responses.InvalidMethod(w, path)
 	}
 }

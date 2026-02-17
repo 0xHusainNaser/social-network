@@ -20,7 +20,9 @@ import (
 //
 // returns 200-OK if the user profile is private, and a notification will be sent.
 func handlePost(w http.ResponseWriter, r *http.Request) {
-	var request global.User
+	var request struct {
+		ID int `json:"userId"`
+	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
@@ -33,6 +35,17 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if responses.BlockCheck(w, path, session.UserID, request.ID) {
+		return
+	}
+
+	followers, err := queries.GetFollowings(session.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if _, exists := followers[request.ID]; exists {
+		responses.InvalidRequest(w, path)
 		return
 	}
 
@@ -49,8 +62,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		responses.SuccussCreated(w, path)
-	} else {
-		// err := queries.SetNotification(session.UserID, request.ID, 0, global.FollowRequest, "")
+	} else { // privacyLevel == global.Private
 		res, err := queries.SetFollowNotification(session.UserID, request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)

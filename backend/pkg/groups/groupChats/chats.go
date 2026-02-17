@@ -8,17 +8,14 @@ import (
 const path = "GroupChats"
 
 func HandleGroupChats(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
+	switch r.Method {
+	case http.MethodGet:
 		handleGet(w, r)
-		return
-	} else if r.Method == http.MethodPost {
+	case http.MethodPost:
 		handlePost(w, r)
-		return
-	} else if r.Method == http.MethodDelete {
-		handleDelete(w,r)
-		return
-	} else {
+	case http.MethodDelete:
+		handleDelete(w, r)
+	default:
 		responses.InvalidMethod(w, path)
 	}
-	//test
 }

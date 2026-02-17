@@ -6,6 +6,7 @@ import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/middleware"
+	"social-network/pkg/responses"
 )
 
 // edit a group
@@ -22,25 +23,25 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if reqGroup.GroupID == 0 {
-		invalidRequest(w)
+		responses.InvalidRequest(w, path)
 		return
 	}
 
 	session, _ := middleware.AuthMW(r)
 	memberFetch, err := queries.GetGroupMembers(reqGroup.GroupID)
 	if err != nil {
-		dbError(w, err)
+		responses.DBError(w, err, path)
 		return
 	}
 
 	fetchGroup, err := queries.GetGroup(reqGroup.GroupID)
 	if err != nil {
-		dbError(w, err)
+		responses.DBError(w, err, path)
 		return
 	}
 
 	if !isAdmin(session.UserID, memberFetch) {
-		forbidden(w)
+		responses.Forbidden(w, path)
 		return
 	}
 
@@ -52,14 +53,14 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 	trimInputs(&fetchGroup)
 	if !isValidNewGroup(fetchGroup) {
-		invalidRequest(w)
+		responses.InvalidRequest(w, path)
 		return
 	}
 
 	err = queries.SetGroupInformation(fetchGroup.GroupID, fetchGroup.OwnerID, fetchGroup.Title, fetchGroup.Description)
 	if err != nil {
-		dbError(w, err)
+		responses.DBError(w, err, path)
 		return
 	}
-	succussOK(w)
+	responses.SuccussOK(w, path)
 }

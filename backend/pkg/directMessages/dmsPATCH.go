@@ -24,7 +24,7 @@ import (
 //		"image":data // can be nil
 //	}
 //
-// if both nil the image alone will be deleted
+// if both nil the image alone will be deleted // ! this functionality should be in the DELETE handler.
 func handlePatch(w http.ResponseWriter, r *http.Request) {
 	request := global.DirectMessage{}
 	var err error
@@ -64,7 +64,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		responses.InternalError(w, err, path)
 		return
 	}
-	if time.Since(sentAt) > time.Minute*global.TimeToDeleteMessage {
+	if time.Since(sentAt) > global.TimeToDeleteMessage {
 		responses.Forbidden(w, path)
 		return
 	}
