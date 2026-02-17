@@ -1,79 +1,102 @@
 package users
 
 import (
-	"log"
 	"net/http"
+	"os"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
-	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
 
-// to delete an optional field in your profile
-//
-//	{
-//		"nickName":true,
-//		"bio":true,
-//		"avatar":true
-//	}
+const (
+	nickname = "nickname"
+	bio      = "bio"
+	avatar   = "avatar"
+)
+
+/*
+!that's used only to remove specific information for the user himself
+
+	{
+		"userId":1,
+		"type":[nickname","bio","avatar"] //!must be one of them filled
+	}
+*/
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request struct {
-		Nickname bool `json:"nickName"`
-		Bio      bool `json:"bio"`
-		Avatar   bool `json:"avatar"`
+		ID   int      `json:"userId"`
+		Type []string `json:"type"`
 	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
-		log.Printf("error %s:{ PD } - %v", path, err)
 		return
 	}
-
 	session, _ := middleware.AuthMW(r)
-
-	tx, err := global.DB.Begin()
-	if err != nil {
-		log.Printf("error %s:{ PD0 } - %v", path, err)
-		responses.InternalError(w, err, path)
+	if request.ID != session.UserID {
+		responses.InvalidRequest(w, path)
 		return
 	}
-
-	if request.Nickname {
-		err := queries.DeleteNickname(tx, session.UserID)
-		if err != nil {
-			log.Printf("error %s:{ PD1 } - %v", path, err)
-			tx.Rollback()
-			responses.DBError(w, err, path)
-			return
-		}
-
-	}
-
-	if request.Bio {
-		err := queries.DeleteBio(tx, session.UserID)
-		if err != nil {
-			log.Printf("error %s:{ PD2 } - %v", path, err)
-			tx.Rollback()
-			responses.DBError(w, err, path)
-			return
-		}
-	}
-
-	if request.Avatar {
-		err := queries.DeleteAvatar(tx, session.UserID)
-		if err != nil {
-			log.Printf("error %s:{ PD3 } - %v", path, err)
-			tx.Rollback()
-			responses.DBError(w, err, path)
-			return
-		}
-	}
-
-	err = tx.Commit()
-	if err != nil {
-		log.Printf("error %s:{ PD4 } - %v", path, err)
-		responses.InternalError(w, err, path)
+	if len(request.Type) == 0 {
+		responses.InvalidRequest(w, path)
 		return
 	}
-
+	if !generateQueries(w, request.ID, request.Type) {
+		return
+	}
 	responses.SuccussOK(w, path)
+}
+
+// ahen al user (lazm ay she u76h ukon 97 w mwgod) n8dr nshelha
+func generateQueries(w http.ResponseWriter, userId int, targets []string) bool {
+	for _, target := range targets {
+		switch target {
+		case nickname:
+			if !queries.NicknameExist(userId) {
+				responses.InvalidRequest(w, path)
+				return false
+			}
+		case bio:
+			if !queries.BioExist(userId) {
+				responses.InvalidRequest(w, path)
+				return false
+			}
+		case avatar:
+			if !queries.AvatarExist(userId) {
+				responses.InvalidRequest(w, path)
+				return false
+			}
+		default:
+			responses.InvalidRequest(w, path)
+			return false
+		}
+	}
+
+	for _, target := range targets {
+		switch target {
+		case nickname:
+			if err := queries.DeleteNickname(userId); err != nil {
+				responses.DBError(w, err, path)
+				return false
+			}
+		case bio:
+			if err := queries.DeleteBio(userId); err != nil {
+				responses.DBError(w, err, path)
+				return false
+			}
+		case avatar:
+			oldImage, err := queries.DeleteAvatar(userId)
+			if err != nil {
+				responses.DBError(w, err, path)
+				return false
+			}
+			if oldImage != "" {
+				err = os.Remove("uploads/" + oldImage)
+				if err != nil {
+					responses.InternalError(w, err, path)
+					return false
+				}
+			}
+		}
+	}
+	return true
 }

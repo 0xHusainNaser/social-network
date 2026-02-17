@@ -3,6 +3,7 @@ package post
 import (
 	"log"
 	"net/http"
+	"os"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -14,11 +15,12 @@ import (
 // delete one post
 //
 //	{
-//		postId:1
+//		"postId":1
 //	}
+//
 // if it was normal post, only the author of the post can delete the post
 //
-// if it was a group post, the author and all admins in the group, can delete the post. 
+// if it was a group post, the author and all admins in the group, can delete the post.
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request global.DeletePostRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
@@ -50,10 +52,39 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	post.Comment, err = queries.GetPostComments(post.ID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
 	if err = queries.DeletePost(request.PostId); err != nil {
 		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}
+	if post.Image != "" {
+		err = os.Remove("uploads/" + post.Image)
+		if err != nil {
+			responses.InternalError(w, err, path)
+			return
+		}
+	}
+
+	if err = deleteCommentsImage(post.Comment); err != nil {
+		responses.InternalError(w, err, path)
+		return
+	}
 	responses.SuccussOK(w, path)
+}
+
+func deleteCommentsImage(comments []global.Comment) error {
+	for _, comment := range comments {
+		if comment.Image != "" {
+			err := os.Remove("uploads/" + comment.Image)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

@@ -8,6 +8,11 @@ import (
 	"social-network/pkg/responses"
 )
 
+/*
+	{
+		"username":"user"
+	}
+*/
 func IntraRegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, path)

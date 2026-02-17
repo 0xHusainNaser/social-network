@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"log"
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -14,26 +13,18 @@ import (
 		"userId":1
 	}
 */
-
-const path = "Logout"
-
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	var request global.User
-	if err := JsonRequest(w, r, path, &request); err != nil {
+	if err := JsonRequest(w, r, global.Logout, &request); err != nil {
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	if session.UserID == 0 {
-		responses.InvalidRequest(w, path)
-		return
-	}
 	if request.ID != session.UserID {
-		responses.Forbidden(w, path)
+		responses.Forbidden(w, global.Logout)
 		return
 	}
 	if err := queries.DeleteSessionByUser(request.ID); err != nil {
-		log.Println(path, ": ", err)
-		responses.DBError(w, err, path)
+		responses.DBError(w, err, global.Logout)
 		return
 	}
 	http.SetCookie(w, &http.Cookie{
@@ -43,6 +34,6 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1,
 		HttpOnly: true,
 	})
-	responses.SuccussOK(w, path)
+	responses.SuccussOK(w, global.Logout)
 
 }

@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"net/http"
+	"social-network/administrator/controlUsers"
 	"social-network/pkg/auth"
 	"social-network/pkg/blocks"
 	directmessages "social-network/pkg/directMessages"
@@ -23,14 +24,13 @@ import (
 )
 
 func Routes() {
-	http.HandleFunc("/api/login", auth.LoginHandler)
-	http.HandleFunc("/api/register", auth.RegisterHandler)
-	http.HandleFunc("/api/verify", auth.VerifyHandler)
-	http.HandleFunc("/api/image", auth.ImageHandler)
-	http.HandleFunc("/api/resend", auth.ResendCodeHandler)
-	http.HandleFunc("/api/logout", auth.LogoutHandler)
-	http.HandleFunc("/api/login/intra", intra.IntraLoginHandler)
-	http.HandleFunc("/api/register/intra", intra.IntraRegisterHandler)
+	http.HandleFunc("/api/login", middleware.PublicApply(auth.LoginHandler))
+	http.HandleFunc("/api/register", middleware.PublicApply(auth.RegisterHandler))
+	http.HandleFunc("/api/verify", middleware.PublicApply(auth.VerifyHandler))
+	http.HandleFunc("/api/resend", middleware.PublicApply(auth.ResendCodeHandler))
+	http.HandleFunc("/api/logout", middleware.Apply(auth.LogoutHandler))
+	http.HandleFunc("/api/login/intra", middleware.PublicApply(intra.IntraLoginHandler))
+	http.HandleFunc("/api/register/intra", middleware.PublicApply(intra.IntraRegisterHandler))
 
 	http.HandleFunc("/api/groups", middleware.Apply(groups.GroupsHandler))
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))
@@ -52,4 +52,6 @@ func Routes() {
 	http.HandleFunc("/api/comments/images", middleware.Apply(comments.HandlerCommentImages))
 	http.HandleFunc("/api/reactions", middleware.Apply(reactions.ReactionsHandler))
 	// http.HandleFunc("/api/addLike", likes.AddLike)
+
+	http.HandleFunc("/api/admin/users", middleware.AdminApply(controlUsers.ControlUsersHandler))
 }

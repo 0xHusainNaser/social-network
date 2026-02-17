@@ -3,6 +3,7 @@ package groups
 import (
 	"net/http"
 	"social-network/pkg/responses"
+	"social-network/pkg/responses"
 )
 
 const path = "Groups"
@@ -17,6 +18,7 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	} else if r.Method == http.MethodDelete {
 		handleDelete(w, r)
 	} else {
+		responses.InvalidMethod(w, path)
 		responses.InvalidMethod(w, path)
 	}
 }

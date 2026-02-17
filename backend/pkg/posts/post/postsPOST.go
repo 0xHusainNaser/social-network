@@ -45,9 +45,25 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	createPost.Header = header
 	createPost.Body = body
 
-	privacy := privacyConvertor(privacyRequest)
-	createPost.Privacy = privacy
-	if privacy == 2 {
+	userPrivacyFetch, err := queries.GetUserPrivacyLevel(createPost.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if privacyRequest == "" {
+		createPost.Privacy = userPrivacyFetch
+	} else {
+		privacy := privacyConvertor(privacyRequest)
+		//? we can remove the condition if the user privacy just for default post privacy and he can choose
+		if userPrivacyFetch == 1 && privacy == 0 {
+			responses.InvalidRequest(w, path)
+			return
+		}
+		createPost.Privacy = privacy
+	}
+
+	if createPost.Privacy == 2 {
 		selected := r.FormValue("selected_users")
 		createPost.SelectedUsersID, err = getAllowedUsers(selected)
 		if err != nil {

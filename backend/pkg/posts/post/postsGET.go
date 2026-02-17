@@ -23,19 +23,19 @@ import (
 //
 //	must be in the group
 //	{
-//		groupId:1
+//		"groupId":1
 //	}
 //
 // get user posts
 //
 //	{
-//		userId:1
+//		"userId":1
 //	}
 //
 // get specific post
 //
 //	{
-//		postId:1
+//		"postId":1
 //	}
 //
 // info: the return posts, will contain public posts,

@@ -28,6 +28,9 @@ func GetPostComments(postId int) ([]global.Comment, error) {
 		ORDER BY created_at DESC
 	`
 	rows, err := global.DB.Query(query, postId)
+	if err != nil {
+		return []global.Comment{}, err
+	}
 	defer rows.Close()
 	comments := make([]global.Comment, 0)
 	for rows.Next() {
