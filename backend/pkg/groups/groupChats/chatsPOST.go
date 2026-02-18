@@ -1,6 +1,7 @@
 package groupchats
 
 import (
+	"log"
 	"net/http"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -24,13 +25,15 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	newMessage := global.ChatMessage{}
 	groupID, err := strconv.Atoi(r.FormValue("groupId"))
 	if err != nil {
+		log.Printf("error %s:{ XMA } - %v", path, err)
 		responses.InvalidRequest(w, path)
 		return
 	}
 
 	body := r.FormValue("body")
 
-	if !IsValidBody(newMessage.Body) {
+	if !IsValidBody(body) {
+		log.Printf("error %s:{ XMA1 } - %v", path, body)
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -56,12 +59,14 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		image, err := images.HandleImage(file, fh)
 		if err != nil {
+			log.Printf("error %s:{ MXA3 } - %v", path, err)
 			responses.InvalidRequest(w, path)
 			return
 		}
 		newMessage.Image = image
 		defer file.Close() // why defer closing the file, this is the last time u use, just close it. // dev
 	} else if err != http.ErrMissingFile {
+		log.Printf("error %s:{ MXA4 } - %v", path, err)
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -77,7 +82,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			if session.UserID != member.UserID {
 				continue
 			}
-			
+
 			channel, exist := wssec.Connections[member.UserID]
 			if exist {
 				channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}

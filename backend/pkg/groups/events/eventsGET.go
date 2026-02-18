@@ -58,7 +58,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	request.UserID = session.UserID
 
-	if request.GroupID != 0 && request.GroupID != 0 {
+	if request.ID != 0 && request.GroupID != 0 {
 		responses.InvalidRequest(w, path)
 		return
 	}

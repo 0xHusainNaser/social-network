@@ -2,7 +2,7 @@ package httpx
 
 import (
 	"net/http"
-	"social-network/administrator/controlUsers"
+	"social-network/pkg/administrator/controlUsers"
 	"social-network/pkg/auth"
 	"social-network/pkg/blocks"
 	directmessages "social-network/pkg/directMessages"

@@ -71,6 +71,7 @@ type SessionToken struct {
 	// Expires string `json:"expiresAt"` // ! deprecated
 	Browser   string `json:"browser"`
 	TimeStamp string `json:"timestamp"`
+	Role string ``
 }
 
 //! DEPRECATED
@@ -369,4 +370,17 @@ type IntraAttrs struct {
 type BlocksPacket struct {
 	Blocking map[int]string `json:"blocking"`
 	Blockers map[int]string `json:"blockers"`
+}
+
+type Log struct {
+	ID        int
+	Level     string
+	UserID    int
+	Method    string
+	Url       string
+	Headers   string
+	Body      string
+	Response  string
+	Note      string
+	TimeStamp string
 }
