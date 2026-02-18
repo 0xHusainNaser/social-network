@@ -71,7 +71,7 @@ type SessionToken struct {
 	// Expires string `json:"expiresAt"` // ! deprecated
 	Browser   string `json:"browser"`
 	TimeStamp string `json:"timestamp"`
-	Role string ``
+	Role      string ``
 }
 
 //! DEPRECATED
@@ -383,4 +383,13 @@ type Log struct {
 	Response  string
 	Note      string
 	TimeStamp string
+}
+
+type Report struct {
+	ID         int
+	Content    string
+	ObjectID   int
+	ObjectType string
+	ReporterID   int
+	TimeStamp  string
 }

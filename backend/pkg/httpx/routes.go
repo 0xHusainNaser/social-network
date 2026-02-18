@@ -18,6 +18,7 @@ import (
 	"social-network/pkg/posts/comments"
 	"social-network/pkg/posts/post"
 	"social-network/pkg/posts/reactions"
+	"social-network/pkg/reports"
 	"social-network/pkg/wssec"
 
 	"social-network/pkg/users"
@@ -44,7 +45,8 @@ func Routes() {
 	http.HandleFunc("/api/dms/images", middleware.Apply(directmessages.HandlerDirectMessagesImage))
 	http.HandleFunc("/api/ws", middleware.Apply(wssec.HandlerWebSocket))
 	http.HandleFunc("/api/blocks", middleware.Apply(blocks.HandlerBlocks))
-
+	http.HandleFunc("/api/reports", middleware.Apply(reports.HandlerReports))
+	
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))
 	http.HandleFunc("/api/posts", middleware.Apply(post.PostsHandler))
 	http.HandleFunc("/api/posts/images", middleware.Apply(post.HandlerPostsImages))
@@ -52,6 +54,7 @@ func Routes() {
 	http.HandleFunc("/api/comments/images", middleware.Apply(comments.HandlerCommentImages))
 	http.HandleFunc("/api/reactions", middleware.Apply(reactions.ReactionsHandler))
 	// http.HandleFunc("/api/addLike", likes.AddLike)
-
-	http.HandleFunc("/api/admin/users", middleware.AdminApply(controlUsers.ControlUsersHandler))
+	
+	http.HandleFunc("/api/admin/reports", middleware.Apply(reports.HandlerReportsGet))
+	http.HandleFunc("/api/admin/users", middleware.Apply(controlUsers.ControlUsersHandler))
 }

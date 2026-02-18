@@ -42,5 +42,6 @@ const (
 const (
 	OwnerRole = "owner"
 	AdminRole = "admin"
+	ModeratorRole = "moderator"
 	UserRole  = "user"
 )
