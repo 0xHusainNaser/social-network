@@ -62,7 +62,12 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	session, _ := middleware.AuthMW(r)
 
-	if queries.SetReport(global.Report{Content: request.Content, ObjectID: request.ObjectID, ObjectType: request.ObjectType, ReporterID: session.UserID}) != nil {
+	if queries.SetReport(global.Report{
+		Content: request.Content,
+		ObjectID: request.ObjectID,
+		ObjectType: request.ObjectType,
+		ReporterID: session.UserID,
+	}) != nil {
 		responses.DBError(w, err, path)
 		return
 	}

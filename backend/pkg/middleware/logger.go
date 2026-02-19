@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"bytes"
+	"crypto/sha1"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -11,16 +12,16 @@ import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"strings"
+	"time"
 )
 
 const path = "Logs"
 
 func Logger(r *http.Request) {
 	logged := global.Log{}
-	dump, _ := httputil.DumpRequest(r, false)
 	session, _ := AuthMW(r)
 	var err error
-	logged.Headers = string(dump)
+	logged.Headers = getHeaders(r)
 	logged.Level = "INFO"
 	logged.UserID = session.UserID
 	logged.Method = r.Method
@@ -31,6 +32,30 @@ func Logger(r *http.Request) {
 	if err != nil {
 		log.Printf("error %s:{ LOG } - %v", path, err)
 	}
+}
+
+func getHeaders(r *http.Request) string {
+	r2 := r.Clone(r.Context())
+	cookies := r2.Cookies()
+	r2.Header.Del("Cookie")
+	for _, cookie := range cookies {
+		if cookie.Name == "session" {
+			sha := sha1.New()
+			sha.Write([]byte(cookie.Value))
+			hash := fmt.Sprintf("%x", sha.Sum(nil))
+			short := hash
+			if len(hash) > 10 {
+				short = hash[:5] + "-" + hash[5:10]
+			}
+			cookie.Value = fmt.Sprintf(
+				"[REDACTED] - {%s}",
+				short,
+			)
+		}
+		r2.AddCookie(cookie)
+	}
+	dump, _ := httputil.DumpRequest(r2, false)
+	return string(dump)
 }
 
 func getBody(r *http.Request) string {
@@ -52,16 +77,20 @@ func getBody(r *http.Request) string {
 	r2 := r.Clone(r.Context())
 	r2.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 
+	redactablesFields := []string{"body", "password", "image"}
+	redactablesFiles := []string{"image"}
+
 	if err := r2.ParseMultipartForm(5 << 20); err == nil {
 		if len(r2.PostForm) > 0 {
-			if r2.PostForm.Has("body") {
-				r2.PostForm.Set("body", "REDACTED")
+			for _, redactable := range redactablesFields {
+				if r2.PostForm.Has(redactable) {
+					r2.PostForm.Set(redactable, "REDACTED")
+				}
 			}
-			if r2.PostForm.Has("image") {
-				r2.PostForm.Set("image", "REDACTED")
-			}
-			if _, exists := (r2.MultipartForm.File["image"]); exists {
-				r2.PostForm.Set("image", "REDACTED")
+			for _, redactable := range redactablesFiles {
+				if _, exists := (r2.MultipartForm.File[redactable]); exists {
+					r2.PostForm.Set(redactable, "REDACTED")
+				}
 			}
 			out.WriteString(fmt.Sprintf("PostForm:\n%+v\n", r2.PostForm))
 		}
@@ -69,14 +98,59 @@ func getBody(r *http.Request) string {
 
 	var data map[string]any
 	if err := json.Unmarshal(bodyBytes, &data); err == nil && len(data) > 0 {
-		if _, ok := data["body"]; ok {
-			data["body"] = "REDACTED"
-		}
-		if _, ok := data["image"]; ok {
-			data["image"] = "REDACTED"
+		for _, redactable := range redactablesFields {
+			if _, ok := data[redactable]; ok {
+				data[redactable] = "REDACTED"
+			}
 		}
 		out.WriteString(fmt.Sprintf("JSON:\n%+v\n", data))
 	}
 
 	return out.String()
+}
+
+func StartLogsCleanup() {
+	go func() {
+		ticker := time.NewTicker(global.TimeToCleanLogs)
+		defer ticker.Stop()
+		queryDeleteByTime := fmt.Sprintf(
+			`
+				DELETE FROM logs WHERE created_at < datetime('now', '-%s');
+			`, global.LogsLifeSpan,
+		)
+
+		queryGetNumberOfLogs := `
+			SELECT COUNT(1) FROM logs;
+		`
+
+		queryDeleteByCount := fmt.Sprintf(
+			`
+				DELETE
+				FROM logs
+				WHERE log_id NOT IN (
+					SELECT log_id
+					FROM logs
+					ORDER BY created_at DESC
+					LIMIT %d
+				)
+			`,
+			global.NumberOfMaxLogs,
+		)
+
+		for range ticker.C {
+			_, err := global.DB.Exec(queryDeleteByTime)
+			if err != nil {
+				log.Printf("error %s:{ CLEANER1 } - %v", path, err)
+			}
+			var count int
+			err = global.DB.QueryRow(queryGetNumberOfLogs).Scan(&count)
+			if err == nil && count > global.NumberOfMaxLogs {
+				_, er := global.DB.Exec(queryDeleteByCount)
+				if er != nil {
+					log.Printf("error %s:{ CLEANER2 } - %v", path, er)
+				}
+			}
+		}
+
+	}()
 }
