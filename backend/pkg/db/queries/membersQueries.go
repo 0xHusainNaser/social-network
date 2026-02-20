@@ -1,13 +1,12 @@
 package queries
 
 import (
-	"log"
 	"social-network/pkg/global"
 )
 
 func GetGroupMembers(groupID int) ([]global.Member, error) {
 	query := `
-		SELECT m.group_id, m.user_id, u.username, role, joined_at
+		SELECT m.group_id, m.user_id, u.username, m.role, m.joined_at
 		FROM group_members AS m
 		JOIN users AS u
 		ON m.user_id = u.user_id
@@ -45,7 +44,6 @@ func GetMember(groupID, userID int) (global.Member, error) {
 	var member global.Member
 	err := global.DB.QueryRow(query, groupID, userID).Scan(&member.GroupID, &member.UserID, &member.Username, &member.Role, &member.JoinedAt)
 	if err != nil {
-		log.Println(err)
 		return global.Member{}, err
 	}
 	return member, nil
@@ -62,7 +60,6 @@ func GetMemberships(userID int) ([]global.Member, error) {
 
 	rows, err := global.DB.Query(query, userID)
 	if err != nil {
-		log.Println(err)
 		return nil, err
 	}
 	defer rows.Close()
@@ -71,13 +68,11 @@ func GetMemberships(userID int) ([]global.Member, error) {
 		var member global.Member
 		err := rows.Scan(&member.GroupID, &member.UserID, &member.Username, &member.Role, &member.JoinedAt)
 		if err != nil {
-			log.Println(err)
 			return nil, err
 		}
 		members = append(members, member)
 	}
 	if err := rows.Err(); err != nil {
-		log.Println(err)
 		return nil, err
 	}
 	return members, nil

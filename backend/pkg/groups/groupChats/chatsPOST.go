@@ -42,11 +42,13 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	membersFetch, err := queries.GetGroupMembers(groupID)
 	if err != nil {
+		log.Printf("error %s:{ chats1 } - %v", path, err)
 		responses.DBError(w, err, path)
 		return
 	}
 
 	if !groupmembers.IsMember(session.UserID, membersFetch) {
+		log.Printf("error %s:{ chats2 }", path)
 		responses.Forbidden(w, path)
 		return
 	}
@@ -73,6 +75,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	res, err := queries.SetChatMessage(newMessage.GroupID, newMessage.UserID, newMessage.Body, newMessage.Image.Name)
 	if err != nil {
+		log.Printf("error %s:{ chats3 } - %v", path, err)
 		responses.DBError(w, err, path)
 		return
 	}

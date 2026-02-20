@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"net/http/httputil"
+	"slices"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"strings"
@@ -38,8 +39,12 @@ func getHeaders(r *http.Request) string {
 	r2 := r.Clone(r.Context())
 	cookies := r2.Cookies()
 	r2.Header.Del("Cookie")
+
+	redactableCookies := []string{"session", "jwt"}
+
 	for _, cookie := range cookies {
-		if cookie.Name == "session" {
+
+		if slices.Contains(redactableCookies, cookie.Name) {
 			sha := sha1.New()
 			sha.Write([]byte(cookie.Value))
 			hash := fmt.Sprintf("%x", sha.Sum(nil))

@@ -2,7 +2,6 @@ package queries
 
 import (
 	"database/sql"
-	"log"
 	"social-network/pkg/global"
 )
 
@@ -34,7 +33,6 @@ func GetAllMessages() ([]global.ChatMessage, error) {
 	query := "SELECT message_id, group_id, user_id, body, COALESCE(image, '') AS image , created_at FROM chat_messages"
 	rows, err := global.DB.Query(query)
 	if err != nil {
-		log.Println("test: ", err)
 		return nil, err
 	}
 	defer rows.Close()
@@ -43,7 +41,6 @@ func GetAllMessages() ([]global.ChatMessage, error) {
 		var message global.ChatMessage
 		err := rows.Scan(&message.MessageID, &message.GroupID, &message.UserID, &message.Body, &message.Image.Name, &message.TimeStamp)
 		if err != nil {
-			log.Println()
 			return nil, err
 		}
 
