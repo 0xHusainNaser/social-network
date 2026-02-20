@@ -82,3 +82,25 @@ func GetReport(reportID int) (global.Report, error) {
 	}
 	return report, nil
 }
+
+func GetModeratorReports() ([]global.Report, error) {
+	query := `
+		SELECT * FROM reports
+		WHERE object_type = "posts" OR object_type = "post_comments";
+	`
+	reports := make([]global.Report, 0)
+	rows, err := global.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var report global.Report
+		err := rows.Scan(&report.ID, &report.Content, &report.ObjectID, &report.ObjectType, &report.ReporterID, &report.TimeStamp)
+		if err != nil {
+			return nil, err
+		}
+		reports = append(reports, report)
+	}
+	return reports, err
+}

@@ -2,11 +2,18 @@ package reports
 
 import (
 	"net/http"
+	"slices"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
+	"social-network/pkg/global"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 )
+
+var moderatorTypes = []string{
+	"posts",
+	"post_comments",
+}
 
 // to get all reports
 //
@@ -34,13 +41,19 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 
 	session, _ := middleware.AuthMW(r)
 
-	if !middleware.IsAdmin(session.UserID) {
+	if !middleware.IsModerator(session.UserID) {
 		responses.Forbidden(w, path)
 		return
 	}
 
 	if request.ID == 0 {
-		reports, err := queries.GetReports()
+		var err error
+		var reports []global.Report
+		if middleware.IsAdmin(session.UserID) {
+			reports, err = queries.GetReports()
+		} else {
+			reports, err = queries.GetModeratorReports()
+		}
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -53,6 +66,12 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
+		
+		if !middleware.IsAdmin(session.UserID) && !slices.Contains(moderatorTypes, report.ObjectType) {
+			responses.Forbidden(w, path)
+			return
+		}
+
 		responses.SuccussFetch(w, report, path)
 		return
 	}

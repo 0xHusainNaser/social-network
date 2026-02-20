@@ -11,7 +11,7 @@ CREATE TABLE
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT (datetime ('now')),
-    role TEXT NOT NULL DEFAULT ('user') CHECK (role IN ('owner', 'admin', 'user')),
+    role TEXT NOT NULL DEFAULT ('user') CHECK (role IN ('owner', 'admin', 'moderator', 'user')),
     privacy_level INTEGER NOT NULL DEFAULT 0 CHECK (privacy_level IN (0, 1)), -- 0(public) , 1(private)
     avatar TEXT,
     nickname TEXT,
