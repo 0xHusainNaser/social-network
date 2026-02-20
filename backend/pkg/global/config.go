@@ -10,3 +10,7 @@ const (
 	LogsLifeSpan        = "3 hours"       // should be ~30 days if on production
 	NumberOfMaxLogs     = 200             // should be 10k if on production // ? maybe?
 )
+
+var (
+	IsMaintenanceMode = false
+)

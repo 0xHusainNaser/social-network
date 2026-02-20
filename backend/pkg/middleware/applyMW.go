@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net/http"
+	"social-network/pkg/global"
 )
 
 func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.ResponseWriter, r *http.Request) {
@@ -22,6 +23,12 @@ func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.Res
 			http.Error(w, err.Error(), http.StatusTooManyRequests)
 			return
 		}
+
+		if global.IsMaintenanceMode && !IsAdmin(session.UserID) {
+			http.Error(w, "Server Currently Under Maintenance!", http.StatusServiceUnavailable)
+			return
+		}
+
 		handler(w, r)
 	}
 }
