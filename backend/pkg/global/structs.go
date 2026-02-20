@@ -373,23 +373,23 @@ type BlocksPacket struct {
 }
 
 type Log struct {
-	ID        int
-	Level     string
-	UserID    int
-	Method    string
-	Url       string
-	Headers   string
-	Body      string
-	Response  string
-	Note      string
-	TimeStamp string
+	ID        int    `json:"logId"`
+	Level     string `json:"level"`
+	UserID    int    `json:"userId"`
+	Method    string `json:"method"`
+	Url       string `json:"url"`
+	Headers   string `json:"headers"`
+	Body      string `json:"body"`
+	Response  string `json:"response"`
+	Note      string `json:"note"`
+	TimeStamp string `json:"createdAt"`
 }
 
 type Report struct {
-	ID         int
-	Content    string
-	ObjectID   int
-	ObjectType string
-	ReporterID   int
-	TimeStamp  string
+	ID         int    `json:"reportId"`
+	Content    string `json:"content"`
+	ObjectID   int    `json:"objectId"`
+	ObjectType string `json:"objectType"`
+	ReporterID int    `json:"reporterId"`
+	TimeStamp  string `json:"createdAt"`
 }

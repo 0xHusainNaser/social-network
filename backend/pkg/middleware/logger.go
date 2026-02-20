@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const path = "Logs"
+const path = "Middleware"
 
 func Logger(r *http.Request) {
 	logged := global.Log{}
