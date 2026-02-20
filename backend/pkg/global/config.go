@@ -7,8 +7,8 @@ const (
 	MaxFileSize         = 2_000_000
 	UploadDir           = "./uploads"
 	TimeToCleanLogs     = 1 * time.Minute // should be ~1 hour if on production
-	LogsLifeSpan        = "3 hours"       // should be ~30 days if on production
-	NumberOfMaxLogs     = 200             // should be 10k if on production // ? maybe?
+	LogsLifeSpan        = "23 hours"       // should be ~30 days if on production
+	NumberOfMaxLogs     = 2000             // should be 10k if on production // ? maybe?
 )
 
 var (

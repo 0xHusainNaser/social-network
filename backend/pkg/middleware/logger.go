@@ -29,6 +29,10 @@ func Logger(r *http.Request) {
 	logged.Body = getBody(r)
 	logged.Url = r.URL.Path
 
+	if strings.Contains(logged.Url, "/admin/") {
+		logged.Level = "ADMIN"
+	}
+
 	err = queries.SetLog(logged)
 	if err != nil {
 		log.Printf("error %s:{ LOG } - %v", path, err)
@@ -97,7 +101,10 @@ func getBody(r *http.Request) string {
 					r2.PostForm.Set(redactable, "REDACTED")
 				}
 			}
-			out.WriteString(fmt.Sprintf("PostForm:\n%+v\n", r2.PostForm))
+			b, _ := json.MarshalIndent(r2.PostForm, "", "  ")
+			out.WriteString("PostForm:\n")
+			out.Write(b)
+			out.WriteString("\n")
 		}
 	}
 
@@ -108,7 +115,10 @@ func getBody(r *http.Request) string {
 				data[redactable] = "REDACTED"
 			}
 		}
-		out.WriteString(fmt.Sprintf("JSON:\n%+v\n", data))
+		b, _ := json.MarshalIndent(data, "", "  ")
+		out.WriteString("JSON:\n")
+		out.Write(b)
+		out.WriteString("\n")
 	}
 
 	return out.String()
