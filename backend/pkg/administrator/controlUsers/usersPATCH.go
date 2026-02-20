@@ -24,7 +24,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	roles := []string{global.OwnerRole, global.AdminRole, global.UserRole}
+	roles := []string{global.OwnerRole, global.AdminRole, global.ModeratorRole, global.UserRole}
 	if request.UserID == 0 || request.Role == "" || !slices.Contains(roles, request.Role) {
 		responses.InvalidRequest(w, path)
 		return
@@ -39,7 +39,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	if requesterRole == global.UserRole {
+	if requesterRole == global.ModeratorRole || (requesterRole == global.AdminRole && (request.Role == global.AdminRole || request.Role == global.OwnerRole)) {
 		responses.Forbidden(w, path)
 		return
 	}
@@ -49,7 +49,7 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if userPromoteRole == global.OwnerRole {
-		responses.InvalidRequest(w, path)
+		responses.Forbidden(w, path)
 		return
 	}
 	if err := queries.UpdateUserRole(request.UserID, request.Role); err != nil {
