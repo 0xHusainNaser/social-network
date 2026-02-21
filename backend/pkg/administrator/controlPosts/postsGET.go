@@ -27,14 +27,14 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	if !handlerAdminPermissions(session.UserID, postFetch, request) {
+	if !handleAdminPermissions(session.UserID, postFetch, request) {
 		responses.Forbidden(w, path)
 		return
 	}
 	responses.SuccussFetch(w, postFetch, path)
 }
 
-func handlerAdminPermissions(userId int, post global.Post, request global.AdminPostRequest) bool {
+func handleAdminPermissions(userId int, post global.Post, request global.AdminPostRequest) bool {
 	if middleware.IsOwner(userId) {
 		return true
 	} else if middleware.IsAdmin(userId) {
