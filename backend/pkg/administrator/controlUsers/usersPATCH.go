@@ -34,21 +34,13 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	requesterRole, err := queries.GetUserRole(session.UserID)
-	if err != nil {
-		responses.DBError(w, err, path)
-		return
-	}
-	if requesterRole == global.ModeratorRole || (requesterRole == global.AdminRole && (request.Role == global.AdminRole || request.Role == global.OwnerRole)) {
+
+	if middleware.IsModerator(session.UserID) || (middleware.IsAdmin(session.UserID) && (request.Role == global.AdminRole || request.Role == global.OwnerRole)) {
 		responses.Forbidden(w, path)
 		return
 	}
-	userPromoteRole, err := queries.GetUserRole(request.UserID)
-	if err != nil {
-		responses.DBError(w, err, path)
-		return
-	}
-	if userPromoteRole == global.OwnerRole {
+
+	if middleware.IsOwner(request.UserID) {
 		responses.Forbidden(w, path)
 		return
 	}

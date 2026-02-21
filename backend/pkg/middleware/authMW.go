@@ -60,8 +60,7 @@ func IsOwner(userID int) bool {
 	if err != nil {
 		return false
 	}
-
-	if global.OwnerRole == role {
+	if global.OwnerRole != role {
 		return false
 	}
 

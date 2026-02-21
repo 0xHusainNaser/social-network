@@ -390,6 +390,12 @@ type Report struct {
 	Content    string
 	ObjectID   int
 	ObjectType string
-	ReporterID   int
+	ReporterID int
 	TimeStamp  string
+}
+
+type AdminPostRequest struct {
+	ReportID int    `json:"reportId"`
+	PostID   int    `json:"postId"`
+	Reason   string `json:"reason"`
 }

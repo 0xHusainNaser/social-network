@@ -18,18 +18,17 @@ func ControlUsersHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if role == global.UserRole {
-		responses.Forbidden(w,path)
+		responses.Forbidden(w, path)
 		return
 	}
-	if r.Method == http.MethodGet {
+	switch r.Method {
+	case http.MethodGet:
 		handleGet(w, r)
-		return
-	} else if r.Method == http.MethodPatch {
+	case http.MethodPatch:
 		handlePatch(w, r)
-		return
-	} else if r.Method == http.MethodDelete {
+	case http.MethodDelete:
 		handleDelete(w, r)
-		return
+	default:
+		responses.InvalidMethod(w, path)
 	}
-	responses.InvalidMethod(w, path)
 }

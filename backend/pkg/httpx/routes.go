@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"net/http"
+	"social-network/pkg/administrator/controlPosts"
 	"social-network/pkg/administrator/controlUsers"
 	"social-network/pkg/auth"
 	"social-network/pkg/blocks"
@@ -57,4 +58,5 @@ func Routes() {
 	
 	http.HandleFunc("/api/admin/reports", middleware.Apply(reports.HandlerReportsGet))
 	http.HandleFunc("/api/admin/users", middleware.Apply(controlUsers.ControlUsersHandler))
+	http.HandleFunc("/api/admin/posts", middleware.Apply(controlPosts.ControlPostsHandler))
 }
