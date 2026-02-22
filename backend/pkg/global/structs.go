@@ -393,9 +393,3 @@ type Report struct {
 	ReporterID int
 	TimeStamp  string
 }
-
-type AdminPostRequest struct {
-	ReportID int    `json:"reportId"`
-	PostID   int    `json:"postId"`
-	Reason   string `json:"reason"`
-}
