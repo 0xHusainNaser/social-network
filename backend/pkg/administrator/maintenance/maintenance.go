@@ -26,7 +26,7 @@ func MaintenanceHandler(w http.ResponseWriter, r *http.Request) {
 // doesn't need to an admin to do that.
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var maintenance struct {
-		Mode bool `json:"currentMode"`
+		Mode bool `json:"maintenance"`
 	}
 	maintenance.Mode = global.IsMaintenanceMode
 	responses.SuccussFetch(w, maintenance, path)

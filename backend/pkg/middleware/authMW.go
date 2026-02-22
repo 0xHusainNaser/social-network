@@ -29,6 +29,7 @@ func AuthMW(r *http.Request) (global.SessionToken, error) {
 	return session, nil
 }
 
+// returns true if the user role is a moderator or above
 func IsModerator(userID int) bool {
 	role, err := queries.GetUserRole(userID)
 	if err != nil {
@@ -42,6 +43,7 @@ func IsModerator(userID int) bool {
 	return true
 }
 
+// returns true if the user role is an admin or above
 func IsAdmin(userID int) bool {
 	role, err := queries.GetUserRole(userID)
 	if err != nil {
@@ -55,6 +57,7 @@ func IsAdmin(userID int) bool {
 	return true
 }
 
+// returns true if the user role is an owner
 func IsOwner(userID int) bool {
 	role, err := queries.GetUserRole(userID)
 	if err != nil {

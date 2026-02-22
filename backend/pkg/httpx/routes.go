@@ -63,6 +63,7 @@ func Routes() {
 	http.HandleFunc("/api/admin/maintenance", middleware.Apply(maintenance.MaintenanceHandler))
 	http.HandleFunc("/api/admin/messages", middleware.Apply(admin_messages.HandlerAdminMessages))
 	http.HandleFunc("/api/admin/images", middleware.Apply(admin_images.HandlerAdminImages))
+	// http.HandleFunc("/api/admin/users", middleware.Apply(admin_users.HandlerAdminUsers))
 	http.HandleFunc("/api/admin/logs", middleware.Apply(logs.HandlerLogs))
 	http.HandleFunc("/api/admin/users", middleware.Apply(controlUsers.ControlUsersHandler))
 }

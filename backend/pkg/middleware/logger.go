@@ -20,8 +20,7 @@ const path = "Middleware"
 
 func Logger(r *http.Request) {
 	logged := global.Log{}
-	session, _ := AuthMW(r)
-	var err error
+	session, err := AuthMW(r)
 	logged.Headers = getHeaders(r)
 	logged.Level = "INFO"
 	logged.UserID = session.UserID

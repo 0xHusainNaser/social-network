@@ -66,12 +66,10 @@ func HandlerWebSocket(w http.ResponseWriter, r *http.Request) {
 		connection.Conn.Close()
 	}
 
-	// create a new one
 	channel := make(chan Notification)
 	connection := Connection{Chan: channel, Conn: ws}
 	Connections[session.UserID] = connection
 
-	// make sure to close when disconnected
 	go readLoop(&connection)
 
 	// handle connection
