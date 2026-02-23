@@ -37,8 +37,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	createPost.GroupID = groupId
 
-	if position, isValid := auth.IsValidPost(header, body, privacyRequest); !isValid {
-		log.Println(path, ": ", position)
+	if _, isValid := auth.IsValidPost(header, body, privacyRequest); !isValid {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -71,7 +70,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err = queries.CheckIfUsers(createPost.SelectedUsersID); err != nil {
-			log.Println(path, ": ", err)
 			responses.DBError(w, err, path)
 			return
 		}
@@ -93,7 +91,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = queries.InsertPost(createPost); err != nil {
-		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}

@@ -9,6 +9,8 @@ import (
 	"social-network/pkg/responses"
 )
 
+//! NEED TO FIX
+
 /*
 	{
 		"userId":1,
@@ -29,7 +31,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	if requesterRole == global.UserRole {
+	if requesterRole == global.ModeratorRole {
 		responses.Forbidden(w, path)
 		return
 	}
