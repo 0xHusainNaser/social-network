@@ -309,33 +309,35 @@ func GetUserEmail(userId int) (string, error) {
 	return email, err
 }
 
-func BanUser(bannedEmail string, bannerId int) error {
+func BanUser(userId int) error {
 	query := `
-		INSERT INTO bans (banned_email, banner_id) VALUES (?, ?);
+		UPDATE users
+		Set banned = 1
+		WHERE user_id = ?
 	`
-	_, err := global.DB.Exec(query, bannedEmail, bannerId)
+	_, err := global.DB.Exec(query, userId)
 	return err
 }
 
-func GetBannedUsers() ([]string, error) {
-	query := `
-		SELECT banned_email
-		FROM bans;
-	`
-	rows, err := global.DB.Query(query)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
+// func GetBannedUsers() ([]string, error) {
+// 	query := `
+// 		SELECT banned
+// 		FROM users;
+// 	`
+// 	rows, err := global.DB.Query(query)
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	defer rows.Close()
 
-	var bannedEmails []string
+// 	var bannedEmails []string
 
-	for rows.Next() {
-		var email string
-		if err := rows.Scan(&email); err != nil {
-			return nil, err
-		}
-		bannedEmails = append(bannedEmails, email)
-	}
-	return bannedEmails, err
-}
+// 	for rows.Next() {
+// 		var email string
+// 		if err := rows.Scan(&email); err != nil {
+// 			return nil, err
+// 		}
+// 		bannedEmails = append(bannedEmails, email)
+// 	}
+// 	return bannedEmails, err
+// }

@@ -14,13 +14,13 @@ import (
 /*
 	{
 		"userId":1,
-		"ban":(true) //! if what to ban th user must be otherwise not important
+		"reportId":1,
+		"reason":""
 	}
 */
 func handleDelete(w http.ResponseWriter, r *http.Request) {
 	var request struct {
-		UserID int  `json:"userId"`
-		Ban    bool `json:"ban"`
+		UserID int `json:"userId"`
 	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
@@ -44,17 +44,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	if request.Ban {
-		email, err := queries.GetUserEmail(request.UserID)
-		if err != nil {
-			responses.DBError(w, err, path)
-			return
-		}
-		if err := queries.BanUser(email, session.UserID); err != nil {
-			responses.DBError(w, err, path)
-			return
-		}
-	}
+
 	if err := queries.DeleteUser(request.UserID); err != nil {
 		responses.DBError(w, err, path)
 		return

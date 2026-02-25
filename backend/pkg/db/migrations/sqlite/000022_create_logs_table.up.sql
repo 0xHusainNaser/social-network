@@ -1,4 +1,3 @@
-PRAGMA foreign_keys = ON;
 
 CREATE TABLE
     IF NOT EXISTS logs (
@@ -11,8 +10,7 @@ CREATE TABLE
         body TEXT,
         response TEXT,
         note TEXT,
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
 CREATE INDEX IF NOT EXISTS idx_logs_created_at
