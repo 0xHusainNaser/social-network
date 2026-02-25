@@ -28,6 +28,8 @@ func ControlUsersHandler(w http.ResponseWriter, r *http.Request) {
 		handlePatch(w, r)
 	case http.MethodDelete:
 		handleDelete(w, r)
+	case http.MethodPut:
+		handlePut(w, r)
 	default:
 		responses.InvalidMethod(w, path)
 	}

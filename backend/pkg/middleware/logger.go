@@ -12,6 +12,7 @@ import (
 	"slices"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -32,10 +33,11 @@ func Logger(r *http.Request) {
 		logged.Level = "ADMIN"
 	}
 
-	err = queries.SetLog(logged)
+	last, err := queries.SetLog(logged)
 	if err != nil {
 		log.Printf("error %s:{ LOG } - %v", path, err)
 	}
+	r.Form.Set("LOG-ID", strconv.Itoa(last))
 }
 
 func getHeaders(r *http.Request) string {

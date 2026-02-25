@@ -24,26 +24,45 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
+
 	roles := []string{global.OwnerRole, global.AdminRole, global.ModeratorRole, global.UserRole}
 	if request.UserID == 0 || request.Role == "" || !slices.Contains(roles, request.Role) {
 		responses.InvalidRequest(w, path)
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	if session.UserID == request.UserID {
-		responses.InvalidRequest(w, path)
-		return
-	}
 
-	if middleware.IsModerator(session.UserID) || (middleware.IsAdmin(session.UserID) && (request.Role == global.AdminRole || request.Role == global.OwnerRole)) {
+	if !middleware.IsAdmin(session.UserID) {
 		responses.Forbidden(w, path)
 		return
 	}
 
-	if middleware.IsOwner(request.UserID) {
+	editorUserRole, err := queries.GetUserRole(session.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	targetUserRole, err := queries.GetUserRole(request.UserID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	if targetUserRole == global.OwnerRole {
 		responses.Forbidden(w, path)
 		return
 	}
+
+	if targetUserRole == editorUserRole {
+		responses.Forbidden(w, path)
+		return
+	}
+
+	if (editorUserRole == global.AdminRole) && (request.Role != global.ModeratorRole && request.Role != global.UserRole) {
+		responses.Forbidden(w, path)
+		return
+	}
+
 	if err := queries.UpdateUserRole(request.UserID, request.Role); err != nil {
 		responses.DBError(w, err, path)
 		return

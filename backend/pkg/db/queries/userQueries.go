@@ -309,13 +309,22 @@ func GetUserEmail(userId int) (string, error) {
 	return email, err
 }
 
-func BanUser(userId int) error {
+func BanUser(email, expiry string) error {
 	query := `
-		UPDATE users
-		Set banned = 1
-		WHERE user_id = ?
+		INSERT INTO bans (email, expiry) VALUES (?, ?)
 	`
-	_, err := global.DB.Exec(query, userId)
+
+	_, err := global.DB.Exec(query, email, expiry)
+	return err
+}
+
+func UnBanUser(email string) error {
+	query := `
+		DELETE FROM bans
+		WHERE email = ?
+	`
+
+	_, err := global.DB.Exec(query, email)
 	return err
 }
 
@@ -341,3 +350,20 @@ func BanUser(userId int) error {
 // 	}
 // 	return bannedEmails, err
 // }
+
+func IsBanned(email string) (bool, error) {
+	query := `
+	SELECT email
+		from bans
+		WHERE email = ?
+	`
+
+	_, err := global.DB.Exec(query, email)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, err
+}

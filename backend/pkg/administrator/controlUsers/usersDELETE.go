@@ -9,8 +9,6 @@ import (
 	"social-network/pkg/responses"
 )
 
-//! NEED TO FIX
-
 /*
 	{
 		"userId":1,
