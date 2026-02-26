@@ -4,7 +4,7 @@ import (
 	"social-network/pkg/global"
 )
 
-func SetLog(logged global.Log) (int, error) {
+func SetLog(logged global.Log) error {
 	query := `
 		INSERT INTO logs 
 		(level, user_id, method, url, headers, body, response, note)
@@ -19,7 +19,7 @@ func SetLog(logged global.Log) (int, error) {
 			VALUES
 			(?, NULL, ?, ?, ?, ?, ?, ?)
 		`
-		res, err := global.DB.Exec(
+		_, err := global.DB.Exec(
 			query,
 			logged.Level,
 			logged.Method,
@@ -29,11 +29,10 @@ func SetLog(logged global.Log) (int, error) {
 			logged.Response,
 			logged.Note,
 		)
-		last, _ := res.LastInsertId()
-		return int(last), err
+		return err
 	}
 
-	res, err := global.DB.Exec(
+	_, err := global.DB.Exec(
 		query,
 		logged.Level,
 		logged.UserID,
@@ -45,8 +44,7 @@ func SetLog(logged global.Log) (int, error) {
 		logged.Note,
 	)
 
-	last, _ := res.LastInsertId()
-	return int(last), err
+	return err
 }
 
 func GetLogs() ([]global.Log, error) {

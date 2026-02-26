@@ -15,7 +15,7 @@ CREATE TABLE
     privacy_level INTEGER NOT NULL DEFAULT 0 CHECK (privacy_level IN (0, 1)), -- 0(public) , 1(private)
     avatar TEXT,
     nickname TEXT,
-    bio TEXT,
+    bio TEXT
   );
 
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);

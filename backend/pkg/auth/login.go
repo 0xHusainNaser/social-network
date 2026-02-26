@@ -37,7 +37,38 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, global.Login)
 		return
 	}
+	userEmail, err := queries.GetUserEmail(userId)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	isBanned, err := queries.IsBanned(userEmail)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	if isBanned {
+		checkTimeOut, err := queries.GetBanExpiry(userEmail)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
 
+		if checkTimeOut == nil {
+			responses.Forbidden(w, path)
+			return
+		}
+		now := time.Now().UTC().Truncate(time.Second).Add(3 * time.Hour)
+		if now.Before(*checkTimeOut) {
+			responses.Forbidden(w, path)
+			return
+		}
+
+		if err := queries.UnBanUser(userEmail); err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+	}
 	token := sessions.GenerateToken(32)
 	expiry := time.Now().Add(14 * 24 * time.Hour) // ! should be no expire session (remove it after logout only)
 

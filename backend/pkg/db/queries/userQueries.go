@@ -6,6 +6,7 @@ import (
 	"log"
 	"social-network/pkg/global"
 	"strings"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -309,12 +310,18 @@ func GetUserEmail(userId int) (string, error) {
 	return email, err
 }
 
-func BanUser(email, expiry string) error {
+func BanUser(email string, expiry *time.Time) error {
 	query := `
 		INSERT INTO bans (email, expiry) VALUES (?, ?)
 	`
 
-	_, err := global.DB.Exec(query, email, expiry)
+	if expiry != nil {
+		utc := expiry.UTC()
+		_, err := global.DB.Exec(query, email, utc)
+		return err
+	}
+
+	_, err := global.DB.Exec(query, email, nil)
 	return err
 }
 
@@ -353,17 +360,40 @@ func UnBanUser(email string) error {
 
 func IsBanned(email string) (bool, error) {
 	query := `
-	SELECT email
-		from bans
+		SELECT email
+		FROM bans
 		WHERE email = ?
 	`
 
-	_, err := global.DB.Exec(query, email)
+	var foundEmail string
+	err := global.DB.QueryRow(query, email).Scan(&foundEmail)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return false, nil
 		}
 		return false, err
 	}
-	return true, err
+
+	return true, nil
+}
+
+func GetBanExpiry(email string) (*time.Time, error) {
+	query := `
+		SELECT expiry
+		FROM bans
+		WHERE email = ?
+	`
+
+	var expiry sql.NullTime
+
+	err := global.DB.QueryRow(query, email).Scan(&expiry)
+	if err != nil {
+		return nil, err
+	}
+
+	if !expiry.Valid {
+		return nil, nil
+	}
+
+	return &expiry.Time, nil
 }
