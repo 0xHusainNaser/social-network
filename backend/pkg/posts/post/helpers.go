@@ -63,9 +63,10 @@ func getCommentsAndReactions(posts []global.Post) []global.Post {
 }
 
 func privacyConvertor(privacy string) int {
-	if privacy == "private" {
+	switch privacy {
+	case "private":
 		return 1
-	} else if privacy == "selected_users" {
+	case "selected_users":
 		return 2
 	}
 	return 0

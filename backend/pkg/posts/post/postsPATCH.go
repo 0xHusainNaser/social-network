@@ -1,7 +1,6 @@
 package post
 
 import (
-	"log"
 	"net/http"
 	"slices"
 	"social-network/pkg/auth"
@@ -35,7 +34,6 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	post, err := queries.GetPost(request.PostID)
 	if err != nil {
-		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}
@@ -45,13 +43,11 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(request.SelectedUsersID) != 0 {
 		if err = queries.CheckIfUsers(request.SelectedUsersID); err != nil {
-			log.Println(path, ": ", err)
 			responses.DBError(w, err, path)
 			return
 		}
 		allowedUsers, err := queries.GetSelectedUsers(request.PostID)
 		if err != nil {
-			log.Println("Here: ", err)
 			return
 		}
 		slices.Sort(request.SelectedUsersID)
@@ -69,7 +65,6 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = queries.UpdatePost(request, privacy); err != nil {
-		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}

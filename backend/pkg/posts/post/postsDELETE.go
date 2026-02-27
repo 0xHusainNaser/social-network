@@ -1,7 +1,6 @@
 package post
 
 import (
-	"log"
 	"net/http"
 	"os"
 	"social-network/pkg/auth"
@@ -29,14 +28,12 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	post, err := queries.GetPost(request.PostId)
 	if err != nil {
-		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}
 	if post.GroupID != 0 {
 		membersFetch, err := queries.GetGroupMembers(post.GroupID)
 		if err != nil {
-			log.Println(path, ": ", err)
 			responses.DBError(w, err, path)
 			return
 		}
@@ -58,7 +55,6 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = queries.DeletePost(request.PostId); err != nil {
-		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
 		return
 	}

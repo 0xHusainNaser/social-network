@@ -2,9 +2,10 @@ package controlPosts
 
 import (
 	"net/http"
+	"os"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
-	"social-network/pkg/middleware"
+	"social-network/pkg/global"
 	"social-network/pkg/responses"
 )
 
@@ -16,45 +17,39 @@ import (
 	}
 */
 func handleDelete(w http.ResponseWriter, r *http.Request) {
-	var request struct {
-		ReportID int    `json:"reportId"`
-		PostID   int    `json:"postId"`
-		Reason   string `json:"reason"`
-	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-
-	if request.PostID == 0 {
-		responses.InvalidRequest(w, path)
+	post, ok := hanldePermission(w, r)
+	if !ok {
 		return
 	}
-
-	post, err := queries.GetPost(request.PostID)
-	if err != nil {
+	if err := queries.DeletePost(request.PostID); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
-	session, _ := middleware.AuthMW(r)
-	if !middleware.IsAdmin(session.UserID) && post.GroupID != 0 {
-		responses.Forbidden(w, path)
-		return
-	}
-	if !middleware.IsOwner(session.UserID) {
-		if request.ReportID == 0 && request.Reason == "" {
-			responses.InvalidRequest(w, path)
+	if post.Image != "" {
+		err := os.Remove("uploads/" + post.Image)
+		if err != nil {
+			responses.InternalError(w, err, path)
 			return
 		}
-		if request.ReportID != 0 {
-			if _, err := queries.GetReport(request.ReportID); err != nil {
-				responses.DBError(w, err, path)
-				return
-			}
-		}
 	}
-	if err = queries.DeletePost(request.PostID); err != nil {
-		responses.DBError(w, err, path)
+	if err := deleteCommentsImage(post.Comment); err != nil {
+		responses.InternalError(w, err, path)
 		return
 	}
 	responses.SuccussOK(w, path)
+}
+
+func deleteCommentsImage(comments []global.Comment) error {
+	for _, comment := range comments {
+		if comment.Image != "" {
+			err := os.Remove("uploads/" + comment.Image)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

@@ -54,11 +54,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		createPost.Privacy = userPrivacyFetch
 	} else {
 		privacy := privacyConvertor(privacyRequest)
-		//? we can remove the condition if the user privacy just for default post privacy and he can choose
-		if userPrivacyFetch == 1 && privacy == 0 {
-			responses.InvalidRequest(w, path)
-			return
-		}
 		createPost.Privacy = privacy
 	}
 
