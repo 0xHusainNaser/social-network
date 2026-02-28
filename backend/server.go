@@ -3,6 +3,7 @@
 //* handle when a non unique username or email is given. the back end should notify the front end and it should be handled there.
 
 //! check banned users before login
+//! when delete user need to remove any image in upload folder that related to ther
 
 package main
 
