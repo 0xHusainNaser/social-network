@@ -35,7 +35,13 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := deleteCommentsImage(post.Comment); err != nil {
+	var err error
+	post.Comment, err = queries.GetPostComments(request.PostID)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	if err = deleteCommentsImage(post.Comment); err != nil {
 		responses.InternalError(w, err, path)
 		return
 	}
