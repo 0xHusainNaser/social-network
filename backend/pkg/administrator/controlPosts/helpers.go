@@ -9,7 +9,7 @@ import (
 	"social-network/pkg/responses"
 )
 
-func hanldePermission(w http.ResponseWriter, r *http.Request) (global.Post, bool) {
+func handlePermission(w http.ResponseWriter, r *http.Request) (global.Post, bool) {
 	if request.PostID == 0 {
 		responses.InvalidRequest(w, path)
 		return global.Post{}, false

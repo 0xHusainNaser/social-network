@@ -18,7 +18,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	post, ok := hanldePermission(w, r)
+	post, ok := handlePermission(w, r)
 	if !ok {
 		return
 	}
