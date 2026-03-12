@@ -21,8 +21,6 @@ import (
 	"github.com/gofrs/uuid/v5"
 )
 
-const path = "Register"
-
 /*
 !must be form
 
@@ -73,7 +71,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	exists, _, err := queries.CheckUserExists(request.Username, request.Email)
 	if err != nil {
-		responses.DBError(w, err, path)
+		responses.DBError(w, err, global.Register)
 		return
 	}
 
@@ -92,13 +90,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		image, err := handleImage(file, fh)
 		if err != nil {
-			responses.InvalidRequest(w, path)
+			responses.InvalidRequest(w, global.Register)
 			return
 		}
 		request.Avatar = image
 		defer file.Close()
 	} else if err != http.ErrMissingFile {
-		responses.InvalidRequest(w, path)
+		responses.InvalidRequest(w, global.Register)
 		defer file.Close()
 		return
 	}

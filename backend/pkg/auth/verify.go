@@ -69,7 +69,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	global.Mu.Unlock()
 	if pending.Avatar.Name != "" {
 		if err = images.SaveImageToDisk(pending.Avatar); err != nil {
-			responses.InternalError(w, err, path)
+			responses.InternalError(w, err, global.Verify)
 			return
 		}
 	}

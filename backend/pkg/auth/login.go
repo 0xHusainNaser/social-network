@@ -39,33 +39,33 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	userEmail, err := queries.GetUserEmail(userId)
 	if err != nil {
-		responses.DBError(w, err, path)
+		responses.DBError(w, err, global.Login)
 		return
 	}
 	isBanned, err := queries.IsBanned(userEmail)
 	if err != nil {
-		responses.DBError(w, err, path)
+		responses.DBError(w, err, global.Login)
 		return
 	}
 	if isBanned {
 		checkTimeOut, err := queries.GetBanExpiry(userEmail)
 		if err != nil {
-			responses.DBError(w, err, path)
+			responses.DBError(w, err, global.Login)
 			return
 		}
 
 		if checkTimeOut == nil {
-			responses.Forbidden(w, path)
+			responses.Forbidden(w, global.Login)
 			return
 		}
 		now := time.Now().UTC().Truncate(time.Second).Add(3 * time.Hour)
 		if now.Before(*checkTimeOut) {
-			responses.Forbidden(w, path)
+			responses.Forbidden(w, global.Login)
 			return
 		}
 
 		if err := queries.UnBanUser(userEmail); err != nil {
-			responses.DBError(w, err, path)
+			responses.DBError(w, err, global.Login)
 			return
 		}
 	}
