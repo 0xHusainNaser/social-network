@@ -7,7 +7,7 @@ import (
 	"social-network/pkg/responses"
 )
 
-const path = ""
+const path = "Config"
 
 type Config struct {
 	MaxFileSize         int `json:"maxFileSize"`         // in bytes

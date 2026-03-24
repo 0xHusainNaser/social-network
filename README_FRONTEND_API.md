@@ -1,7 +1,7 @@
 # Social Network Backend API (Frontend Guide)
 
 Base URL: `http://localhost:9090`
-Last synced with backend code: `2026-03-06`
+Last synced with backend code: `2026-03-24`
 
 ## Global Rules
 
@@ -14,6 +14,7 @@ Last synced with backend code: `2026-03-06`
   - `503` maintenance mode for non-admin users
 - Public auth routes also have IP throttling (`429`).
 - Most success/error responses are `{ "<PathName>": ... }`.
+- Many response payloads come from Go structs without `json` tags, so keys are often `PascalCase` instead of `camelCase`.
 - Image endpoints return raw file bytes (`http.ServeFile`).
 
 ## Auth
@@ -118,6 +119,26 @@ Last synced with backend code: `2026-03-06`
 - `avatar=true` returns image bytes for that user avatar.
 - Private profile requires requester to be follower.
 - Blocked relationships return forbidden.
+- Success response when `avatar=false`:
+
+```json
+{
+  "Profile": {
+    "ID": 1,
+    "Username": "alice",
+    "FirstName": "Alice",
+    "LastName": "Doe",
+    "DateOfBirth": "1999-01-01",
+    "Gender": "female",
+    "Email": "alice@example.com",
+    "CreatedAt": "2026-03-01 12:00:00",
+    "HasAvatar": true,
+    "Nickname": "ali",
+    "Bio": "hello",
+    "Privacy": 0
+  }
+}
+```
 
 ### `PATCH /api/profile` (multipart/form-data)
 
@@ -154,6 +175,20 @@ Last synced with backend code: `2026-03-06`
 
 - `userId=0` means self.
 - Private target requires requester to be follower.
+- Success response:
+
+```json
+{
+  "Follows": {
+    "following": {
+      "2": "bob"
+    },
+    "followers": {
+      "3": "charlie"
+    }
+  }
+}
+```
 
 ### `POST /api/follows`
 
@@ -186,6 +221,20 @@ Last synced with backend code: `2026-03-06`
 
 - No body required.
 - Returns both `blocking` and `blockers`.
+- Success response:
+
+```json
+{
+  "Blocks": {
+    "blocking": {
+      "7": "blocked_user"
+    },
+    "blockers": {
+      "9": "blocked_by_user"
+    }
+  }
+}
+```
 
 ### `POST /api/blocks`
 
@@ -210,10 +259,26 @@ Last synced with backend code: `2026-03-06`
 ### `GET /api/notifications`
 
 - No body required.
-- Returns:
+- Success response:
 
 ```json
-{ "Notifications": { "sent": [], "received": [] } }
+{
+  "Notifications": {
+    "sent": [
+      {
+        "notificationId": "uuid",
+        "senderId": 1,
+        "receiverId": 2,
+        "objectId": 10,
+        "object": "follow",
+        "action": "pending",
+        "isRead": false,
+        "createdAt": "2026-03-24 10:00:00"
+      }
+    ],
+    "received": []
+  }
+}
 ```
 
 ### `POST /api/notifications`
@@ -266,6 +331,22 @@ Last synced with backend code: `2026-03-06`
 ```json
 { "ownerId": 1 }
 ```
+
+- Success response for a single group:
+
+```json
+{
+  "Groups": {
+    "groupId": 1,
+    "ownerId": 1,
+    "title": "Go Fans",
+    "description": "Group for Go devs",
+    "timestamp": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- Success response for list reads (`{}` or `{ "ownerId": 1 }`): same object shape inside an array.
 
 ### `POST /api/groups`
 
@@ -320,6 +401,21 @@ Last synced with backend code: `2026-03-06`
 ```
 
 - Group-scoped reads require requester to already be member.
+- Success response for one member:
+
+```json
+{
+  "GroupMembers": {
+    "groupId": 1,
+    "userId": 2,
+    "username": "bob",
+    "role": "member",
+    "joinedAt": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- Success response for group member list or self memberships: same object shape inside an array.
 
 ### `POST /api/members`
 
@@ -370,6 +466,22 @@ Last synced with backend code: `2026-03-06`
 ```
 
 - Must be member of group.
+- Success response for one message:
+
+```json
+{
+  "GroupChats": {
+    "messageId": 1,
+    "groupId": 1,
+    "userId": 2,
+    "body": "hello team",
+    "hasImage": false,
+    "timestamp": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- Success response for group chat: same object shape inside an array.
 
 ### `POST /api/chats` (multipart/form-data)
 
@@ -399,6 +511,7 @@ Last synced with backend code: `2026-03-06`
 ```
 
 - Must be member of message group.
+- Success response: raw image bytes with normal file response headers, not JSON.
 
 ## Events
 
@@ -417,6 +530,22 @@ Last synced with backend code: `2026-03-06`
 ```
 
 - Empty `{}` is currently invalid.
+- Success response for one event:
+
+```json
+{
+  "Events": {
+    "eventId": 1,
+    "userId": 2,
+    "groupId": 1,
+    "description": "Friday meetup",
+    "time": "2026-03-30 18:00:00",
+    "createdAt": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- Success response for group events: same object shape inside an array.
 
 ### `POST /api/events`
 
@@ -463,6 +592,22 @@ Last synced with backend code: `2026-03-06`
 { "eventId": 1 }
 ```
 
+- Success response:
+
+```json
+{
+  "EventInteractions": [
+    {
+      "interactionId": 1,
+      "userId": 2,
+      "eventId": 1,
+      "action": "going",
+      "createdAt": "2026-03-24 10:00:00"
+    }
+  ]
+}
+```
+
 ### `POST /api/events/interactions`
 
 - Body:
@@ -488,6 +633,29 @@ Last synced with backend code: `2026-03-06`
 ```json
 { "userId": 1 }
 ```
+
+- Success response for one message:
+
+```json
+{
+  "DirectMessages": {
+    "messageId": 1,
+    "sender": {
+      "userId": 1,
+      "username": "alice"
+    },
+    "receiver": {
+      "userId": 2,
+      "username": "bob"
+    },
+    "body": "hi",
+    "hasImage": false,
+    "createdAt": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- Success response for chat history: same object shape inside an array.
 
 ### `POST /api/dms` (multipart/form-data)
 
@@ -525,6 +693,7 @@ Last synced with backend code: `2026-03-06`
 ```
 
 - Must be sender or receiver.
+- Success response: raw image bytes with normal file response headers, not JSON.
 
 ## Posts
 
@@ -553,6 +722,46 @@ Last synced with backend code: `2026-03-06`
 ```json
 { "groupId": 1 }
 ```
+
+- Success response for one post:
+
+```json
+{
+  "Posts": {
+    "ID": 1,
+    "UserID": 2,
+    "GroupID": 0,
+    "Header": "First post",
+    "Body": "Hello world",
+    "HasImage": true,
+    "Privacy": 0,
+    "CreatedAt": "2026-03-24 10:00:00",
+    "Comment": [
+      {
+        "ID": 11,
+        "PostID": 1,
+        "UserID": 3,
+        "Body": "nice",
+        "HasImage": false,
+        "TimeStamp": "2026-03-24 10:05:00",
+        "Reactions": {
+          "CommentID": 11,
+          "Likes": 2,
+          "DisLikes": 0
+        }
+      }
+    ],
+    "Reactions": {
+      "PostID": 1,
+      "Likes": 5,
+      "DisLikes": 1
+    },
+    "SelectedUsersID": []
+  }
+}
+```
+
+- Feed, user, and group reads return the same post shape inside an array.
 
 ### `POST /api/posts` (multipart/form-data)
 
@@ -601,6 +810,7 @@ Last synced with backend code: `2026-03-06`
 ```
 
 - Access follows post privacy/group/block rules.
+- Success response: raw image bytes with normal file response headers, not JSON.
 
 ## Comments
 
@@ -610,6 +820,28 @@ Last synced with backend code: `2026-03-06`
 
 ```json
 { "postId": 1 }
+```
+
+- Success response:
+
+```json
+{
+  "Comments": [
+    {
+      "ID": 11,
+      "PostID": 1,
+      "UserID": 3,
+      "Body": "nice",
+      "HasImage": false,
+      "TimeStamp": "2026-03-24 10:05:00",
+      "Reactions": {
+        "CommentID": 11,
+        "Likes": 2,
+        "DisLikes": 0
+      }
+    }
+  ]
+}
 ```
 
 ### `POST /api/comments` (multipart/form-data)
@@ -649,6 +881,8 @@ Last synced with backend code: `2026-03-06`
 { "commentId": 1 }
 ```
 
+- Success response: raw image bytes with normal file response headers, not JSON.
+
 ## Reactions
 
 ### `GET /api/reactions`
@@ -663,6 +897,30 @@ Last synced with backend code: `2026-03-06`
 
 ```json
 { "commentId": 1 }
+```
+
+- Success response for post reactions:
+
+```json
+{
+  "Reactions": {
+    "PostID": 1,
+    "Likes": 5,
+    "DisLikes": 1
+  }
+}
+```
+
+- Success response for comment reactions:
+
+```json
+{
+  "Reactions": {
+    "CommentID": 11,
+    "Likes": 2,
+    "DisLikes": 0
+  }
+}
 ```
 
 ### `POST /api/reactions`
@@ -701,7 +959,8 @@ Last synced with backend code: `2026-03-06`
 ### `GET /api/ws`
 
 - Auth via session cookie.
-- Server message shape:
+- Successful `GET` upgrades the connection to WebSocket, so there is no normal JSON response body.
+- Server message shape after upgrade:
 
 ```json
 {
@@ -726,11 +985,36 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Moderator+: allowed.
 - Moderator can only access report types `posts` and `post_comments`.
+- Success response for one report:
+
+```json
+{
+  "Reports": {
+    "reportId": 1,
+    "content": "spam",
+    "objectId": 10,
+    "objectType": "posts",
+    "reporterId": 2,
+    "createdAt": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- List reads return the same object shape inside an array.
 
 ### `GET /api/admin/maintenance`
 
 - Any authenticated user can query when maintenance middleware allows request.
 - Response includes current mode.
+- Success response:
+
+```json
+{
+  "Maintenance": {
+    "maintenance": false
+  }
+}
+```
 
 ### `POST /api/admin/maintenance`
 
@@ -752,6 +1036,46 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Admin only.
 - `groups=true` fetches group message; else direct message.
+- Success response when `groups=true`:
+
+```json
+{
+  "Admin-Messages": {
+    "messageId": 1,
+    "groupId": 1,
+    "userId": 2,
+    "body": "hello team",
+    "image": {
+      "Data": null,
+      "Name": "photo.png",
+      "Type": "image/png",
+      "Size": 12345
+    },
+    "timestamp": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- Success response when `groups=false`:
+
+```json
+{
+  "Admin-Messages": {
+    "messageId": 1,
+    "sender": {
+      "userId": 1,
+      "username": "alice"
+    },
+    "receiver": {
+      "userId": 2,
+      "username": "bob"
+    },
+    "body": "hi",
+    "image": "photo.png",
+    "createdAt": "2026-03-24 10:00:00"
+  }
+}
+```
 
 ### `GET /api/admin/images`
 
@@ -762,6 +1086,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Admin only.
+- Success response: raw image bytes with normal file response headers, not JSON.
 
 ### `GET /api/admin/logs`
 
@@ -772,6 +1097,26 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Admin only.
+- Success response for one log:
+
+```json
+{
+  "Logs": {
+    "logId": 1,
+    "level": "INFO",
+    "userId": 1,
+    "method": "GET",
+    "url": "/api/posts",
+    "headers": "{}",
+    "body": "{}",
+    "response": "{}",
+    "note": "",
+    "createdAt": "2026-03-24 10:00:00"
+  }
+}
+```
+
+- List reads return the same object shape inside an array.
 
 ### `/api/admin/users`
 
@@ -786,6 +1131,41 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - `userId=0` returns all users.
+- Success response for one user:
+
+```json
+{
+  "Admin-Users": {
+    "ID": 1,
+    "Role": "user",
+    "Username": "alice",
+    "FirstName": "Alice",
+    "LastName": "Doe",
+    "DateOfBirth": "1999-01-01",
+    "Gender": "female",
+    "Email": "alice@example.com",
+    "CreatedAt": "2026-03-24 10:00:00",
+    "Avatar": "avatar.png",
+    "Nickname": "ali",
+    "Bio": "hello",
+    "Privacy": 0
+  }
+}
+```
+
+- `userId=0` returns an array of simpler user objects:
+
+```json
+{
+  "Admin-Users": [
+    {
+      "ID": 1,
+      "Username": "alice",
+      "Role": "user"
+    }
+  ]
+}
+```
 
 #### `PATCH`
 
@@ -835,6 +1215,29 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Must include `postId` and either `reportId` or `reason`.
+- Success response:
+
+```json
+{
+  "Admin-Posts": {
+    "ID": 1,
+    "UserID": 2,
+    "GroupID": 0,
+    "Header": "First post",
+    "Body": "Hello world",
+    "Image": "photo.png",
+    "Privacy": 0,
+    "CreatedAt": "2026-03-24 10:00:00",
+    "Comment": null,
+    "Reactions": {
+      "PostID": 0,
+      "Likes": 0,
+      "DisLikes": 0
+    },
+    "SelectedUsersID": null
+  }
+}
+```
 
 #### `PATCH`
 
@@ -880,6 +1283,25 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Must include `commentId` and either `reportId` or `reason`.
+- Success response:
+
+```json
+{
+  "Admin-Comments": {
+    "ID": 11,
+    "PostID": 1,
+    "UserID": 3,
+    "Body": "nice",
+    "Image": "comment.png",
+    "TimeStamp": "2026-03-24 10:05:00",
+    "Reactions": {
+      "CommentID": 0,
+      "Likes": 0,
+      "DisLikes": 0
+    }
+  }
+}
+```
 
 #### `PATCH`
 
@@ -912,13 +1334,17 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 ```json
 {
-  "maxFileSize": 2000000,
-  "timeToCleanLogs": 1,
-  "timeToDeleteMessage": 1,
-  "logsLifeSpan": 23,
-  "numberOfMaxLogs": 2000
+  "Config": {
+    "maxFileSize": 2000000,
+    "timeToCleanLogs": 1,
+    "timeToDeleteMessage": 1,
+    "logsLifeSpan": 23,
+    "numberOfMaxLogs": 2000
+  }
 }
 ```
+
+- Note: the current backend wraps this response under an empty-string key because `config.path == ""`.
 
 #### `PATCH`
 
