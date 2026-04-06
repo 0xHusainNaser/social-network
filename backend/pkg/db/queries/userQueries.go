@@ -153,6 +153,16 @@ func CheckUserByEmail(email string) int {
 	return exist
 }
 
+func EmailExists(Email string) bool {
+	query := `
+		SELECT NULL
+		From users
+		WHERE Email = ?
+	`
+	err := global.DB.QueryRow(query, Email).Scan()
+	return err == sql.ErrNoRows
+}
+
 func UsernameExists(username string) bool {
 	query := `
 		SELECT username 
