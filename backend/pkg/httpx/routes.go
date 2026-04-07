@@ -39,6 +39,7 @@ func Routes() {
 	http.HandleFunc("/api/logout", middleware.Apply(auth.LogoutHandler))
 	http.HandleFunc("/api/login/intra", middleware.PublicApply(intra.IntraLoginHandler))
 	http.HandleFunc("/api/register/intra", middleware.PublicApply(intra.IntraRegisterHandler))
+	http.HandleFunc("/api/register/check", middleware.PublicApply(auth.QuickChecksHandler))
 
 	http.HandleFunc("/api/groups", middleware.Apply(groups.GroupsHandler))
 	http.HandleFunc("/api/chats", middleware.Apply(groupchats.HandleGroupChats))
