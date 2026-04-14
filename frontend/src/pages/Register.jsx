@@ -1,0 +1,434 @@
+import { useEffect, useState } from 'react'
+import { registerAPI, registerIntraAPI } from '../api/auth'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import {
+  isValidUsername,
+  isValidEmail,
+  isValidPassword,
+  isValidName,
+  isValidDateOfBirth,
+  isValidGender
+} from '../utils/validation'
+import './css/Register.css'
+import defaultPfp from '../assets/images/default_pfp.jpg'
+import intraLogo from '../assets/icons/intraLogo.png'
+
+export const Register = () => {
+  const location = useLocation()
+  const fromIntra = location.state?.fromIntra || false
+  const intra = location.state?.intra || {}
+
+  console.log('LOCATION STATE:', location.state)
+
+  const navigate = useNavigate()
+
+  const [errMsg, setErrMsg] = useState({ field: '', msg: '' })
+  const [data, setData] = useState({
+    username: '',
+    email: '',
+    password: '',
+    firstname: '',
+    lastname: '',
+    dateOfBirth: '',
+    gender: '',
+    nickname: '',
+    bio: '',
+    privacy: 'public',
+    avatar: ''
+  })
+  const [step, setSteps] = useState(1)
+
+  const resetErrMsg = () => {
+    setErrMsg({ field: '', msg: '' })
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+
+    const formData = new FormData()
+
+    Object.keys(data).forEach((key) => {
+      formData.append(key, data[key])
+    })
+
+    try {
+      if (fromIntra) {
+        const response = await registerIntraAPI({"username" : data.username})
+        console.log('Intra registration successful:', response)
+        return
+      } else {
+        const response = await registerAPI(formData)
+        console.log('Registration successful:', response)
+        navigate('/verify', {
+          state: { email: data.email }
+        })
+      }
+    } catch (error) {
+      console.error('Registration failed:', error.response.data)
+      if (error.response.data.Register === 'Invalid Request Input') {
+        setErrMsg({
+          field: 'existUser',
+          msg: 'Email or Username is already in use'
+        })
+      }
+    }
+  }
+  const handleInputsChange = (e) => {
+    const name = e.target.name
+    const value = name === 'avatar' ? e.target.files[0] : e.target.value
+    setData((prevData) => ({
+      ...prevData,
+      [name]: value
+    }))
+  }
+
+  const handleNext = (s) => {
+    if (s === 1) {
+      if (!isValidUsername(data.username)) {
+        setErrMsg({
+          field: 'username',
+          msg: 'Username must be 3-20 characters long, contain only letters, and have no spaces'
+        })
+        return
+      }
+      if (!isValidEmail(data.email)) {
+        setErrMsg({ field: 'email', msg: 'Please enter a valid email address' })
+        return
+      }
+      if (!fromIntra && !isValidPassword(data.password)) {
+        setErrMsg({
+          field: 'password',
+          msg: 'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character'
+        })
+        return
+      }
+    } else if (s === 2) {
+      if (!isValidName(data.firstname)) {
+        setErrMsg({
+          field: 'firstname',
+          msg: 'First name must be 3-20 characters long and contain only letters'
+        })
+        return
+      }
+      if (!isValidName(data.lastname)) {
+        setErrMsg({
+          field: 'lastname',
+          msg: 'Last name must be 3-20 characters long and contain only letters'
+        })
+        return
+      }
+      if (!isValidDateOfBirth(data.dateOfBirth)) {
+        setErrMsg({
+          field: 'dateOfBirth',
+          msg: 'Please enter a valid date of birth in the format YYYY-MM-DD'
+        })
+        return
+      }
+      if (!isValidGender(data.gender)) {
+        setErrMsg({ field: 'gender', msg: 'Please select a gender' })
+        return
+      }
+    }
+    setSteps(s + 1)
+    resetErrMsg()
+  }
+
+  const isStepValid = () => {
+    if (step === 1) {
+      return data.username && data.email && (fromIntra || data.password)
+    }
+
+    if (step === 2) {
+      return data.firstname && data.lastname && data.dateOfBirth && data.gender
+    }
+
+    if (step === 3) {
+      return data.avatar || data.nickname || data.bio
+    }
+
+    return false
+  }
+  useEffect(() => {
+    if (fromIntra && Object.keys(intra).length > 0) {
+      setData((prev) => ({
+        ...prev,
+        email: intra.Email || 'ali@gmail.com',
+        firstname: intra.FirstName || '',
+        lastname: intra.LastName || '',
+        dateOfBirth: intra.DateOfBirth ? intra.DateOfBirth.split('T')[0] : '',
+        gender: intra.Gender ? intra.Gender.toLowerCase() : ''
+      }))
+    }
+  }, [])
+
+  return (
+    <div className="outerPage">
+      <div className="register">
+        <h2>Create an account</h2>
+        <form action="" method="POST" onSubmit={handleSubmit}>
+          {step === 1 && (
+            <div className="step1">
+              <div className="input-group">
+                <input
+                  type="text"
+                  name="username"
+                  required
+                  placeholder=" "
+                  onChange={handleInputsChange}
+                  value={data.username}
+                />
+                <label htmlFor="username">Username</label>
+              </div>
+              {errMsg.field === 'username' && (
+                <p className="error">{errMsg.msg}</p>
+              )}
+
+              <div className="input-group">
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder=" "
+                  value={data.email}
+                  onChange={handleInputsChange}
+                  readOnly={fromIntra}
+                  className={fromIntra ? 'input-readonly' : ''}
+                />
+                <label htmlFor="email">Email</label>
+              </div>
+              {errMsg.field === 'email' && (
+                <p className="error">{errMsg.msg}</p>
+              )}
+
+              {!fromIntra && (
+                <>
+                  <div className="input-group">
+                    <input
+                      type="password"
+                      name="password"
+                      required
+                      placeholder=" "
+                      value={data.password}
+                      onChange={handleInputsChange}
+                    />
+                    <label htmlFor="password">Password</label>
+                  </div>
+                  {errMsg.field === 'password' && (
+                    <p className="error">{errMsg.msg}</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {step === 2 && (
+            <div className="step2">
+              <div className="input-row">
+                <div className="input-group">
+                  <input
+                    type="text"
+                    name="firstname"
+                    required
+                    placeholder=" "
+                    value={data.firstname}
+                    onChange={handleInputsChange}
+                    readOnly={fromIntra}
+                    className={fromIntra ? 'input-readonly' : ''}
+                  />
+                  <label htmlFor="firstname">First Name</label>
+                </div>
+                <div className="input-group">
+                  <input
+                    type="text"
+                    name="lastname"
+                    required
+                    placeholder=" "
+                    value={data.lastname}
+                    onChange={handleInputsChange}
+                    readOnly={fromIntra}
+                    className={fromIntra ? 'input-readonly' : ''}
+                  />
+                  <label htmlFor="lastname">Last Name</label>
+                </div>
+              </div>
+              {(errMsg.field === 'firstname' ||
+                errMsg.field === 'lastname') && (
+                <p className="error">{errMsg.msg}</p>
+              )}
+
+              <div className="input-group">
+                <input
+                  type="date"
+                  name="dateOfBirth"
+                  required
+                  placeholder=" "
+                  value={data.dateOfBirth}
+                  onChange={handleInputsChange}
+                  readOnly={fromIntra}
+                  className={fromIntra ? 'input-readonly' : ''}
+                />
+                <label htmlFor="dateOfBirth">Date of Birth</label>
+                {errMsg.field === 'dateOfBirth' && (
+                  <p className="error">{errMsg.msg}</p>
+                )}
+              </div>
+
+              <div className={`gender-group ${fromIntra ? 'input-readonly' : ''}`}>
+                <span className="gender-label">Gender</span>
+                <label className="gender-option">
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="male"
+                    required
+                    checked={data.gender === 'male'}
+                    onChange={handleInputsChange}
+                    disabled={fromIntra}
+                  />
+                  Male
+                </label>
+                <label className="gender-option">
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="female"
+                    checked={data.gender === 'female'}
+                    onChange={handleInputsChange}
+                    disabled={fromIntra}
+                  />
+                  Female
+                </label>
+              </div>
+              {errMsg.field === 'gender' && (
+                <p className="error">{errMsg.msg}</p>
+              )}
+            </div>
+          )}
+          {step === 3 && (
+            <div className="step3">
+              {/* Avatar */}
+              <div className="avatar-input">
+                <label htmlFor="avatar-upload">
+                  <img
+                    src={
+                      data.avatar
+                        ? URL.createObjectURL(data.avatar)
+                        : defaultPfp
+                    }
+                    alt="Avatar"
+                    className="avatar-img"
+                  />
+                  <span className="avatar-overlay">Change</span>
+                </label>
+                <input
+                  type="file"
+                  id="avatar-upload"
+                  name="avatar"
+                  accept="image/*"
+                  onChange={handleInputsChange}
+                  style={{ display: 'none' }}
+                />
+              </div>
+              {/* Nickname */}
+              <div className="input-group">
+                <input
+                  type="text"
+                  name="nickname"
+                  placeholder=" "
+                  value={data.nickname}
+                  onChange={handleInputsChange}
+                />
+                <label htmlFor="nickname">Nickname</label>
+              </div>
+              {/* Bio */}
+              <div className="input-group">
+                <input
+                  type="text"
+                  name="bio"
+                  placeholder=" "
+                  value={data.bio}
+                  onChange={handleInputsChange}
+                />
+                <label htmlFor="bio">Bio</label>
+              </div>
+              {/* Privacy */}
+              <div className="privacy-radio-group">
+                <label
+                  className={`privacy-option${data.privacy === 'public' ? ' selected' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="privacy"
+                    value="public"
+                    checked={data.privacy === 'public'}
+                    onChange={handleInputsChange}
+                  />
+                  Public
+                </label>
+                <label
+                  className={`privacy-option${data.privacy === 'private' ? ' selected' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="privacy"
+                    value="private"
+                    checked={data.privacy === 'private'}
+                    onChange={handleInputsChange}
+                  />
+                  Private
+                </label>
+              </div>
+            </div>
+          )}
+          {errMsg.field === 'existUser' && (
+            <p className="error">{errMsg.msg}</p>
+          )}
+          <div className="buttons">
+            {step === 1 && (
+              <>
+                <p>
+                  Already have an account? {''}
+                  <Link to="/login" className="login-link">
+                    Login
+                  </Link>
+                </p>
+              </>
+            )}
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSteps(step - 1)
+                  resetErrMsg()
+                }}
+              >
+                Back
+              </button>
+            )}
+            {step < 3 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleNext(step)}
+                  disabled={!isStepValid()}
+                >
+                  Continue
+                </button>
+              </>
+            )}
+            {step === 3 && <button type="submit">Register</button>}
+          </div>
+          {step === 1 && !fromIntra && (
+            <button
+              className="loginIntra"
+              type="button"
+              onClick={() => navigate('/login/intra')}
+            >
+              <p>Continue with Intra</p>
+              <img className="intraLogo" src={intraLogo} alt="Intra Logo" />
+            </button>
+          )}
+        </form>
+      </div>
+    </div>
+  )
+}

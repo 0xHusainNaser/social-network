@@ -1,0 +1,183 @@
+.outerPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--card-bg);
+  border-radius: 15px;
+  padding: 1.5rem 1.25rem;
+  width: 100%;
+  max-width: 600px;
+  box-sizing: border-box;
+}
+
+.login h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.login form {
+  width: 100%;
+}
+
+.login .input-group {
+  position: relative;
+  margin: 1.25rem 0;
+}
+
+.login .input-group input {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--inputField);
+  color: white;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.login .input-group label {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: white;
+  pointer-events: none;
+  transition: 0.3s ease;
+  padding: 0 0.3125rem;
+  font-size: 0.9375rem;
+}
+
+.login .input-group input:focus + label,
+.login .input-group input:not(:placeholder-shown) + label {
+  top: 0;
+  left: 0.625rem;
+  font-size: 0.75rem;
+  background-color: var(--card-bg);
+}
+
+.login .buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.login .buttons p {
+  text-align: center;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.login .buttons button[type="submit"] {
+  width: 100%;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: var(--warning);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.login .loginIntra {
+  font-size: 1rem;
+  margin-top: 0.75rem;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--Intra-btn);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+}
+
+.login .intraLogo {
+  width: 1.5625rem;
+  height: 1.5625rem;
+  flex-shrink: 0;
+}
+
+.login .error {
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-top: 0.3125rem;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  width: 100%;
+  line-height: 1.4;
+}
+
+/* Tablet and up (≥ 480px) */
+@media (min-width: 480px) {
+  .login {
+    padding: 2rem 1.875rem;
+  }
+
+  .login h2 {
+    font-size: 1.75rem;
+  }
+
+  .login .buttons {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .login .buttons button[type="submit"] {
+    width: 48%;
+  }
+
+  .login .buttons p {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Desktop (≥ 768px) */
+@media (min-width: 768px) {
+  .login {
+    padding: 2.5rem;
+  }
+
+  .login h2 {
+    font-size: 2rem;
+    margin-bottom: 1.5625rem;
+  }
+
+  .login .input-group input {
+    font-size: 1.125rem;
+  }
+
+  .login .input-group label {
+    font-size: 1rem;
+  }
+
+  .login .buttons button[type="submit"] {
+    font-size: 1.125rem;
+  }
+
+  .login .loginIntra {
+    font-size: 1.125rem;
+    margin-top: 1.25rem;
+  }
+}

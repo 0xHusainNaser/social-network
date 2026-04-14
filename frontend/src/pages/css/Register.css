@@ -1,0 +1,561 @@
+/* ========================
+   REGISTER PAGE
+======================== */
+
+.register {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--card-bg);
+  border-radius: 15px;
+  padding: 1.5rem 1.25rem;
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+}
+
+.register h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.register form {
+  width: 100%;
+}
+
+/* --- Input Group --- */
+
+.register .input-group {
+  position: relative;
+  margin: 1.25rem 0;
+}
+
+.register .input-group input {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--inputField);
+  color: white;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.register .input-group input[type='date'] {
+  border-radius: 6px;
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.register .input-group input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.5);
+  cursor: pointer;
+}
+
+.register .input-group label {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: white;
+  pointer-events: none;
+  transition: 0.3s ease;
+  padding: 0 0.3125rem;
+  font-size: 0.9375rem;
+}
+
+.register .input-group input:focus + label,
+.register .input-group input:not(:placeholder-shown) + label {
+  top: 0;
+  left: 0.625rem;
+  font-size: 0.75rem;
+  background-color: var(--card-bg);
+}
+
+.register .input-group input[name='dateOfBirth'] + label {
+  top: 0;
+  left: 0.625rem;
+  font-size: 0.75rem;
+  padding: 0.5rem;
+  line-height: 0;
+  border-radius: 4px;
+  color: white;
+  background-color: var(--card-bg);
+  z-index: 1;
+}
+
+/* --- Input Row (firstname + lastname) --- */
+
+.register .input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.register .input-row .input-group {
+  flex: 1;
+  margin: 1.25rem 0 0 0;
+}
+
+/* --- Gender --- */
+
+.register .gender-group {
+  position: relative;
+  padding: 1.125rem 0.75rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inputField);
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 1.25rem 0;
+}
+
+.register .gender-group .gender-label {
+  position: absolute;
+  left: 0.75rem;
+  top: -0.75rem;
+  color: white;
+  font-size: 0.75rem;
+  background: var(--card-bg);
+  padding: 0 0.375rem;
+  pointer-events: none;
+  border-radius: 5px;
+}
+
+.register .gender-option {
+  display: flex;
+  color: white;
+  align-items: center;
+  gap: 0.375rem;
+  padding-bottom: 0.125rem;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+
+/* --- Privacy --- */
+
+.register .privacy-radio-group {
+  display: flex;
+  margin: 1.25rem 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inputField);
+  overflow: hidden;
+}
+
+.register .privacy-option {
+  font-family: 'IBMPlexSerif';
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.875rem 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  border-radius: 0;
+}
+
+.register .privacy-option.selected {
+  background: var(--warning);
+  color: black;
+  font-weight: 600;
+}
+
+.register .privacy-option input[type='radio'] {
+  display: none;
+}
+
+/* --- Avatar --- */
+
+.register .avatar-input {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+  margin: 0 auto;
+}
+
+.register .avatar-input label {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  cursor: pointer;
+}
+
+.register .avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--redFont);
+  transition: 0.3s ease;
+}
+
+.register .avatar-input label:hover .avatar-img {
+  opacity: 0.8;
+}
+
+.register .avatar-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.25rem 0;
+  border-bottom-left-radius: 50%;
+  border-bottom-right-radius: 50%;
+  opacity: 0;
+  transition: 0.3s ease;
+}
+
+.register .avatar-input label:hover .avatar-overlay {
+  opacity: 1;
+}
+
+/* --- Buttons --- */
+
+.register .buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.25rem;
+  gap: 0.75rem;
+}
+
+.register .buttons p {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.register .buttons button {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: var(--warning);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.register .loginIntra {
+  margin-top: 0.75rem;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: var(--Intra-btn);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+}
+
+.register .intraLogo {
+  width: 1.5625rem;
+  height: 1.5625rem;
+  flex-shrink: 0;
+}
+
+/* --- Error --- */
+
+.register .error {
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-top: 0.3125rem;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  width: 100%;
+  line-height: 1.4;
+}
+
+.input-readonly {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--input-disabled-bg, #f0f0f0);
+}
+
+/* --- Tablet and up (≥ 480px) --- */
+
+@media (min-width: 480px) {
+  .register {
+    padding: 2rem 1.875rem;
+  }
+
+  .register h2 {
+    font-size: 1.75rem;
+  }
+
+  .register .input-row {
+    flex-direction: row;
+    gap: 1.25rem;
+  }
+
+  .register .input-row .input-group {
+    margin: 1.25rem 0 0 0;
+  }
+
+  .register .buttons p {
+    font-size: 0.9375rem;
+  }
+}
+
+/* --- Desktop (≥ 768px) --- */
+
+@media (min-width: 768px) {
+  .register {
+    padding: 2.5rem;
+    max-width: 600px;
+  }
+
+  .register h2 {
+    font-size: 2rem;
+    margin-bottom: 1.5625rem;
+  }
+
+  .register .input-group input {
+    font-size: 1.125rem;
+  }
+
+  .register .input-group label {
+    font-size: 1rem;
+  }
+
+  .register .gender-option {
+    font-size: 1rem;
+  }
+
+  .register .privacy-option {
+    font-size: 1rem;
+  }
+
+  .register .buttons button {
+    font-size: 1.125rem;
+  }
+
+  .register .loginIntra {
+    font-size: 1.125rem;
+    margin-top: 1.25rem;
+  }
+}
+
+
+/* ========================
+   VERIFY PAGE (untouched)
+======================== */
+
+/* ========================
+   VERIFY PAGE
+======================== */
+
+.verify {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--card-bg);
+  border-radius: 15px;
+  padding: 1.5rem 1.25rem;
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+}
+
+.verify .otp-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.verify .otp-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: var(--text);
+  text-align: center;
+}
+
+.verify .subtitle {
+  font-size: 0.875rem;
+  color: var(--subText);
+  text-align: center;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.verify .email {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 0.375rem 0 1.5rem 0;
+  text-align: center;
+  word-break: break-all;
+}
+
+.verify .otp-container {
+  display: flex;
+  gap: 0.625rem;
+  margin-top: 0.625rem;
+  justify-content: center;
+}
+
+.verify .otp-input {
+  width: 3rem;
+  height: 3rem;
+  text-align: center;
+  font-size: 1.125rem;
+  border: 1px solid var(--input-border);
+  border-radius: 50%;
+  color: var(--text);
+  outline: none;
+  transition: 0.2s;
+  /* background: var(--inputField); */
+  box-sizing: border-box;
+}
+
+.verify .otp-input:focus {
+  border-color: var(--border);
+}
+
+.verify .error.errOTP {
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  text-align: center;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  width: 100%;
+}
+
+.verify .expires-text {
+  font-size: 0.75rem;
+  color: var(--subText);
+  margin: 0.75rem 0 1.5rem 0;
+  text-align: center;
+}
+
+.verify .verify-btn {
+  background-color: var(--warning);
+  outline: none;
+  border: none;
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 15px;
+  margin-bottom: 0.625rem;
+  color: white;
+  transition: background-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.verify .resend-txt {
+  color: var(--subText);
+  font-size: 0.875rem;
+  text-align: center;
+  margin: 0;
+}
+
+.verify .resend-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+.verify .resend-btn:hover:not(:disabled) {
+  color: #ff99ff;
+}
+
+.verify .resend-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* --- Tablet and up (≥ 480px) --- */
+
+@media (min-width: 480px) {
+  .verify {
+    padding: 2rem 1.875rem;
+  }
+
+  .verify .otp-title {
+    font-size: 1.75rem;
+  }
+
+  .verify .otp-input {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.25rem;
+  }
+
+  .verify .verify-btn {
+    width: 70%;
+  }
+
+  .verify .subtitle {
+    font-size: 0.9375rem;
+  }
+}
+
+/* --- Desktop (≥ 768px) --- */
+
+@media (min-width: 768px) {
+  .verify {
+    padding: 2.5rem;
+  }
+
+  .verify .otp-title {
+    font-size: 2rem;
+    margin-bottom: 1.5625rem;
+  }
+
+  .verify .otp-input {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.25rem;
+  }
+
+  .verify .email {
+    font-size: 1rem;
+  }
+
+  .verify .verify-btn {
+    font-size: 1.125rem;
+    width: 70%;
+  }
+
+  .verify .resend-txt,
+  .verify .resend-btn {
+    font-size: 0.9375rem;
+  }
+}

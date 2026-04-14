@@ -1,0 +1,31 @@
+.sidebar{
+  width: 250px;
+  height: 100vh;
+  background-color: #333;
+  color: #fff;
+  padding: 20px;
+}
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  background-color: black;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #fff;
+}
+
+.sidebar-link-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.sidebar-link-text {
+  font-weight: 500;
+}
