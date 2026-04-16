@@ -26,14 +26,14 @@ const handleSubmit = async (e) => {
   try {
     const res = await loginIntraAPI(data)
     const body = res.data.Intra
-    console.log(body);
+    console.log(res);
     
 
-    // if (Object.keys(body).length === 0) {
-    //   // Empty body — existing user, session cookie set
-    //   navigate('/')
-    //   return
-    // }
+    if (body.length >= 0) {
+      // Empty body — existing user, session cookie set
+      navigate('/')
+      return
+    }
 
     // Has prefilled data — new user, JWT cookie set
     navigate('/register', {

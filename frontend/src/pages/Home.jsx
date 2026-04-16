@@ -1,16 +1,12 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { meAPI } from '../api/auth.js'
+import { meAPI, logoutAPI } from '../api/auth.js'
 
 
 export const Home = () => {
-  // const navigate = useNavigate()
-  // if(!token) {
-  //   navigate('/login')
-  // }
   const check = async () => {
     try {
-      const res = await meAPI()
+      const res = await logoutAPI()
       console.log(res)
     } catch (error) {
       console.log(error)
@@ -21,7 +17,7 @@ export const Home = () => {
       <div>
         <h1>Home</h1>
         <button type="submit" onClick={() => check()}>
-          check cookie
+          LOG OUT
         </button>
       </div>
     </>

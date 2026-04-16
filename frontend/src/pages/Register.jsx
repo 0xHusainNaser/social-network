@@ -18,8 +18,6 @@ export const Register = () => {
   const fromIntra = location.state?.fromIntra || false
   const intra = location.state?.intra || {}
 
-  console.log('LOCATION STATE:', location.state)
-
   const navigate = useNavigate()
 
   const [errMsg, setErrMsg] = useState({ field: '', msg: '' })
@@ -53,9 +51,8 @@ export const Register = () => {
 
     try {
       if (fromIntra) {
-        const response = await registerIntraAPI({"username" : data.username})
-        console.log('Intra registration successful:', response)
-        return
+        const res = registerIntraAPI({"username" : data.username})
+        navigate('/login/intra')
       } else {
         const response = await registerAPI(formData)
         console.log('Registration successful:', response)
@@ -64,7 +61,7 @@ export const Register = () => {
         })
       }
     } catch (error) {
-      console.error('Registration failed:', error.response.data)
+      console.error(error.response)
       if (error.response.data.Register === 'Invalid Request Input') {
         setErrMsg({
           field: 'existUser',
@@ -303,7 +300,7 @@ export const Register = () => {
               )}
             </div>
           )}
-          {step === 3 && (
+          {!fromIntra && step === 3 && (
             <div className="step3">
               {/* Avatar */}
               <div className="avatar-input">
@@ -404,7 +401,7 @@ export const Register = () => {
                 Back
               </button>
             )}
-            {step < 3 && (
+            { ((fromIntra && step < 2) || (!fromIntra && step < 3)) && (
               <>
                 <button
                   type="button"
@@ -415,7 +412,7 @@ export const Register = () => {
                 </button>
               </>
             )}
-            {step === 3 && <button type="submit">Register</button>}
+            {((fromIntra && step === 2) || step === 3) && <button type="submit">Register</button>}
           </div>
           {step === 1 && !fromIntra && (
             <button
