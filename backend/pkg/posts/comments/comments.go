@@ -8,7 +8,7 @@ import (
 const path = "Comments"
 
 func CommentsHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
+	if r.Method == http.MethodPut {
 		handleGet(w, r)
 		return
 	} else if r.Method == http.MethodPost {

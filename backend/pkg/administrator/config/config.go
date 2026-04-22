@@ -25,7 +25,7 @@ func ConfigHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodPut:
 		handelGet(w, r)
 	case http.MethodPatch:
 		handelPatch(w, r)

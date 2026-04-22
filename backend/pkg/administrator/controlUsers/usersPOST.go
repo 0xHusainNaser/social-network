@@ -16,7 +16,7 @@ import (
 		"expiry":"2026-02-26T15:04:05Z"
 	}
 */
-func handlePut(w http.ResponseWriter, r *http.Request) {
+func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		UserID int        `json:"userId"`
 		Expiry *time.Time `json:"expiry"`

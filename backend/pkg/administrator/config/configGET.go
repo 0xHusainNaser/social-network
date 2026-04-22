@@ -37,7 +37,7 @@ func handelGet(w http.ResponseWriter, r *http.Request) {
 //
 // returns -1 if an error occurs
 func ttoi(t string) int {
-	parts := strings.Split(global.LogsLifeSpan, " ")
+	parts := strings.Split(t, " ")
 	if len(parts) != 2 {
 		err := errors.New("invalid logsLifeSpan internally")
 		log.Printf("error %s:{ cnf1 } - %v", path, err)

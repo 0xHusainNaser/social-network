@@ -8,7 +8,7 @@ import (
 const path = "Profile"
 
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
+	if r.Method == http.MethodPut {
 		handleGet(w, r)
 	} else if r.Method == http.MethodPatch {
 		handlePatch(w, r)

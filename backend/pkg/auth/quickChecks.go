@@ -34,7 +34,7 @@ func QuickChecksHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 	}
 
-	if r.Method != http.MethodGet {
+	if r.Method != http.MethodPut {
 		responses.InvalidMethod(w, global.Register)
 		return
 	}
@@ -53,7 +53,7 @@ func QuickChecksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if request.Email != "" {
-		result["email"]	= queries.EmailExists(request.Email)
+		result["email"] = queries.EmailExists(request.Email)
 	}
 
 	responses.SuccussFetch(w, result, path)

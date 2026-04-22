@@ -21,7 +21,7 @@ const path = "AdminImages"
 //
 // info: this is not for normal use.
 func HandlerAdminImages(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
+	if r.Method != http.MethodPut {
 		responses.InvalidMethod(w, path)
 		return
 	}
@@ -48,22 +48,21 @@ func HandlerAdminImages(w http.ResponseWriter, r *http.Request) {
 
 	entries, err := os.ReadDir("uploads")
 	if err != nil {
-		responses.InternalError(w,err,path)
+		responses.InternalError(w, err, path)
 		return
 	}
-	
+
 	isValid := false
 	for _, entry := range entries {
 		if entry.Name() == request.ImageID {
 			isValid = true
 			break
 		}
-	} 
+	}
 	if !isValid {
-		responses.InvalidRequest(w,path)
+		responses.InvalidRequest(w, path)
 		return
 	}
 
 	http.ServeFile(w, r, "uploads/"+request.ImageID)
 }
-

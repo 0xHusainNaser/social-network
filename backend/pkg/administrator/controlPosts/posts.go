@@ -28,7 +28,7 @@ func ControlPostsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodPut:
 		handleGet(w, r)
 	case http.MethodPatch:
 		handlePatch(w, r)

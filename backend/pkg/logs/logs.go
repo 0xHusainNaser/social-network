@@ -9,7 +9,7 @@ const path = "Logs"
 
 func HandlerLogs(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodPut:
 		handleGet(w, r)
 	default:
 		responses.InvalidMethod(w, path)

@@ -22,14 +22,14 @@ func ControlUsersHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodPut:
 		handleGet(w, r)
 	case http.MethodPatch:
 		handlePatch(w, r)
 	case http.MethodDelete:
 		handleDelete(w, r)
-	case http.MethodPut:
-		handlePut(w, r)
+	case http.MethodPost:
+		handlePost(w, r)
 	default:
 		responses.InvalidMethod(w, path)
 	}

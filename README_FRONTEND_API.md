@@ -1,13 +1,13 @@
 # Social Network Backend API (Frontend Guide)
 
 Base URL: `http://localhost:9090`
-Last synced with backend code: `2026-03-24`
+Last synced with backend code: `2026-04-22`
 
 ## Global Rules
 
 - Protected routes require `session` cookie.
 - Frontend must send cookies: `credentials: "include"`.
-- Many `GET` handlers parse JSON bodies. Send at least `{}` where required.
+- Many `PUT` handlers parse JSON bodies. Send at least `{}` where required. (`PUT` means `GET`)
 - Auth middleware behavior on protected routes:
   - `401` invalid/missing session cookie
   - `429` rate-limited (per user)
@@ -107,7 +107,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Profile
 
-### `GET /api/profile`
+### `PUT /api/profile`
 
 - Body:
 
@@ -165,7 +165,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Follows
 
-### `GET /api/follows`
+### `PUT /api/follows`
 
 - Body:
 
@@ -217,7 +217,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Blocks
 
-### `GET /api/blocks`
+### `PUT /api/blocks`
 
 - No body required.
 - Returns both `blocking` and `blockers`.
@@ -256,7 +256,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Notifications
 
-### `GET /api/notifications`
+### `PUT /api/notifications`
 
 - No body required.
 - Success response:
@@ -316,7 +316,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Groups
 
-### `GET /api/groups`
+### `PUT /api/groups`
 
 - Body options:
 
@@ -380,7 +380,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Group Members
 
-### `GET /api/members`
+### `PUT /api/members`
 
 - Member in group:
 
@@ -451,7 +451,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Group Chats
 
-### `GET /api/chats`
+### `PUT /api/chats`
 
 - Single message:
 
@@ -502,7 +502,7 @@ Last synced with backend code: `2026-03-24`
   - group `owner|admin`, or
   - sender within configured delete window (`global.TimeToDeleteMessage`)
 
-### `GET /api/chats/images`
+### `PUT /api/chats/images`
 
 - Body:
 
@@ -515,7 +515,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Events
 
-### `GET /api/events`
+### `PUT /api/events`
 
 - By event:
 
@@ -584,7 +584,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Event Interactions
 
-### `GET /api/events/interactions`
+### `PUT /api/events/interactions`
 
 - Body:
 
@@ -620,7 +620,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Direct Messages
 
-### `GET /api/dms`
+### `PUT /api/dms`
 
 - Single message:
 
@@ -684,7 +684,7 @@ Last synced with backend code: `2026-03-24`
 
 - Sender only, within delete window.
 
-### `GET /api/dms/images`
+### `PUT /api/dms/images`
 
 - Body:
 
@@ -697,7 +697,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Posts
 
-### `GET /api/posts`
+### `PUT /api/posts`
 
 - All visible feed:
 
@@ -801,7 +801,7 @@ Last synced with backend code: `2026-03-24`
 - Non-group post: author only.
 - Group post: author or group `owner|admin`.
 
-### `GET /api/posts/images`
+### `PUT /api/posts/images`
 
 - Body:
 
@@ -814,7 +814,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Comments
 
-### `GET /api/comments`
+### `PUT /api/comments`
 
 - Body:
 
@@ -873,7 +873,7 @@ Last synced with backend code: `2026-03-24`
 - Non-group post: comment author or post author.
 - Group post: comment author, post author, or group `owner|admin`.
 
-### `GET /api/comments/images`
+### `PUT /api/comments/images`
 
 - Body:
 
@@ -885,7 +885,7 @@ Last synced with backend code: `2026-03-24`
 
 ## Reactions
 
-### `GET /api/reactions`
+### `PUT /api/reactions`
 
 - Post:
 
@@ -956,10 +956,10 @@ Last synced with backend code: `2026-03-24`
 
 ## WebSocket
 
-### `GET /api/ws`
+### `PUT /api/ws`
 
 - Auth via session cookie.
-- Successful `GET` upgrades the connection to WebSocket, so there is no normal JSON response body.
+- Successful `PUT` upgrades the connection to WebSocket, so there is no normal JSON response body.
 - Server message shape after upgrade:
 
 ```json
@@ -975,7 +975,7 @@ Last synced with backend code: `2026-03-24`
 All admin routes are protected. Most are role-gated inside handlers.
 The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `administrator/users` package is not wired in `routes.go`).
 
-### `GET /api/admin/reports`
+### `PUT /api/admin/reports`
 
 - Body:
 
@@ -1002,7 +1002,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - List reads return the same object shape inside an array.
 
-### `GET /api/admin/maintenance`
+### `PUT /api/admin/maintenance`
 
 - Any authenticated user can query when maintenance middleware allows request.
 - Response includes current mode.
@@ -1026,7 +1026,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Owner only.
 
-### `GET /api/admin/messages`
+### `PUT /api/admin/messages`
 
 - Body:
 
@@ -1077,7 +1077,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 }
 ```
 
-### `GET /api/admin/images`
+### `PUT /api/admin/images`
 
 - Body:
 
@@ -1088,7 +1088,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 - Admin only.
 - Success response: raw image bytes with normal file response headers, not JSON.
 
-### `GET /api/admin/logs`
+### `PUT /api/admin/logs`
 
 - Body:
 
@@ -1105,7 +1105,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
     "logId": 1,
     "level": "INFO",
     "userId": 1,
-    "method": "GET",
+    "method": "PUT",
     "url": "/api/posts",
     "headers": "{}",
     "body": "{}",
@@ -1122,7 +1122,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Requires role not equal to plain `user`.
 
-#### `GET`
+#### `PUT`
 
 - Body:
 
@@ -1179,7 +1179,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 - Cannot target owner.
 - Admin cannot assign `owner` or `admin`.
 
-#### `PUT` (ban/unban toggle)
+#### `POST` (ban/unban toggle)
 
 - Body:
 
@@ -1206,7 +1206,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Requires role not `user`.
 
-#### `GET`
+#### `PUT`
 
 - Body:
 
@@ -1274,7 +1274,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Requires role not `user`.
 
-#### `GET`
+#### `PUT`
 
 - Body:
 
@@ -1327,7 +1327,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 ### `/api/admin/config` (admin+)
 
-#### `GET`
+#### `PUT`
 
 - No body required.
 - Returns:

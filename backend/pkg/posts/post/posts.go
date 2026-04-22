@@ -10,7 +10,7 @@ const path = "Posts"
 func PostsHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodPut:
 		handleGet(w, r)
 		return
 	case http.MethodPost:

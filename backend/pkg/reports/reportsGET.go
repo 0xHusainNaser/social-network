@@ -27,7 +27,7 @@ var moderatorTypes = []string{
 //		"reportId":1
 //	}
 func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
+	if r.Method != http.MethodPut {
 		responses.InvalidMethod(w, path)
 		return
 	}
@@ -66,7 +66,7 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 			responses.DBError(w, err, path)
 			return
 		}
-		
+
 		if !middleware.IsAdmin(session.UserID) && !slices.Contains(moderatorTypes, report.ObjectType) {
 			responses.Forbidden(w, path)
 			return

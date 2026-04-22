@@ -9,7 +9,7 @@ const path = "Notifications"
 
 func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodPut:
 		handleGet(w, r)
 	case http.MethodPost:
 		handlePost(w, r)

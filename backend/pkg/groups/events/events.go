@@ -9,15 +9,15 @@ const path = "Events"
 
 func HandlerEvents(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
-	case http.MethodGet:
-		handleGet(w,r)
+	case http.MethodPut:
+		handleGet(w, r)
 	case http.MethodPost:
-		handlePost(w,r)
+		handlePost(w, r)
 	case http.MethodPatch:
-		handelPatch(w,r)
+		handelPatch(w, r)
 	case http.MethodDelete:
-		handleDelete(w,r)
+		handleDelete(w, r)
 	default:
-		responses.InvalidMethod(w,path)
+		responses.InvalidMethod(w, path)
 	}
 }
