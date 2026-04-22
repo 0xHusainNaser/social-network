@@ -22,12 +22,12 @@ const ErrorNotFound = () => {
                   id="not_found_water_1_"
                   gradientUnits="userSpaceOnUse"
                   x1={500}
-                  y1={354}
+                  y1={310}
                   x2={500}
                   y2="200.667"
                 >
-                  <stop offset={0} stopColor="#1A191C" />
-                  <stop offset={1} stopColor="#607e93" />
+                  <stop offset={0} stopColor="#54545400" />
+                  <stop offset={1} stopColor="#607e9300" />
                 </linearGradient>
                 <path
                   id="not_found_water"
@@ -903,7 +903,7 @@ const ErrorNotFound = () => {
                 />
               </g>
               <g id="not_found_train">
-                <path fill="#000" d="M344.5 248.5h507.2v37.8H344.5z" />
+                <path fill="#0d0d0e" d="M344.5 248.5h507.2v37.8H344.5z" />
                 <g id="not_found_wheels">
                   <circle
                     className="not_found_st6"
@@ -1084,9 +1084,8 @@ const StyledWrapper = styled.div`
   }
 
   .not_found_svg {
-    width: 100%;
-    height: auto;
-    display: block;
+    width: 100vw;
+    height: 90vh;
   }
 
   @keyframes not_found_pulse {
@@ -1101,28 +1100,36 @@ const StyledWrapper = styled.div`
 
   /* SVG animations - with not_found prefix */
   .not_found_st0 {
-    fill: #1A191C;
+    fill: none;
   }
   .not_found_st2 {
-    fill: #bd9400;
+    fill: #535252;
   }
   .not_found_st3 {
-    fill: #F0BB00;
+    fill: #5B5B5A;
   }
   .not_found_st4,
   .not_found_st6 {
     fill: #1A191C;
-    stroke: #1A191C;
+    stroke: #BABABA;
     stroke-miterlimit: 10;
   }
   .not_found_st6 {
-    stroke: #242424;
+    stroke: #767676;
     stroke-width: 2;
+    }
+  
+  .not_found_st8 {
+  stroke: #aaaaaa;
   }
+
+  .not_found_st8.not_found_st10 {
+  stroke: #BABABA;
+  }
+
   .not_found_st7,
-  .not_found_st8,
   .not_found_st9 {
-    stroke: #8f8f8f;
+    stroke: #262626;
     stroke-miterlimit: 10;
   }
   .not_found_st7 {
@@ -1132,7 +1139,7 @@ const StyledWrapper = styled.div`
   }
   .not_found_st8,
   .not_found_st9 {
-    fill: #1A191C;
+    fill: #100f11;
   }
   .not_found_st9 {
     fill: none;
@@ -1187,7 +1194,7 @@ const StyledWrapper = styled.div`
       transform: translateX(0);
     }
     to {
-      transform: translateX(1000px);
+      transform: translateX(1200px);
     }
   }
 
