@@ -63,3 +63,17 @@ export const logoutAPI = () => {
     withCredentials:true
   })
 }
+
+export const userAvatar = async (data) => {
+  const res = await fetch(`${API_URL}/profile`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+  // console.log(await res.json());
+  
+  return await res.blob();
+};
