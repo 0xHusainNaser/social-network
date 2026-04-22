@@ -7,6 +7,7 @@ import { VerifyEmail } from './pages/VerifyEmail'
 import { ProtectedRoute } from './components/ProtectedRoute.jsx'
 import { Layout } from './components/Layout'
 import { LoginIntra } from './pages/LoginIntra.jsx'
+import ErrorNotFound from './pages/errors.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -19,7 +20,7 @@ function App() {
       <Route path="/login/intra" element={<LoginIntra />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyEmail />} />
-
+      <Route path="/error" element={<ErrorNotFound />} />
       {/* ✅ With sidebar */}
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
