@@ -5,8 +5,8 @@ import './css/Sidebar.css'
 export const Sidebar = () => {
   const links = [
     { to: '/', text: 'Home', icon: `${HomeIcon}` },
-    { to: '/', text: 'Home', icon: `${HomeIcon}` },
-    { to: '/', text: 'Home', icon: `${HomeIcon}` },
+    { to: '/login', text: 'login', icon: `${HomeIcon}` },
+    { to: '/register', text: 'register', icon: `${HomeIcon}` },
     // Add more links here
   ]
 

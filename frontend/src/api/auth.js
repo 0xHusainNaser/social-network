@@ -13,17 +13,27 @@ export const loginAPI = (formData) =>
 export const registerAPI = (formData) =>
   axios.post(`${API_URL}/register`, formData)
 
+export const isTakenAPI = (data) => 
+  axios.post(`${API_URL}/register/check`, data);
+
+
 export const verifyOTP = (data) => axios.post(`${API_URL}/verify`, data)
 
 export const resendEmailOTP = (data) => axios.post(`${API_URL}/resend`, data)
 
 export const meAPI = async (data) => {
-  const response = await axios.get(`${API_URL}/profile`, data, {
-    withCredentials: true
-  })
+  const res = await fetch(`${API_URL}/profile`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
 
-  return response.data
-}
+  return await res.json();
+};
+
 // INTRA LOGIN
 export const loginIntraAPI = (formData) =>
   axios.post(`${API_URL}/login/intra`, formData, {

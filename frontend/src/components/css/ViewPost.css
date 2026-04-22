@@ -1,0 +1,22 @@
+.posts-containers{
+  background-color: #313131;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.post-card{
+  background-color: #555454;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.post-date{
+  font-size: 12px;
+  color: #9b9b9b;
+}
+.post-body{
+  font-size: 16px;
+  color: #ffffff;
+
+}
