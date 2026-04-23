@@ -45,7 +45,7 @@ const handleSubmit = async (e) => {
 
 
   } catch (err) {
-    setErrMsg(err.response?.data?.message || 'Invalid username or password')
+    setErrMsg('Invalid username/email or password')
   }
 }
   const handleChanges = (e) => {

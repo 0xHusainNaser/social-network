@@ -1,0 +1,142 @@
+:root {
+  --create-post-card: #313131;
+}
+
+.create-post-card {
+  display: flex;
+  gap: 10px;
+  background-color: var(--create-post-card);
+  width: 100%;
+  /* border-bottom-left-radius: 10px ;
+  border-bottom-right-radius: 10px; */
+  border-radius: 0 0 10px 10px;
+}
+
+.create-post-card .create-post-pfp {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin: 10px;
+  margin-right: 0;
+}
+
+.create-post-card div {
+  /* background-color: var(--create-post-card); */
+  width: 100%;
+}
+.create-post-card div .content {
+  border: unset;
+  padding: 5px 0 5px 0;
+  width: 100%;
+  background-color: var(--create-post-card);
+  resize: none;
+  overflow: hidden;
+}
+.create-post-card div .content:focus {
+  box-shadow: none;
+}
+
+.create-post-card div .submit-post-div {
+  /* background-color: antiquewhite; */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 30px;
+  padding: 10px;
+  /* border-top: 1px solid black; */
+  border-radius: 10px;
+}
+
+.create-post-card div .submit-post-div label {
+  /* background-color: rgb(40, 15, 138); */
+  margin: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.create-post-card div .submit-post-div label:hover {
+  background-color: blue;
+}
+
+.create-post-card div .submit-post-div label img {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+}
+.create-post-card div .submit-post-div button {
+  --color: var(--warning);
+  background-color: var(--create-post-card);
+
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px 22px; /* 👈 makes it pill-shaped */
+  height: 2.6em;
+
+  overflow: hidden;
+  cursor: pointer;
+
+  font-size: 15px;
+  z-index: 1;
+
+  color: var(--color);
+  border: 2px solid var(--color);
+
+  border-radius: 999px; /* 👈 FULL pill */
+
+  position: relative;
+  text-align: center;
+
+  transition: color 0.3s ease;
+}
+.create-post-card div .submit-post-div button::before {
+  content: '';
+  position: absolute;
+
+  background: var(--color);
+  width: 180px;
+  height: 220px;
+
+  z-index: -1;
+  border-radius: 50%;
+
+  top: 100%;
+  left: 100%;
+
+  transition: 0.3s all ease;
+}
+.create-post-card div .submit-post-div button:hover {
+  color: #000; /* better contrast with yellow */
+}
+
+.create-post-card div .submit-post-div button:hover::before {
+  top: -30px;
+  left: -30px;
+}
+
+/* IMAGE */
+.image-box {
+  position: relative;
+  display: inline-block; /* shrink-wraps to the image size */
+}
+
+.image-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* crops to fill without stretching */
+  display: block;
+  border-radius: 8px;
+}
+
+.image-box button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
