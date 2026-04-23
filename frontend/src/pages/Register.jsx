@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { registerAPI, registerIntraAPI } from '../api/auth'
+import { registerAPI, registerIntraAPI, isTakenAPI } from '../api/auth'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   isValidUsername,
@@ -145,6 +145,19 @@ export const Register = () => {
 
     return false
   }
+  // const isIdentifierTaken = async (e) =>{
+  //   const name = e.target.name
+  //   const value = e.target.value
+  //   const identifier = {[name]:value}
+
+  //   try {
+  //     const res = await isTakenAPI(identifier)
+  //     console.log(res);
+      
+  //   }catch(err){
+  //     console.error(err)
+  //   }
+  // }
   useEffect(() => {
     if (fromIntra && Object.keys(intra).length > 0) {
       setData((prev) => ({
@@ -172,6 +185,7 @@ export const Register = () => {
                   required
                   placeholder=" "
                   onChange={handleInputsChange}
+                  // onBlur={isIdentifierTaken}
                   value={data.username}
                 />
                 <label htmlFor="username">Username</label>
@@ -188,6 +202,7 @@ export const Register = () => {
                   placeholder=" "
                   value={data.email}
                   onChange={handleInputsChange}
+                  // onBlur={isIdentifierTaken}
                   readOnly={fromIntra}
                   className={fromIntra ? 'input-readonly' : ''}
                 />
