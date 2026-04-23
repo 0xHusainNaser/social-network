@@ -21,7 +21,7 @@ function App() {
       <Route path="/login/intra" element={<LoginIntra />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyEmail />} />
-      <Route path="/error" element={<ErrorNotFound />} />
+      <Route path="/error" element={<ErrorNotFound statusCode={404} message={"Page Not Found."} />} />
       {/* ✅ With sidebar */}
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />

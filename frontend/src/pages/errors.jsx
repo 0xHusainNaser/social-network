@@ -1,7 +1,14 @@
 import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 
-const ErrorNotFound = () => {
+const ErrorNotFound = ({ statusCode, message }) => {
+  const navigate = useNavigate()
+  const delayBtn = () => {
+    setTimeout(() => {
+      navigate("/")
+    }, 1000)
+  }
   return (
     <StyledWrapper>
       <div className="not_found_body">
@@ -1004,14 +1011,14 @@ const ErrorNotFound = () => {
                       className="not_found_st8 not_found_st10"
                       fontSize={21}
                     >
-                      404
+                      {statusCode}
                     </text>
                     <text
                       transform="translate(659.5 213.994)"
                       className="not_found_st8 not_found_st10"
                       fontSize="24.025"
                     >
-                      Page not found.
+                      {message}
                     </text>
                   </g>
                   <g id="not_found_ladders">
@@ -1061,11 +1068,22 @@ const ErrorNotFound = () => {
           </div>
         </div>
       </div>
+      <div onClick={delayBtn} className="back-home-btn">
+        <button className="">Back Home</button>
+      </div>
     </StyledWrapper>
   );
 };
 
 const StyledWrapper = styled.div`
+  .back-home-btn{
+    display:flex;
+    justify-content:center;
+  }
+  .back-home-btn button{
+    cursor: pointer;
+    padding : 6px 12px;
+  }
   .not_found_body {
     min-height: 100%;
     width: 100%;
@@ -1106,25 +1124,25 @@ const StyledWrapper = styled.div`
     fill: #535252;
   }
   .not_found_st3 {
-    fill: #5B5B5A;
+    fill: #5b5b5a;
   }
   .not_found_st4,
   .not_found_st6 {
-    fill: #1A191C;
-    stroke: #BABABA;
+    fill: #1a191c;
+    stroke: #bababa;
     stroke-miterlimit: 10;
   }
   .not_found_st6 {
     stroke: #767676;
     stroke-width: 2;
-    }
-  
+  }
+
   .not_found_st8 {
-  stroke: #aaaaaa;
+    stroke: #aaaaaa;
   }
 
   .not_found_st8.not_found_st10 {
-  stroke: #BABABA;
+    stroke: #bababa;
   }
 
   .not_found_st7,
