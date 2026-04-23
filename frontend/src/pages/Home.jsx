@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { meAPI, logoutAPI } from '../api/auth.js'
-import { CreatePost } from '../components/CreatePost.jsx'
-import { ViewPost } from '../components/ViewPost.jsx'
+import { PagePosts } from '../components/PagePosts.jsx'
+
 import './css/Home.css'
 
 export const Home = () => {
@@ -17,8 +17,7 @@ export const Home = () => {
   return (
     <>
       <div id='home'>
-        <CreatePost />
-        <ViewPost/>
+        <PagePosts />
         <button type="submit" onClick={() => check()}>
           LOG OUT
         </button>

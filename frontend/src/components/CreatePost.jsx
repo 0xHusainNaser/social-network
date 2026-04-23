@@ -2,9 +2,10 @@ import './css/CreatePost.css'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import imgUp from '../assets/icons/img-upload.svg'
 import { useState, useRef } from 'react'
-import { createPostsAPI } from '../api/post'
+import { createPostsAPI, viewPostsAPI } from '../api/post'
+import { enrichPosts } from '../utils/helpers'
 
-export const CreatePost = () => {
+export const CreatePost = ({posts, setPosts}) => {
   const [image, setImage] = useState(null)
   const textareaRef = useRef(null)
   const [data, setData] = useState({
@@ -36,14 +37,14 @@ export const CreatePost = () => {
   }
   const handleSubmit = async (e) => {
     e.preventDefault()
-
+    setImage(null)
     const formData = new FormData()
     Object.keys(data).forEach((key) => {
       formData.append(key, data[key])
     })
 
     try {
-      await createPostsAPI(formData)
+     const res =  await createPostsAPI(formData)
       setData({
         header: 'header is here',
         body: '',
@@ -52,8 +53,19 @@ export const CreatePost = () => {
         selected_users: '',
         image: ''
       })
+      console.log("create:",res.data);
+      // const id = new FormData()
+      // id.append("postId", res.data.Posts)
+      // console.log(id);
+      
+      const get = await viewPostsAPI({postId: res.data.Posts})
+      // console.log(get.data);
+      const newPost = [get.data.Posts, ...posts]
+      const enriched = await enrichPosts(newPost)
+      setPosts(enriched)
+      
     } catch (error) {
-      console.error(error)
+      console.error(error.response)
     }
   }
   const handleInputsChange = (e) => {
@@ -115,7 +127,7 @@ export const CreatePost = () => {
             style={{ display: 'none' }}
             accept="image/*"
             name="image"
-            value={data.image}
+            // value={data.image}
             onChange={(e) => {
               handleImageChange(e)
               handleInputsChange(e)

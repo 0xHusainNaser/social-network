@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-func InsertPost(post global.CreatePost) error {
+func InsertPost(post global.CreatePost) (sql.Result,error) {
 
 	groupValue := sql.NullInt64{Valid: false}
 	if post.GroupID != 0 {
@@ -28,18 +28,18 @@ func InsertPost(post global.CreatePost) error {
 		post.Privacy,
 	)
 	if err != nil {
-		return err
+		return nil,err
 	}
 	if len(post.SelectedUsersID) != 0 {
 		postId, err := res.LastInsertId()
 		if err != nil {
-			return err
+			return nil,err
 		}
 		if err = InsertAllowedUsers(int(postId), post.SelectedUsersID); err != nil {
-			return err
+			return nil,err
 		}
 	}
-	return nil
+	return res,nil
 }
 
 func InsertAllowedUsers(postId int, usersIds []int) error {

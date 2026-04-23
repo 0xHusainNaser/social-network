@@ -1,50 +1,29 @@
 import { useEffect, useState } from 'react'
 import { meAPI, userAvatar } from '../api/auth'
 import { ImageFromBytes } from './ImageFromBytes'
-import { viewAllPostsAPI, deletePostAPI, getPostImageAPI } from '../api/post'
-import { formatTimeAgo } from '../utils/helpers'
+import { viewPostsAPI, deletePostAPI, getPostImageAPI } from '../api/post'
+import { formatTimeAgo, enrichPosts } from '../utils/helpers'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import './css/ViewPost.css'
-export const ViewPost = () => {
-  const [posts, setPosts] = useState([])
+export const ViewPost = ({posts, setPosts}) => {
   useEffect(() => {
     fetchPosts()
   }, [])
   const fetchPosts = async () => {
-    const res = await viewAllPostsAPI()
-    console.log(res)
+    
+    const res = await viewPostsAPI()
+    // console.log(res.data.Posts)
 
-    const enrichedPosts = await Promise.all(
-      res.data.Posts.map(async (post) => {
-        let image = null
-        let user = null
-        let userImage = null
 
-        if (post.HasImage) {
-          image = await getPostImageAPI(post.ID)
-          // console.log("image");
-          // console.log(image);
-          
-        }
-
-        if (post.UserID) {
-          user = await meAPI({ userId: post.UserID, avatar: false })
-          // console.log(user)
-        }
-        if (user.Profile.HasAvatar){
-          userImage = await userAvatar({ userId: post.UserID, avatar: true })
-          console.log(userImage)
-        }
-
-        return { ...post, image, user, userImage }
-      })
-    )
-
-    setPosts(enrichedPosts)
+    const enriched = await enrichPosts(res.data.Posts)
+    setPosts(enriched)
+    
+    // console.log("posts:",enrichPosts);
   }
   const deletePost = async (postId) => {
     try {
       const res = await deletePostAPI(postId)
+      setPosts(posts.filter(post =>post.ID !== postId))
       console.log(res)
     } catch (error) {
       console.error(error)
@@ -58,7 +37,7 @@ export const ViewPost = () => {
       console.error(error)
     }
   }
-
+  
   return (
     <>
       <div className="posts-containers">
@@ -69,7 +48,7 @@ export const ViewPost = () => {
               <p className="post-username">{post?.user?.Profile?.Username}</p>
             </div>
             <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
-            <p className="post-date">{post.CreatedAt}</p>
+            {/* <p className="post-date">{post.CreatedAt}</p> */}
             <p className="post-body">{post.Body}</p>
             {post.image && <ImageFromBytes bytes={post.image} />}
             <button onClick={() => deletePost(post.ID)}>Delete Post</button>

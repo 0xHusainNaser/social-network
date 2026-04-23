@@ -85,10 +85,17 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = queries.InsertPost(createPost); err != nil {
+	res,err := queries.InsertPost(createPost)
+	if err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
 
-	responses.SuccussCreated(w, path)
+	id, err := res.LastInsertId()
+	if err != nil {
+		responses.DBError(w,err,path)
+		return
+	}
+
+	responses.SuccussFetch(w,id ,path)
 }
