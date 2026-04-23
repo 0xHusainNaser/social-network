@@ -9,13 +9,18 @@ export default defineConfig(({ mode }) => {
   const BASE_URL = 'http://localhost:9090' 
 
   return {
+    plugins: [react()],
     server: {
       proxy: {
         '/api': {
-          target: BASE_URL, //backend url
+          target: BASE_URL,
           changeOrigin: true,
-        }
-      }
-    }
+        },
+      },
+      watch: {
+        usePolling: true,
+        interval: 100,
+      },
+    },
   }
 })
