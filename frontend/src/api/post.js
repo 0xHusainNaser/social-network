@@ -9,11 +9,11 @@ export const createPostsAPI = (data) => {
   })
 }
 
-export const viewAllPostsAPI = (userId) => {
+export const viewPostsAPI = ({ userId = 0, postId = 0, groupId = 0 } = {}) => {
   return axios({
     method: 'PUT',
     url: `${API_URL}/posts`,
-    data: { userId:0 },
+    data: {userId,postId,groupId},
     withCredentials: true
   })
 }

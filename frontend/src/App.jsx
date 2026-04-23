@@ -8,6 +8,7 @@ import { ProtectedRoute } from './components/ProtectedRoute.jsx'
 import { Layout } from './components/Layout'
 import { LoginIntra } from './pages/LoginIntra.jsx'
 import ErrorNotFound from './pages/errors.jsx'
+import Notifications from './pages/Notifications.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -22,8 +23,9 @@ function App() {
       <Route path="/verify" element={<VerifyEmail />} />
       <Route path="/error" element={<ErrorNotFound />} />
       {/* ✅ With sidebar */}
-      <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="/Notifications" element={<Notifications />} />
         {/* <Route path="/profile" element={<Profile />} /> */}
       </Route>
     </Routes>
