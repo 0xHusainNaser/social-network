@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import HomeIcon from '../assets/icons/home.svg'
+import NotifyIcon from '../assets/icons/notifications.svg'
 import './css/Sidebar.css'
 
 export const Sidebar = () => {
@@ -7,6 +8,7 @@ export const Sidebar = () => {
     { to: '/', text: 'Home', icon: `${HomeIcon}` },
     { to: '/login', text: 'login', icon: `${HomeIcon}` },
     { to: '/register', text: 'register', icon: `${HomeIcon}` },
+    { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
     // Add more links here
   ]
 

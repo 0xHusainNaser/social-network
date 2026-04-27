@@ -47,15 +47,22 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 
 	if request.UserId != session.UserID && privacy == global.Private {
 		followers, err := queries.GetFollowers(request.UserId)
-		log.Printf("%#v\n: ", followers)
+		// log.Printf("%#v\n: ", followers)
 		if err != nil {
 			log.Printf("error %s:{ PG4 } - %v", path, err)
 			responses.DBError(w, err, path)
 			return
 		}
 		if _, isFollower := followers[session.UserID]; !isFollower {
-			log.Printf("error %s:{ PG5 }", path)
-			responses.Forbidden(w, path)
+			username, err := queries.GetUsernameByID(request.UserId)
+			if err != nil {
+				responses.DBError(w, err, path)
+				return
+			}
+			responses.SuccussFetch(w, struct {
+				UserId   int
+				Username string
+			}{session.UserID, username}, path)
 			return
 		}
 	}

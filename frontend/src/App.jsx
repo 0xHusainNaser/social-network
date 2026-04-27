@@ -25,7 +25,7 @@ function App() {
       {/* ✅ With sidebar */}
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="/Notifications" element={<Notifications />} />
+        <Route path="/notifications" element={<Notifications />} />
         {/* <Route path="/profile" element={<Profile />} /> */}
       </Route>
     </Routes>

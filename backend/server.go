@@ -22,6 +22,7 @@ func main() {
 	defer global.DB.Close()
 	httpx.Routes()
 	middleware.StartLimiterCleanup()
+	middleware.StartLogger()
 	middleware.StartLogsCleanup()
 	log.Println("Server start on http://localhost:9090")
 	log.Fatal(http.ListenAndServe(":9090", nil))

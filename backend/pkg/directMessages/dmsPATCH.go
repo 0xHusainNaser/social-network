@@ -76,11 +76,11 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		responses.InternalError(w, err, path)
 		return
 	}
+	defer tx.Rollback()
 
 	if request.Body != "" {
 		err = queries.SetDirectMessageBody(tx, request.ID, request.Body)
 		if err != nil {
-			tx.Rollback()
 			responses.DBError(w, err, path)
 			return
 		}
@@ -88,7 +88,6 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 
 	if imageErr != http.ErrMissingFile {
 		if imageErr != nil {
-			tx.Rollback()
 			responses.InvalidRequest(w, path)
 			return
 		}
@@ -97,21 +96,18 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 
 		image, err := images.HandleImage(file, fh)
 		if err != nil {
-			tx.Rollback()
 			responses.InvalidRequest(w, path)
 			return
 		}
 		request.Image = image.Name
 		err = queries.SetDirectMEssageImage(tx, request.ID, request.Image)
 		if err != nil {
-			tx.Rollback()
 			responses.DBError(w, err, path)
 			return
 		}
 		if oldImage != "" {
 			err = os.Remove("uploads/" + oldImage)
 			if err != nil {
-				tx.Rollback()
 				responses.InternalError(w, err, path)
 				return
 			}
@@ -122,20 +118,17 @@ func handlePatch(w http.ResponseWriter, r *http.Request) {
 		oldImage := messageFetch.Image
 
 		if oldImage == "" {
-			tx.Rollback()
 			responses.InvalidRequest(w, path)
 			return
 		}
 
 		err = queries.SetDirectMEssageImage(tx, request.ID, "")
 		if err != nil {
-			tx.Rollback()
 			responses.DBError(w, err, path)
 			return
 		}
 		err = os.Remove("uploads/" + oldImage)
 		if err != nil {
-			tx.Rollback()
 			responses.InternalError(w, err, path)
 			return
 		}

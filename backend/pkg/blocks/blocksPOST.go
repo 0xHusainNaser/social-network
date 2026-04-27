@@ -42,20 +42,18 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.InternalError(w, err, path)
 		return
 	}
-
+	defer tx.Rollback()
+	
 	if err := queries.SetBlocking(tx, session.UserID, request.ID); err != nil {
-		tx.Rollback()
 		responses.DBError(w, err, path)
 		return
 	}
 
 	if err := queries.DeleteFollowingTx(tx, session.UserID, request.ID); err != nil {
-		tx.Rollback()
 		responses.DBError(w, err, path)
 		return
 	}
 	if err := queries.DeleteFollowingTx(tx, request.ID, session.UserID); err != nil {
-		tx.Rollback()
 		responses.DBError(w, err, path)
 		return
 	}

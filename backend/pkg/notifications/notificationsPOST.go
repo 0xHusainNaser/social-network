@@ -51,56 +51,48 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.InternalError(w, err, path)
 		return
 	}
+	defer tx.Rollback()
 
 	if action == "reject" {
 		if notificationFetch.SenderID != session.UserID && notificationFetch.ReceiverID != session.UserID {
-			tx.Rollback()
 			responses.Forbidden(w, path)
 			return
 		}
 		err = queries.DeleteNotificationTx(tx, request.ID)
 		if err != nil {
-			tx.Rollback()
 			responses.DBError(w, err, path)
 			return
 		}
 	} else {
 		if notificationFetch.ReceiverID != session.UserID {
-			tx.Rollback()
 			responses.Forbidden(w, path)
 			return
 		}
 		if requestType == "follow" {
 			err := queries.SetFollowing(notificationFetch.SenderID, notificationFetch.ReceiverID)
 			if err != nil {
-				tx.Rollback()
 				responses.DBError(w, err, path)
 				return
 			}
 			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
-				tx.Rollback()
 				responses.DBError(w, err, path)
 				return
 			}
 		} else if requestType == "request" {
 			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.SenderID, "member"); err != nil {
-				tx.Rollback()
 				responses.DBError(w, err, path+"H")
 				return
 			}
 			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
-				tx.Rollback()
 				responses.DBError(w, err, path+"D")
 				return
 			}
 		} else { // requestType == "invite"
 			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.ReceiverID, "member"); err != nil {
-				tx.Rollback()
 				responses.DBError(w, err, path+"H")
 				return
 			}
 			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
-				tx.Rollback()
 				responses.DBError(w, err, path+"D")
 				return
 			}

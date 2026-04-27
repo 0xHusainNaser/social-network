@@ -270,8 +270,7 @@ Last synced with backend code: `2026-04-22`
         "senderId": 1,
         "receiverId": 2,
         "objectId": 10,
-        "object": "follow",
-        "action": "pending",
+        "action": "invite or follow or request",
         "isRead": false,
         "createdAt": "2026-03-24 10:00:00"
       }
