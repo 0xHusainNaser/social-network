@@ -1,3 +1,4 @@
+
 :root {
   --text: #ffffff;
   --subText: #999999;
@@ -110,6 +111,7 @@
 
 html {
   font-size: 16px;
+  height: 100vh;
 }
 
 body {
@@ -118,7 +120,7 @@ body {
   background-repeat: no-repeat;
   background-position: center 50%;
   background-size: cover;
-  min-height: 100vh;
+  height: 100vh;
 }
 
 h1 {

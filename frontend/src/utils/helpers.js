@@ -1,5 +1,6 @@
 import { meAPI, userAvatar } from '../api/auth'
 import { getPostImageAPI } from '../api/post'
+import defaultPfp from '../assets/images/default_pfp.jpg'
 
 export function formatTimeAgo(dateString) {
   const inputDate = new Date(dateString)
@@ -32,7 +33,7 @@ export const enrichPosts = async (posts) => {
         : Promise.resolve(null)
 
       const userPromise = post.UserID
-        ? meAPI({ userId: post.UserID, avatar: false })
+        ? meAPI(post.UserID)
         : Promise.resolve(null)
 
       const [image, user] = await Promise.all([imagePromise, userPromise])
@@ -45,4 +46,14 @@ export const enrichPosts = async (posts) => {
       return { ...post, image, user , userImage}
     })
   )
+}
+
+export const getUserAndAvatar = async (userId) => {
+  const res = await meAPI(userId)
+  const user = res.Profile
+  
+  const avatar = user.HasAvatar
+    ? await userAvatar({ userId, avatar: true })
+    : defaultPfp
+  return { ...user, avatar }
 }

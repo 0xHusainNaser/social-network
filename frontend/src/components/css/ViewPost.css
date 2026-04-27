@@ -1,34 +1,163 @@
-.posts-containers{
-  background-color: #313131;
+.posts-containers {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 18px;
+  padding: 16px;
+  background: #1f1f1f;
 }
-.post-card{
-  background-color: #555454;
-  border-radius: 10px;
-  padding: 10px;
-  margin-bottom: 10px;
+
+/* post card */
+.post-card {
+  background: #2c2c2c;
+  border: 1px solid #3d3d3d;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: 0.2s ease;
 }
-.post-date{
-  font-size: 12px;
-  color: #9b9b9b;
+
+.post-card:hover {
+  transform: translateY(-2px);
+  border-color: #555;
 }
-.post-body{
-  font-size: 16px;
-  color: #ffffff;
-}
-.post-userInfo{
-  display: flex;
+
+/* top section */
+.post-userInfo {
+    display: grid;
+  grid-template-columns: 50px 1fr auto;
   align-items: center;
-  gap: 10px;
-  border-bottom: #ffffff solid 1px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
-.post-avatar{
+
+/* avatar */
+.post-avatar {
   width: 50px;
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2px solid #444;
+}
+
+/* middle block (username + date stacked) */
+.post-middle {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+}
+
+/* username */
+.post-username {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* date */
+.post-date {
+  margin: 0;
+  font-size: 12px;
+  color: #9b9b9b;
+}
+
+/* delete button */
+.post-userInfo button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 0, 0, 0.08);
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s ease;
+}
+
+.post-userInfo button img {
+  width: 18px;
+  height: 18px;
+
+  filter: invert(18%) sepia(96%) saturate(7425%) hue-rotate(356deg)
+    brightness(92%) contrast(119%);
+
+  transition: 0.2s ease;
+}
+
+.post-userInfo button:hover {
+  background: rgba(255, 0, 0, 0.16);
+  transform: scale(1.06);
+}
+
+.post-userInfo button:hover img {
+  transform: scale(1.08);
+}
+
+.post-userInfo button:active {
+  transform: scale(0.94);
+}
+
+/* body text */
+.post-body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #f1f1f1;
+  margin: 0 0 14px 0;
+  word-break: break-word;
+}
+
+/* post image */
+.post-card img:not(.post-avatar):not(button img) {
+  width: 100%;
+  max-height: 450px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+/* mobile */
+@media (max-width: 600px) {
+  .posts-containers {
+    padding: 10px;
+  }
+
+  .post-card {
+    padding: 14px;
+  }
+
+  .post-userInfo {
+    grid-template-columns: 45px 1fr auto;
+    gap: 10px;
+  }
+
+  .post-avatar {
+    width: 45px;
+    height: 45px;
+  }
+
+  .post-username {
+    font-size: 14px;
+  }
+
+  .post-date {
+    font-size: 11px;
+  }
+
+  .post-userInfo button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .post-userInfo button img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .post-body {
+    font-size: 14px;
+  }
 }

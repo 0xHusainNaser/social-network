@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { CreatePost } from './CreatePost.jsx'
 import { ViewPost } from './ViewPost.jsx'
-export const PagePosts = () => {
+export const PagePosts = ({user}) => {
     const [posts, setPosts] = useState([])
     return(
         <>
-           <CreatePost posts={posts} setPosts={setPosts}/>
-            <ViewPost posts={posts} setPosts={setPosts}/>
+        {user && <CreatePost user={user} posts={posts} setPosts={setPosts}/>}
+        <ViewPost user={user} posts={posts} setPosts={setPosts}/>
         </>
     )
 }

@@ -4,8 +4,10 @@ import imgUp from '../assets/icons/img-upload.svg'
 import { useState, useRef } from 'react'
 import { createPostsAPI, viewPostsAPI } from '../api/post'
 import { enrichPosts } from '../utils/helpers'
+import { userAvatar } from '../api/auth'
+import { ImageFromBytes } from './ImageFromBytes'
 
-export const CreatePost = ({posts, setPosts}) => {
+export const CreatePost = ({ user, posts, setPosts }) => {
   const [image, setImage] = useState(null)
   const textareaRef = useRef(null)
   const [data, setData] = useState({
@@ -44,7 +46,7 @@ export const CreatePost = ({posts, setPosts}) => {
     })
 
     try {
-     const res =  await createPostsAPI(formData)
+      const res = await createPostsAPI(formData)
       setData({
         header: 'header is here',
         body: '',
@@ -53,17 +55,10 @@ export const CreatePost = ({posts, setPosts}) => {
         selected_users: '',
         image: ''
       })
-      console.log("create:",res.data);
-      // const id = new FormData()
-      // id.append("postId", res.data.Posts)
-      // console.log(id);
-      
-      const get = await viewPostsAPI({postId: res.data.Posts})
-      // console.log(get.data);
+      const get = await viewPostsAPI({ postId: res.data.Posts })
       const newPost = [get.data.Posts, ...posts]
       const enriched = await enrichPosts(newPost)
       setPosts(enriched)
-      
     } catch (error) {
       console.error(error.response)
     }
@@ -77,67 +72,73 @@ export const CreatePost = ({posts, setPosts}) => {
     }))
   }
   return (
-    <form
-      className="create-post-card"
-      method="POST"
-      onSubmit={handleSubmit}
-      action=""
-    >
-      <img className="create-post-pfp" src={defaultPfp} alt="" />
-      <div>
-        <select
-          onInput={handleInputsChange}
-          defaultValue="public"
-          name="privacy"
-          id=""
-        >
-          <option value="public">Public</option>
-          <option value="private">Private</option>
-        </select>
-        <textarea
-          ref={textareaRef}
-          className="content"
-          placeholder="Write Here"
-          name="body"
-          id=""
-          value={data.body}
-          onInput={(e) => {
-            handleInput(e)
-            handleInputsChange(e)
-          }}
-        />
-        {image && (
-          <div className="image-preview">
-            <div className="image-box">
-              <img src={image.url} alt="preview" />
-
-              <button type="button" onClick={removeImage}>
-                ✕
-              </button>
-            </div>
-          </div>
+    <div className='create-post-container'>
+      <form
+        className="create-post-card"
+        method="POST"
+        onSubmit={handleSubmit}
+        action=""
+      >
+        {user.HasAvatar ? (
+          <ImageFromBytes bytes={user.avatar} className="create-post-pfp" />
+        ) : (
+          <img className="create-post-pfp" src={user.avatar} alt="" />
         )}
-        <div className="submit-post-div">
-          <label htmlFor="imgUp" className="upload-icon">
-            <img src={imgUp} alt="upload" />
-          </label>
-          <input
-            type="file"
-            id="imgUp"
-            style={{ display: 'none' }}
-            accept="image/*"
-            name="image"
-            // value={data.image}
-            onChange={(e) => {
-              handleImageChange(e)
+        <div>
+          <select
+            onInput={handleInputsChange}
+            defaultValue="public"
+            name="privacy"
+            id=""
+          >
+            <option value="public">Public</option>
+            <option value="private">Private</option>
+          </select>
+          <textarea
+            ref={textareaRef}
+            className="content"
+            placeholder="Write Here"
+            name="body"
+            id=""
+            value={data.body}
+            onInput={(e) => {
+              handleInput(e)
               handleInputsChange(e)
             }}
           />
-          <button className="post-btn" type="submit">
-            Post
-          </button>
+          {image && (
+            <div className="image-preview">
+              <div className="image-box">
+                <img src={image.url} alt="preview" />
+
+                <button type="button" onClick={removeImage}>
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
+          <div className="submit-post-div">
+            <label htmlFor="imgUp" className="upload-icon">
+              <img src={imgUp} alt="upload" />
+            </label>
+            <input
+              type="file"
+              id="imgUp"
+              style={{ display: 'none' }}
+              accept="image/*"
+              name="image"
+              // value={data.image}
+              onChange={(e) => {
+                handleImageChange(e)
+                handleInputsChange(e)
+              }}
+            />
+            <button className="post-btn" type="submit">
+              Post
+            </button>
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   )
 }

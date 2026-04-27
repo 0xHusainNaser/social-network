@@ -3,13 +3,21 @@ import { Link, useNavigate } from 'react-router-dom'
 import { loginAPI, meAPI } from '../api/auth.js'
 import { useState } from 'react'
 import intraLogo from '../assets/icons/intraLogo.png'
+import { getUserAndAvatar } from '../utils/helpers.js'
 
-export const Login = () => {
+export const Login = ({setUser}) => {
   const [data, setData] = useState({ username: '', password: '' })
   const [errMsg, setErrMsg] = useState('')
 
   const navigate = useNavigate()
-
+  const getUser = async () => {
+    try {
+      const res = await getUserAndAvatar(0)      
+      setUser(res)
+      navigate("/")
+    } catch (error) {
+    }
+  }
   const handleChanges = (e) => {
     const { name, value } = e.target
     setData((prevData) => ({ ...prevData, [name]: value }))
@@ -19,6 +27,7 @@ export const Login = () => {
     try {
       await loginAPI(data)
       setErrMsg('')
+      await getUser()
       navigate('/')
     } catch (error) {
       setErrMsg('Wrong username/email or password')

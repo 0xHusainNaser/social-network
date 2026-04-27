@@ -13,5 +13,5 @@ export const ImageFromBytes = ({ bytes, className}) => {
   }, [bytes]);
 
   if (!imageUrl) return null;
-  return <img className={className} src={imageUrl} alt="Post Image" />;
+  return <img className={className} src={imageUrl}/>;
 };

@@ -9,22 +9,37 @@ import { Layout } from './components/Layout'
 import { LoginIntra } from './pages/LoginIntra.jsx'
 import ErrorNotFound from './pages/errors.jsx'
 import Notifications from './pages/Notifications.jsx'
+import { meAPI } from './api/auth.js'
+import { getUserAndAvatar } from './utils/helpers.js'
 
 function App() {
   const [user, setUser] = useState(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-
+  const navigate = useNavigate()
+  useEffect(() => {
+    getUser()
+  }, [])
+  const getUser = async () => {
+    try {
+      const res = await getUserAndAvatar(0)
+      setUser(res)
+    } catch (error) {
+    }
+  }
   return (
     <Routes>
       {/* ❌ No sidebar */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/login/intra" element={<LoginIntra />} />
+      <Route path="/login" element={<Login setUser={setUser} />} />
+      <Route path="/login/intra" element={<LoginIntra setUser={setUser} />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyEmail />} />
-      <Route path="/error" element={<ErrorNotFound statusCode={404} message={"Page Not Found."} />} />
+      <Route
+        path="/error"
+        element={<ErrorNotFound statusCode={404} message={'Page Not Found.'} />}
+      />
       {/* ✅ With sidebar */}
-      <Route path="/" element={<Layout />}>
-        <Route index element={<Home />} />
+      <Route path="/" element={<Layout user={user} setUser={setUser} />}>
+        <Route index element={<Home user={user} setUser={setUser} />} />
         <Route path="/Notifications" element={<Notifications />} />
         {/* <Route path="/profile" element={<Profile />} /> */}
       </Route>

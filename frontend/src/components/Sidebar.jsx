@@ -1,12 +1,41 @@
 import { Link } from 'react-router-dom'
 import HomeIcon from '../assets/icons/home.svg'
 import './css/Sidebar.css'
+import { ImageFromBytes } from './ImageFromBytes'
+import { useEffect, useRef, useState } from 'react'
 
-export const Sidebar = () => {
+import { meAPI, logoutAPI } from '../api/auth.js'
+
+import logoutSVG from '../assets/icons/logout.svg'
+
+export const Sidebar = ({ user, setUser }) => {
+  const logout = async () => {
+    try {
+      const res = await logoutAPI(user.ID)
+      setUser(null)
+      console.log(res)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  const [openMenu, setOpenMenu] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setOpenMenu(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
   const links = [
     { to: '/', text: 'Home', icon: `${HomeIcon}` },
     { to: '/login', text: 'login', icon: `${HomeIcon}` },
-    { to: '/register', text: 'register', icon: `${HomeIcon}` },
+    { to: '/register', text: 'register', icon: `${HomeIcon}` }
     // Add more links here
   ]
 
@@ -24,6 +53,36 @@ export const Sidebar = () => {
           </Link>
         ))}
       </nav>
+      {user && (
+        <div
+          className="sidebar-user"
+          onClick={() => setOpenMenu(!openMenu)}
+          ref={menuRef}
+        >
+          {user.HasAvatar ? (
+            <ImageFromBytes
+              bytes={user.avatar}
+              className="sidebar-user-avatar"
+            />
+          ) : (
+            <img className="sidebar-user-avatar" src={user.avatar} alt="" />
+          )}
+
+          <div className="sidebar-user-info">
+            <p>{user.Username}</p>
+            <p>{user.Nickname}</p>
+          </div>
+
+          {openMenu && (
+            <div className="sidebar-user-menu">
+              <button onClick={logout} className="logout-btn">
+                <img src={logoutSVG} alt="Logout" />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </aside>
   )
 }

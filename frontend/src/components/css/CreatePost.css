@@ -1,5 +1,12 @@
 :root {
-  --create-post-card: #313131;
+  --create-post-card: #1f1f1f;
+}
+
+.create-post-container{
+  background-color: var(--create-post-card);
+  display: flex;
+  gap: 10px;
+  width: 100%;
 }
 
 .create-post-card {

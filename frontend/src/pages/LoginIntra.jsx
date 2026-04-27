@@ -2,8 +2,9 @@ import { useState } from "react";
 import intraLogo from '../assets/icons/intraLogo.png'
 import { loginIntraAPI } from "../api/auth";
 import { useNavigate } from "react-router-dom";
+import { getUserAndAvatar } from "../utils/helpers";
 
-export const LoginIntra = () => {
+export const LoginIntra = ({setUser}) => {
 //   ### `POST /api/login/intra` (public)
 
 // - Body:
@@ -20,17 +21,29 @@ export const LoginIntra = () => {
 
   const navigate = useNavigate();
 
+  const getUser = async () => {
+      try {
+        const res = await getUserAndAvatar(0)
+        console.log(res);
+        
+        setUser(res)
+        navigate("/")
+      } catch (error) {
+        setUser(null)
+      }
+    }
+
 const handleSubmit = async (e) => {
   e.preventDefault()
 
   try {
     const res = await loginIntraAPI(data)
     const body = res.data.Intra
-    console.log(res);
     
 
     if (body.length >= 0) {
       // Empty body — existing user, session cookie set
+      await getUser()
       navigate('/')
       return
     }
