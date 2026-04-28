@@ -320,7 +320,7 @@ export const Register = () => {
               {/* Avatar */}
               <div className="avatar-input">
                 <label htmlFor="avatar-upload">
-                  <img
+                  <img loading="lazy" 
                     src={
                       data.avatar
                         ? URL.createObjectURL(data.avatar)
@@ -436,7 +436,7 @@ export const Register = () => {
               onClick={() => navigate('/login/intra')}
             >
               <p>Continue with Intra</p>
-              <img className="intraLogo" src={intraLogo} alt="Intra Logo" />
+              <img loading="lazy"  className="intraLogo" src={intraLogo} alt="Intra Logo" />
             </button>
           )}
         </form>

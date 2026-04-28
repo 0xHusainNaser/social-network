@@ -96,7 +96,7 @@ const handleSubmit = async (e) => {
             type="submit"
           >
             <p>Login</p>
-            <img className="intraLogo" src={intraLogo} alt="Intra Logo" />
+            <img loading="lazy"  className="intraLogo" src={intraLogo} alt="Intra Logo" />
           </button>
         </form>
       </div>

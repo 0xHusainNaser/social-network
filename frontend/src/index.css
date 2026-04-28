@@ -1,4 +1,3 @@
-
 :root {
   --text: #ffffff;
   --subText: #999999;
@@ -10,8 +9,12 @@
   --inputPlaceHolder: #999999;
   --inputText: #000000;
 
+  /* posts */
+  --posts-container: #1f1f1f;
+  --post-card: #2c2c2c;
+
   --warning: #f0bb00;
-  --error : #CE6272;
+  --error: #ce6272;
   --accent: #aa3bff;
   --Intra-btn: #9969ff;
   --text-h: #08060d;
@@ -25,7 +28,6 @@
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
   --sans: 'IBMPlexSerif', system-ui, Roboto, sans-serif;
-
 
   --mono: ui-monospace, Consolas, monospace;
 
@@ -111,7 +113,7 @@
 
 html {
   font-size: 16px;
-  height: 100vh;
+  max-height: 100vh;
 }
 
 body {
@@ -127,4 +129,11 @@ h1 {
   font-size: 2.5rem;
   line-height: 1.2;
   font-weight: 700;
+}
+
+.main-pfp {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
 }

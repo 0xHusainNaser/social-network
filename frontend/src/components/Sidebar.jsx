@@ -44,7 +44,7 @@ export const Sidebar = ({ user, setUser }) => {
       <nav className="sidebar-nav">
         {links.map((link) => (
           <Link to={link.to} className="sidebar-link" key={link.to}>
-            <img
+            <img loading="lazy" 
               src={link.icon}
               alt={`${link.text} icon`}
               className="sidebar-link-icon"
@@ -62,10 +62,10 @@ export const Sidebar = ({ user, setUser }) => {
           {user.HasAvatar ? (
             <ImageFromBytes
               bytes={user.avatar}
-              className="sidebar-user-avatar"
+              className="main-pfp"
             />
           ) : (
-            <img className="sidebar-user-avatar" src={user.avatar} alt="" />
+            <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
           )}
 
           <div className="sidebar-user-info">
@@ -76,7 +76,7 @@ export const Sidebar = ({ user, setUser }) => {
           {openMenu && (
             <div className="sidebar-user-menu">
               <button onClick={logout} className="logout-btn">
-                <img src={logoutSVG} alt="Logout" />
+                <img loading="lazy"  src={logoutSVG} alt="Logout" />
                 <span>Logout</span>
               </button>
             </div>

@@ -42,13 +42,12 @@
 
 .sidebar-user-menu {
   position: absolute;
-  bottom: 60px;
-
+  bottom: 73px;
   background: #2c2c2c;
   border: 1px solid #444;
   border-radius: 10px;
   padding: 8px;
-  min-width: 140px;
+  min-width: 210px;
 
   box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.4);
   z-index: 100;
@@ -86,12 +85,6 @@
 .logout-btn:hover {
   background: rgba(255, 0, 0, 0.1);
   transform: translateX(2px);
-}
-
-.sidebar-user-avatar{
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
 }
 
 .sidebar-user-info{

@@ -1,41 +1,32 @@
-:root {
-  --create-post-card: #1f1f1f;
-}
-
-.create-post-container{
-  background-color: var(--create-post-card);
+.create-post-container {
+  background-color: var(--posts-container);
   display: flex;
   gap: 10px;
   width: 100%;
+  padding: 0px 16px;
 }
 
 .create-post-card {
   display: flex;
   gap: 10px;
-  background-color: var(--create-post-card);
+  background: var(--post-card);
   width: 100%;
+  padding: 16px;
   /* border-bottom-left-radius: 10px ;
   border-bottom-right-radius: 10px; */
   border-radius: 0 0 10px 10px;
-}
-
-.create-post-card .create-post-pfp {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  margin: 10px;
-  margin-right: 0;
+  border: 1px solid #3d3d3d;
+  border-top: unset;
 }
 
 .create-post-card div {
-  /* background-color: var(--create-post-card); */
   width: 100%;
 }
 .create-post-card div .content {
   border: unset;
   padding: 5px 0 5px 0;
   width: 100%;
-  background-color: var(--create-post-card);
+  background-color: transparent;
   resize: none;
   overflow: hidden;
 }
@@ -49,13 +40,47 @@
   align-items: center;
   justify-content: flex-end;
   gap: 30px;
-  padding: 10px;
+  padding: 0 10px;
   /* border-top: 1px solid black; */
   border-radius: 10px;
 }
+.upload-icon {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
 
-.create-post-card div .submit-post-div label {
-  /* background-color: rgb(40, 15, 138); */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s ease;
+}
+.upload-icon img {
+  width: 22px;
+  height: 22px;
+  transition: 0.2s ease;
+}
+.upload-icon:hover {
+  background: #aa3bff28;
+  transform: scale(1.06);
+}
+
+.upload-icon:hover img {
+  filter: invert(18%) sepia(92%) saturate(2600%) hue-rotate(255deg)
+  brightness(74%) contrast(114%);
+  /* filter: invert(18%) sepia(92%) saturate(2600%) hue-rotate(255deg)
+    brightness(62%) contrast(118%); */
+  /* filter: invert(34%) sepia(96%) saturate(2200%) hue-rotate(255deg)
+    brightness(103%) contrast(101%); */
+  transform: scale(1.08);
+}
+
+.upload-icon:active {
+  transform: scale(0.94);
+}
+/* .create-post-card div .submit-post-div label {
   margin: 0;
   width: 30px;
   height: 30px;
@@ -74,17 +99,17 @@
   height: 18px;
   margin: 0;
   padding: 0;
-}
+} */
 .create-post-card div .submit-post-div button {
   --color: var(--warning);
-  background-color: var(--create-post-card);
+  background-color: var(--post-card);
 
   font-family: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  padding: 10px 22px; /* 👈 makes it pill-shaped */
+  padding: 10px 22px;
   height: 2.6em;
 
   overflow: hidden;
@@ -96,7 +121,7 @@
   color: var(--color);
   border: 2px solid var(--color);
 
-  border-radius: 999px; /* 👈 FULL pill */
+  border-radius: 999px;
 
   position: relative;
   text-align: center;

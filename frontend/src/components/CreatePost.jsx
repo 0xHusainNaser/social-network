@@ -1,6 +1,6 @@
 import './css/CreatePost.css'
 import defaultPfp from '../assets/images/default_pfp.jpg'
-import imgUp from '../assets/icons/img-upload.svg'
+import imgUp from '../assets/icons/img-upload2.svg'
 import { useState, useRef } from 'react'
 import { createPostsAPI, viewPostsAPI } from '../api/post'
 import { enrichPosts } from '../utils/helpers'
@@ -9,6 +9,7 @@ import { ImageFromBytes } from './ImageFromBytes'
 
 export const CreatePost = ({ user, posts, setPosts }) => {
   const [image, setImage] = useState(null)
+  const [errMsg, setErrMsg] = useState('')
   const textareaRef = useRef(null)
   const [data, setData] = useState({
     header: 'header is here',
@@ -40,6 +41,9 @@ export const CreatePost = ({ user, posts, setPosts }) => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setImage(null)
+    // if (!validateInput()) {
+    //   return
+    // }
     const formData = new FormData()
     Object.keys(data).forEach((key) => {
       formData.append(key, data[key])
@@ -71,6 +75,27 @@ export const CreatePost = ({ user, posts, setPosts }) => {
       [name]: value
     }))
   }
+
+  const validateInput = () => {
+    if (!data.body.trim()) {
+      setErrMsg('Post content cannot be empty.')
+      return false
+    } 
+    if (!data.header.trim()) {
+      setErrMsg('Post header cannot be empty.')
+      return false
+    }
+    if (data.privacy !== 'public' && data.privacy !== 'private') {
+      setErrMsg('Invalid privacy setting.')
+      return false
+    }
+    // header: 'header is here',
+    // body: '',
+    // privacy: 'public',
+    // groupId: '',
+    // selected_users: '',
+    // image: ''
+  }
   return (
     <div className='create-post-container'>
       <form
@@ -80,9 +105,9 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         action=""
       >
         {user.HasAvatar ? (
-          <ImageFromBytes bytes={user.avatar} className="create-post-pfp" />
+          <ImageFromBytes bytes={user.avatar} className="main-pfp" />
         ) : (
-          <img className="create-post-pfp" src={user.avatar} alt="" />
+          <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
         )}
         <div>
           <select
@@ -109,7 +134,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
           {image && (
             <div className="image-preview">
               <div className="image-box">
-                <img src={image.url} alt="preview" />
+                <img loading="lazy"  src={image.url} alt="preview" />
 
                 <button type="button" onClick={removeImage}>
                   ✕
@@ -119,7 +144,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
           )}
           <div className="submit-post-div">
             <label htmlFor="imgUp" className="upload-icon">
-              <img src={imgUp} alt="upload" />
+              <img loading="lazy"  src={imgUp} alt="upload" />
             </label>
             <input
               type="file"
@@ -127,7 +152,6 @@ export const CreatePost = ({ user, posts, setPosts }) => {
               style={{ display: 'none' }}
               accept="image/*"
               name="image"
-              // value={data.image}
               onChange={(e) => {
                 handleImageChange(e)
                 handleInputsChange(e)

@@ -4,12 +4,15 @@
   flex-direction: column;
   gap: 18px;
   padding: 16px;
-  background: #1f1f1f;
+  background: var(--posts-container);
+  height: 100dvh;
+  /* background: rgba(0, 0, 0, 0.65); */
+  backdrop-filter: blur(6px);
 }
 
 /* post card */
 .post-card {
-  background: #2c2c2c;
+  background: var(--post-card);
   border: 1px solid #3d3d3d;
   border-radius: 16px;
   padding: 16px;
@@ -32,13 +35,13 @@
 }
 
 /* avatar */
-.post-avatar {
+/* .post-avatar {
   width: 50px;
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #444;
-}
+} */
 
 /* middle block (username + date stacked) */
 .post-middle {
@@ -101,6 +104,7 @@
   transform: scale(0.94);
 }
 
+
 /* body text */
 .post-body {
   font-size: 15px;
@@ -111,7 +115,7 @@
 }
 
 /* post image */
-.post-card img:not(.post-avatar):not(button img) {
+.post-card img:not(.main-pfp):not(button img) {
   width: 100%;
   max-height: 450px;
   object-fit: cover;

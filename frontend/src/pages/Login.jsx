@@ -72,7 +72,7 @@ export const Login = ({setUser}) => {
             onClick={() => navigate('/login/intra')}
           >
             <p>Continue with Intra</p>
-            <img className="intraLogo" src={intraLogo} alt="Intra Logo" />
+            <img loading="lazy"  className="intraLogo" src={intraLogo} alt="Intra Logo" />
           </button>
         </form>
       </div>
