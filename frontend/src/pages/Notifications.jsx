@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { GetNotificationsAPI } from "../api/notifications";
 import NotificationItem from "../components/NotificationItem";
 
 import "./css/Notifications.css";
@@ -13,7 +12,7 @@ const Notifications = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const data = await GetNotificationsAPI();
+      const data = await API("/notifications");
       const sentPacks = data.Notifications.sent.map((pack) => {
         return {
           sent: true,
@@ -36,21 +35,21 @@ const Notifications = () => {
 
   return (
     <>
-        <div>Notifications</div>
+      <div>Notifications</div>
+      <div>
         <div>
-          <div>
-            <h3>received</h3>
-            {received.map((pack) => (
-              <NotificationItem key={pack.notificationId} data={pack} />
-            ))}
-          </div>
-          <div>
-            <h3>sent</h3>
-            {sent.map((pack) => (
-              <NotificationItem key={pack.notificationId} data={pack} />
-            ))}
-          </div>
+          <h3>received</h3>
+          {received.map((pack) => (
+            <NotificationItem key={pack.notificationId} data={pack} />
+          ))}
         </div>
+        <div>
+          <h3>sent</h3>
+          {sent.map((pack) => (
+            <NotificationItem key={pack.notificationId} data={pack} />
+          ))}
+        </div>
+      </div>
     </>
   );
 };
