@@ -25,7 +25,6 @@ export const Login = ({setUser}) => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await loginAPI(data)
       await API("/login","POST",data)
       setErrMsg('')
       await getUser()
