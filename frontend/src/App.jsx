@@ -11,6 +11,7 @@ import ErrorNotFound from './pages/errors.jsx'
 import Notifications from './pages/Notifications.jsx'
 import { meAPI } from './api/auth.js'
 import { getUserAndAvatar } from './utils/helpers.js'
+import Profile from './pages/Profile.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -40,7 +41,8 @@ function App() {
       {/* ✅ With sidebar */}
       <Route path="/" element={<Layout user={user} setUser={setUser} />}>
         <Route index element={<Home user={user} setUser={setUser} />} />
-        <Route path="/Notifications" element={<Notifications />} />
+        <Route path='/profile' element={<Profile />} />
+        <Route path="/notifications" element={<Notifications />} />
         {/* <Route path="/profile" element={<Profile />} /> */}
       </Route>
     </Routes>

@@ -1,6 +1,8 @@
 package queries
 
-import "social-network/pkg/global"
+import (
+	"social-network/pkg/global"
+)
 
 // returns a map of [userIDs]usernames
 func GetFollowings(userID int) (map[int]string, error) {
@@ -16,6 +18,7 @@ func GetFollowings(userID int) (map[int]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	follows := make(map[int]string)
 	for rows.Next() {
 		var id int
@@ -46,6 +49,7 @@ func GetFollowers(userID int) (map[int]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	followers := make(map[int]string)
 	for rows.Next() {
 		var id int
@@ -63,7 +67,7 @@ func GetFollowers(userID int) (map[int]string, error) {
 }
 
 func SetFollowing(followerID, followedID int) error {
-	query :=`
+	query := `
 		INSERT INTO follows
 		(follower_id, followed_id)
 		VALUES (?, ?) 
@@ -73,7 +77,7 @@ func SetFollowing(followerID, followedID int) error {
 }
 
 func DeleteFollowing(followerID, followedID int) error {
-	query :=`
+	query := `
 		DELETE FROM follows
 		WHERE follower_id = ? AND followed_id = ?
 	`
@@ -82,7 +86,7 @@ func DeleteFollowing(followerID, followedID int) error {
 }
 
 func DeleteFollowingTx(tx global.Tx, followerID, followedID int) error {
-	query :=`
+	query := `
 		DELETE FROM follows
 		WHERE follower_id = ? AND followed_id = ?
 	`
@@ -91,7 +95,7 @@ func DeleteFollowingTx(tx global.Tx, followerID, followedID int) error {
 }
 
 func DeleteAllUserFollowing(followerID int) error {
-	query :=`
+	query := `
 		DELETE FROM follows
 		WHERE follower_id = ?
 	`

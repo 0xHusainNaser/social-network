@@ -1,6 +1,7 @@
 package follows
 
 import (
+	"log"
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
@@ -53,6 +54,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else { // request.FollowerID != 0 | remove follower
+		log.Printf("error %s:{ follow-213 }", path)
 		followers, err := queries.GetFollowers(session.UserID)
 		if err != nil {
 			responses.DBError(w, err, path)
@@ -62,8 +64,8 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 			responses.InvalidRequest(w, path)
 			return
 		}
-
-		if err := queries.DeleteFollowing(session.UserID, request.FollowerID); err != nil {
+		log.Printf("error %s:{ follow-324 }", path)
+		if err := queries.DeleteFollowing(request.FollowerID, session.UserID); err != nil {
 			responses.DBError(w, err, path)
 			return
 		}

@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import HomeIcon from '../assets/icons/home.svg'
+import NotifyIcon from '../assets/icons/notifications.svg'
+import profileIcon from '../assets/icons/profile.svg'
 import './css/Sidebar.css'
 import { ImageFromBytes } from './ImageFromBytes'
 import { useEffect, useRef, useState } from 'react'
@@ -35,7 +37,9 @@ export const Sidebar = ({ user, setUser }) => {
   const links = [
     { to: '/', text: 'Home', icon: `${HomeIcon}` },
     { to: '/login', text: 'login', icon: `${HomeIcon}` },
-    { to: '/register', text: 'register', icon: `${HomeIcon}` }
+    { to: '/register', text: 'register', icon: `${HomeIcon}` },
+    { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
+    { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
     // Add more links here
   ]
 

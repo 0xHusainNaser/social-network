@@ -18,6 +18,7 @@ func GetBlockings(userID int) (map[int]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	blocks := make(map[int]string)
 	for rows.Next() {
 		var id int
@@ -50,6 +51,7 @@ func GetBlockers(userID int) (map[int]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	blockers := make(map[int]string)
 	for rows.Next() {
 		var id int

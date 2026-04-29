@@ -1,9 +1,10 @@
 //* make the backend reject invalid inputs and **DO NOT ADD THEM TO THE DB**
 //* when registering with the same username the backend accepts and does nothing in the DB, no errors shown
 //* handle when a non unique username or email is given. the back end should notify the front end and it should be handled there.
+//* check banned users before login
 
-//! check banned users before login
 //! when delete user need to remove any image in upload folder that related to ther
+//! add expiry for tokens
 
 package main
 
@@ -22,6 +23,7 @@ func main() {
 	defer global.DB.Close()
 	httpx.Routes()
 	middleware.StartLimiterCleanup()
+	middleware.StartLogger()
 	middleware.StartLogsCleanup()
 	log.Println("Server start on http://localhost:9090")
 	log.Fatal(http.ListenAndServe(":9090", nil))

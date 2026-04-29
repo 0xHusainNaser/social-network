@@ -76,6 +76,7 @@ func GetAllGroups() ([]global.Group, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	groups := make([]global.Group, 0)
 	for rows.Next() {
 		var group global.Group

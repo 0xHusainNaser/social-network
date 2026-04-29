@@ -20,7 +20,7 @@ const path = "Middleware"
 
 func Logger(r *http.Request) {
 	logged := global.Log{}
-	session, err := AuthMW(r)
+	session, _ := AuthMW(r)
 	logged.Headers = getHeaders(r)
 	logged.Level = "INFO"
 	logged.UserID = session.UserID
@@ -32,10 +32,26 @@ func Logger(r *http.Request) {
 		logged.Level = "ADMIN"
 	}
 
-	err = queries.SetLog(logged)
-	if err != nil {
-		log.Printf("error %s:{ LOG } - %v", path, err)
+	select {
+	case LogChan <- logged:
+		// log.Printf("error %s:{ sending }", path)
+	default:
+		log.Printf("error %s:{ LOG-H, logger overwhelmed }", path)
 	}
+}
+
+var LogChan = make(chan global.Log, 100)
+
+func StartLogger() {
+	go func() {
+		for lg := range LogChan {
+			// log.Printf("error %s:{ logging }", path)
+			err := queries.SetLog(lg)
+			if err != nil {
+				log.Printf("error %s:{ LOG } - %v", path, err)
+			}
+		}
+	}()
 }
 
 func getHeaders(r *http.Request) string {

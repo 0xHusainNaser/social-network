@@ -75,16 +75,16 @@ func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
 	session, _ := middleware.AuthMW(r)
 	if userId == session.UserID {
 		userPosts, err := queries.GetUserPosts(userId)
-		userPosts = getCommentsAndReactions(userPosts)
+		// userPosts = getCommentsAndReactions(userPosts)
 		if err != nil {
 			log.Println(path, ": ", err)
 			responses.DBError(w, err, path)
 			return err
 		}
-		responses.SuccussFetch(w, userPosts, path)
+		responses.SuccussFetch(w, preparePosts(userPosts), path)
 	} else {
 		userPosts, err := queries.GetUserPublicPosts(session.UserID, userId)
-		userPosts = getCommentsAndReactions(userPosts)
+		// userPosts = getCommentsAndReactions(userPosts)
 		if err != nil {
 			log.Println(path, ": ", err)
 			responses.DBError(w, err, path)
@@ -97,7 +97,7 @@ func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
 
 func getAllPublicPost(w http.ResponseWriter, userId int) error {
 	publicPosts, err := queries.GetAllPublicPosts(userId)
-	publicPosts = getCommentsAndReactions(publicPosts)
+	// publicPosts = getCommentsAndReactions(publicPosts)
 
 	if err != nil {
 		log.Println(path, ", 1: ", err)
@@ -171,7 +171,7 @@ func getGroupPosts(w http.ResponseWriter, r *http.Request, groupId int) error {
 		responses.DBError(w, err, path)
 		return err
 	}
-	groupPosts = getCommentsAndReactions(groupPosts)
+	// groupPosts = getCommentsAndReactions(groupPosts)
 	responses.SuccussFetch(w, preparePosts(groupPosts), path)
 	return nil
 }

@@ -21,7 +21,7 @@ func Open(dbPath string) (*sql.DB, error) {
 		return nil, fmt.Errorf("create db dir: %w", err)
 	}
 
-	conn, err := sql.Open("sqlite3", dbPath)
+	conn, err := sql.Open("sqlite3", dbPath+"?_busy_timeout=1000")
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
@@ -32,6 +32,13 @@ func Open(dbPath string) (*sql.DB, error) {
 		return nil, fmt.Errorf("enable foreign keys: %w", err)
 	}
 
+	if _, err := conn.Exec(`PRAGMA journal_mode=WAL;`); err != nil {
+		return nil, fmt.Errorf("DB WAL mode error: %w", err)
+	}
+
+	// if _, err := conn.Exec(``); err != nil {
+	// 	return nil, fmt.Errorf(": %w", err)
+	// }
 	// Verify the connection is actually usable
 	if err := conn.Ping(); err != nil {
 		conn.Close()
