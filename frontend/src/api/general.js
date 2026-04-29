@@ -12,7 +12,7 @@ export const API = async (route, method = "PUT", data = {}) => {
   if (res.ok) {
     return await res.json();
   } else {
-    return null;
+    throw new Error("somthing bad");
   }
 };
 
@@ -28,7 +28,7 @@ export const ImageAPI = async (route, data) => {
   if (res.ok) {
     return await res.blob();
   } else {
-    return null;
+    throw new Error("somthing bad");
   }
 };
 
@@ -38,5 +38,9 @@ export const FormAPI = async (route, formData) => {
     credentials: "include",
     body: formData,
   });
-  return await res.json();
+    if (res.ok) {
+    return await res.json();
+  } else {
+    throw new Error("somthing bad");
+  }
 };
