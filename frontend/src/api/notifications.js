@@ -1,5 +1,4 @@
 import { API } from "./general";
-import { ProfileAPI } from "./user";
 import followIcon from "../assets/icons/follow.svg";
 import inviteIcon from "../assets/icons/invite.svg";
 import requestIcon from "../assets/icons/request.svg";
@@ -26,7 +25,8 @@ export const GetNotificationsAPI = async () => {
 //  }
 export const MessageSelector = async (data) => {
   if (data.sent === true) {
-    const receiver = await ProfileAPI("PUT", { userId: data.receiverId });
+    const receiver = (await API("/profile", "PUT", { userId: data.receiverId }))
+      .Profile;
     if (data.object === "follow") {
       return `You have sent a follow request to ${receiver.Username}`;
     }
@@ -39,7 +39,8 @@ export const MessageSelector = async (data) => {
       return `You have requested from ${receiver.Username} to join their group (${group.title})`;
     }
   } else {
-    const sender = await ProfileAPI("PUT", { userId: data.senderId });
+    const sender = (await API("/profile", "PUT", { userId: data.senderId }))
+      .Profile;
     if (data.object === "follow") {
       return `${sender.Username} has requested to follow you.`;
     }
