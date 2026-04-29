@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const ImageFromBytes = ({ bytes, className }) => {
+export const ImageFromBytes = ({ bytes, className, alt = "Post Image" }) => {
   const [imageUrl, setImageUrl] = useState(null);
 
   useEffect(() => {
@@ -13,6 +13,5 @@ export const ImageFromBytes = ({ bytes, className }) => {
   }, [bytes]);
 
   if (!imageUrl) return null;
-  return <img className={className} src={imageUrl} alt="Post Image" />;
+  return <img className={className} src={imageUrl} alt={alt} />;
 };
-

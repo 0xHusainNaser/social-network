@@ -9,6 +9,7 @@ import { Layout } from './components/Layout'
 import { LoginIntra } from './pages/LoginIntra.jsx'
 import ErrorNotFound from './pages/errors.jsx'
 import Notifications from './pages/Notifications.jsx'
+import Profile from './pages/Profile.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -25,6 +26,7 @@ function App() {
       {/* ✅ With sidebar */}
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path='/profile' element={<Profile />} />
         <Route path="/notifications" element={<Notifications />} />
         {/* <Route path="/profile" element={<Profile />} /> */}
       </Route>
