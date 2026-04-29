@@ -1,9 +1,9 @@
 import './css/Login.css'
 import { Link, useNavigate } from 'react-router-dom'
-import { loginAPI, meAPI } from '../api/auth.js'
 import { useState } from 'react'
 import intraLogo from '../assets/icons/intraLogo.png'
 import { getUserAndAvatar } from '../utils/helpers.js'
+import { API } from '../api/general.js'
 
 export const Login = ({setUser}) => {
   const [data, setData] = useState({ username: '', password: '' })
@@ -26,6 +26,7 @@ export const Login = ({setUser}) => {
     e.preventDefault()
     try {
       await loginAPI(data)
+      await API("/login","POST",data)
       setErrMsg('')
       await getUser()
       navigate('/')

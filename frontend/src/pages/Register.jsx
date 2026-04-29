@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { registerAPI, registerIntraAPI, isTakenAPI } from '../api/auth'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   isValidUsername,
@@ -12,6 +11,7 @@ import {
 import './css/Register.css'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import intraLogo from '../assets/icons/intraLogo.png'
+import { API, FormAPI } from '../api/general'
 
 export const Register = () => {
   const location = useLocation()
@@ -51,10 +51,10 @@ export const Register = () => {
 
     try {
       if (fromIntra) {
-        const res = registerIntraAPI({"username" : data.username})
+        const res = await API("/register/intra","POST",{username:data.username})
         navigate('/login/intra')
       } else {
-        const response = await registerAPI(formData)
+        const response = await FormAPI("/register",formData)
         console.log('Registration successful:', response)
         navigate('/verify', {
           state: { email: data.email }

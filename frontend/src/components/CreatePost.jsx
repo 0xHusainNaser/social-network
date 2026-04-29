@@ -2,10 +2,9 @@ import './css/CreatePost.css'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import imgUp from '../assets/icons/img-upload2.svg'
 import { useState, useRef } from 'react'
-import { createPostsAPI, viewPostsAPI } from '../api/post'
 import { enrichPosts } from '../utils/helpers'
-import { userAvatar } from '../api/auth'
 import { ImageFromBytes } from './ImageFromBytes'
+import { API, FormAPI } from '../api/general'
 
 export const CreatePost = ({ user, posts, setPosts }) => {
   const [image, setImage] = useState(null)
@@ -50,7 +49,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
     })
 
     try {
-      const res = await createPostsAPI(formData)
+      const res = await FormAPI("/posts",formData)      
       setData({
         header: 'header is here',
         body: '',
@@ -59,12 +58,13 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         selected_users: '',
         image: ''
       })
-      const get = await viewPostsAPI({ postId: res.data.Posts })
-      const newPost = [get.data.Posts, ...posts]
+      
+      const get = await API("/posts","PUT",{ postId: res.Posts})
+      const newPost = [get.Posts, ...posts]
       const enriched = await enrichPosts(newPost)
       setPosts(enriched)
     } catch (error) {
-      console.error(error.response)
+      console.error(error)
     }
   }
   const handleInputsChange = (e) => {

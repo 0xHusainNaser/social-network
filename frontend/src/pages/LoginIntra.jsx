@@ -1,8 +1,8 @@
 import { useState } from "react";
 import intraLogo from '../assets/icons/intraLogo.png'
-import { loginIntraAPI } from "../api/auth";
 import { useNavigate } from "react-router-dom";
 import { getUserAndAvatar } from "../utils/helpers";
+import { API } from "../api/general";
 
 export const LoginIntra = ({setUser}) => {
 //   ### `POST /api/login/intra` (public)
@@ -37,8 +37,8 @@ const handleSubmit = async (e) => {
   e.preventDefault()
 
   try {
-    const res = await loginIntraAPI(data)
-    const body = res.data.Intra
+    const res = await API("/login/intra","POST",data)
+    const body = res.Intra
     
 
     if (body.length >= 0) {

@@ -8,7 +8,7 @@ import unseen from "../assets/icons/unseen.svg";
 import {
   MessageSelector,
   NotificationIconSelector,
-} from "../api/notifications";
+} from "../utils/notifications";
 import { API } from "../api/general";
 import { PopupContext } from "../pages/Notifications";
 

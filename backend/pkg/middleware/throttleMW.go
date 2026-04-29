@@ -43,7 +43,7 @@ func getLimiter(key any) *rate.Limiter {
 	defer mu.Unlock()
 	limiter, exists := limiters[key]
 	if !exists {
-		limiter = rate.NewLimiter(10, 25)
+		limiter = rate.NewLimiter(100, 250)
 		limiters[key] = limiter
 	}
 	return limiter

@@ -1,7 +1,6 @@
-// export const API = async ({route, method='PUT', data}) => {
 const API_URL = "/api";
 
-export const API = async (route, method = "PUT", data={}) => {
+export const API = async (route, method = "PUT", data = {}) => {
   const res = await fetch(`${API_URL}${route}`, {
     method: method,
     credentials: "include",
@@ -17,9 +16,9 @@ export const API = async (route, method = "PUT", data={}) => {
   }
 };
 
-export const ImageAPI = async (route, data, method='PUT') => {
+export const ImageAPI = async (route, data) => {
   const res = await fetch(`${API_URL}${route}`, {
-    method: method,
+    method: "PUT",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -29,6 +28,15 @@ export const ImageAPI = async (route, data, method='PUT') => {
   if (res.ok) {
     return await res.blob();
   } else {
-    return null
+    return null;
   }
+};
+
+export const FormAPI = async (route, formData) => {
+  const res = await fetch(`${API_URL}${route}`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+  return await res.json();
 };

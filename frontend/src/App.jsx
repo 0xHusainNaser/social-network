@@ -9,7 +9,6 @@ import { Layout } from './components/Layout'
 import { LoginIntra } from './pages/LoginIntra.jsx'
 import ErrorNotFound from './pages/errors.jsx'
 import Notifications from './pages/Notifications.jsx'
-import { meAPI } from './api/auth.js'
 import { getUserAndAvatar } from './utils/helpers.js'
 import Profile from './pages/Profile.jsx'
 

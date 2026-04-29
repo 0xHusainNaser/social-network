@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { API, ImageAPI } from "../api/general";
+import { API } from "../api/general";
 import { ImageFromBytes } from "./ImageFromBytes";
 
 const ProfileGroups = () => {

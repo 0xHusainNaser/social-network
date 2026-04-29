@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { meAPI, userAvatar } from '../api/auth'
 import { ImageFromBytes } from './ImageFromBytes'
-import { viewPostsAPI, deletePostAPI, getPostImageAPI } from '../api/post'
 import { formatTimeAgo, enrichPosts } from '../utils/helpers'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import deleteIcon from '../assets/icons/trash.svg'
 import './css/ViewPost.css'
 import ConfirmModal from './ConfirmModal'
+import { API } from '../api/general'
 
 //MAX BODY IS 250 char
 
@@ -20,17 +19,17 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     fetchPosts()
   }, [])
   const fetchPosts = async () => {
-    const res = await viewPostsAPI()
+    const res = await API("/posts","PUT")
     // console.log(res.data.Posts)
 
-    const enriched = await enrichPosts(res.data.Posts)
+    const enriched = await enrichPosts(res.Posts)
     setPosts(enriched)
 
     // console.log("posts:",enrichPosts);
   }
   const deletePost = async (postId) => {
     try {
-      const res = await deletePostAPI(postId)
+      const res = await API("/posts","DELETE",{postId})
       setPosts(posts.filter((post) => post.ID !== postId))
       console.log(res)
     } catch (error) {
@@ -50,14 +49,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     })
   }
 
-  const getImage = async (postId) => {
-    try {
-      const res = await getPostImageAPI(postId)
-      console.log(res)
-    } catch (error) {
-      console.error(error)
-    }
-  }
 
   return (
     <>
@@ -106,10 +97,4 @@ export const ViewPost = ({ user, posts, setPosts }) => {
       </div>
     </>
   )
-}
-
-const deleteConfirmation = (postId) => {
-  if (window.confirm('Are you sure you want to delete this post?')) {
-    deletePost(postId)
-  }
 }

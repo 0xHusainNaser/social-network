@@ -1,19 +1,7 @@
-import { API } from "./general";
+import { API } from "../api/general";
 import followIcon from "../assets/icons/follow.svg";
 import inviteIcon from "../assets/icons/invite.svg";
 import requestIcon from "../assets/icons/request.svg";
-import { GetGroupByIdAPI } from "./groups";
-
-const API_URL = "/api";
-
-export const GetNotificationsAPI = async () => {
-  const res = await fetch(`${API_URL}/notifications`, {
-    method: "PUT",
-    credentials: "include",
-  });
-
-  return await res.json();
-};
 
 // expects data to contain at least this:
 //  {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { verifyOTP, resendEmailOTP } from '../api/auth.js'
 import './css/Register.css'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
+import { API } from '../api/general.js'
 
 export const VerifyEmail = () => {
   const navigate = useNavigate()
@@ -66,15 +66,8 @@ export const VerifyEmail = () => {
     if (token.length === 4 && /^\d+$/.test(token)) {
       setData((prev) => ({ ...prev, token }))
       console.log('Token entered:', token)
-
-      const formData = new FormData()
-      formData.append('email', email)
-      formData.append('token', token)
-      console.log(email)
-      console.log(token)
-
       try {
-        const res = await verifyOTP(data)
+        const res = await API("/verify","POST",{email,token})
         console.log('Token verification response:', res)
         navigate('/login')
       } catch (error) {
@@ -88,7 +81,7 @@ export const VerifyEmail = () => {
   }
   const handleResend = async () => {
     try {
-      const res = await resendEmailOTP({ email })
+      const res = await API("/resend","POST",{email})
       setTimer(60)
       setExpireTimer(120)
     } catch (error) {

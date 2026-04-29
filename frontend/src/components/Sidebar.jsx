@@ -6,14 +6,14 @@ import './css/Sidebar.css'
 import { ImageFromBytes } from './ImageFromBytes'
 import { useEffect, useRef, useState } from 'react'
 
-import { meAPI, logoutAPI } from '../api/auth.js'
 
 import logoutSVG from '../assets/icons/logout.svg'
+import { API } from '../api/general.js'
 
 export const Sidebar = ({ user, setUser }) => {
   const logout = async () => {
     try {
-      const res = await logoutAPI(user.ID)
+      const res = await API("/logout","POST",{userId:user.ID})
       setUser(null)
       console.log(res)
     } catch (error) {
