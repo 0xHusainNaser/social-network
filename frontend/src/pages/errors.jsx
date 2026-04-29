@@ -1,13 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 
 const ErrorNotFound = ({ statusCode, message }) => {
   const navigate = useNavigate()
+  const [isTrainLeaving, setIsTrainLeaving] = useState(false)
+  const delayTiming = 1000
+
   const delayBtn = () => {
+    if (isTrainLeaving) return
+
+    setIsTrainLeaving(true)
     setTimeout(() => {
       navigate("/")
-    }, 1000)
+    }, delayTiming)
   }
   return (
     <StyledWrapper>
@@ -909,7 +915,10 @@ const ErrorNotFound = ({ statusCode, message }) => {
                   d="M511.7 12.4s-21.3-.3-25 7c0 0-4.3 12.2 16 12.5 0 0-2.1 7 12.2 8.6 0 0 15 1.8 21.3-4 0 0 3.6 11.9 17.8 12.8 0 0 19.5 1.6 27-4.4 0 0 5-4.4 2.1-6.7 0 0 4.1 4.4 21.2-1.5 0 0 12.1-4.6 7-11.6 0 0 16-2.8 10.1-10.4 0 0-10.2-4.9-17.1.6 0 0-5.5-9.2-32.5-9.2 0 0-19.1-1.2-27 7.6 0 0 .5-5.8-13.3-6.1-.1.2-20.3-1.6-19.8 4.8z"
                 />
               </g>
-              <g id="not_found_train">
+              <g
+                id="not_found_train"
+                className={isTrainLeaving ? "not_found_train_leaving" : ""}
+              >
                 <path fill="#0d0d0e" d="M344.5 248.5h507.2v37.8H344.5z" />
                 <g id="not_found_wheels">
                   <circle
@@ -1069,7 +1078,7 @@ const ErrorNotFound = ({ statusCode, message }) => {
         </div>
       </div>
       <div onClick={delayBtn} className="back-home-btn">
-        <button className="">Back Home</button>
+        <button className="" disabled={isTrainLeaving}>Back Home</button>
       </div>
     </StyledWrapper>
   );
@@ -1083,6 +1092,10 @@ const StyledWrapper = styled.div`
   .back-home-btn button{
     cursor: pointer;
     padding : 6px 12px;
+  }
+  .back-home-btn button:disabled{
+    cursor: default;
+    opacity: 0.7;
   }
   .not_found_body {
     min-height: 100%;
@@ -1191,6 +1204,24 @@ const StyledWrapper = styled.div`
     animation: not_found_land 10000ms linear infinite;
   }
 
+  #not_found_train {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  #not_found_train.not_found_train_leaving {
+    animation: not_found_train_leave 1000ms linear forwards;
+  }
+
+  @keyframes not_found_train_leave {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-700px);
+    }
+  }
+
   @keyframes not_found_jig {
     0% {
       transform: translateY(0px);
@@ -1212,7 +1243,7 @@ const StyledWrapper = styled.div`
       transform: translateX(0);
     }
     to {
-      transform: translateX(1200px);
+      transform: translateX(1000px);
     }
   }
 
@@ -1221,7 +1252,7 @@ const StyledWrapper = styled.div`
       transform: translateX(0px);
     }
     to {
-      transform: translateX(100px);
+      transform: translateX(120px);
     }
   }
 
@@ -1248,7 +1279,7 @@ const StyledWrapper = styled.div`
       transform: translateY(0px) translateX(0);
     }
     50% {
-      transform: translateY(8px) translateX(5px);
+      transform: translateY(20px) translateX(5px);
     }
     100% {
       transform: translateY(0px) translateX(0);
