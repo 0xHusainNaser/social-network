@@ -1,6 +1,7 @@
 import React from "react";
 import ProfilePosts from "../components/ProfilePosts";
 import ProfileGroups from "../components/ProfileGroups";
+import ProfileFollows from "../components/ProfileFollows";
 
 const Profile = () => {
   return (
@@ -16,6 +17,7 @@ const Profile = () => {
             <ProfileGroups />
           </div>
           <div className="profile-follows">
+            <ProfileFollows />
             <div className="profile-head"></div>
             <div className="profile-following"></div>
             <div className="profile-followers"></div>

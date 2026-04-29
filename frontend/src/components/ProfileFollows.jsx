@@ -7,17 +7,9 @@ const ProfileFollows = () => {
   useEffect(() => {
     const asyncEffect = async () => {
       const userId = (await API("/profile", "PUT")).Profile.ID;
-      console.log(userId);
-      const userId = await API("/follows", "PUT", { userId });
-      const temp = await Promise.all(
-        memberships.map(async (g) => {
-          const data = (await API("/groups", "PUT", { groupId: g.groupId }))
-            .Groups;
-          return { id: g.groupId, title: data.title, desc: data.description };
-        }),
-      );
-
-      setFollows(temp);
+      console.log("userId:",userId);
+      const follows = await API("/follows", "PUT", { userId });
+      console.log(follows);
     };
     asyncEffect();
   }, []);
