@@ -7,25 +7,28 @@ const ProfileFollows = () => {
   useEffect(() => {
     const asyncEffect = async () => {
       const userId = (await API("/profile", "PUT")).Profile.ID;
-      console.log("userId:",userId);
-      const follows = await API("/follows", "PUT", { userId });
-      console.log(follows);
+      const follows = (await API("/follows", "PUT", { userId })).Follows;
+      setFollows({
+        followers: follows.followers,
+        following: follows.following,
+      });
     };
     asyncEffect();
   }, []);
+  const following = Object.entries(follows.following);
+  // console.log("following:", following);
+  const followers = Object.entries(follows.followers);
+  // console.log("following:", followers);
 
   return (
     <>
       <div className="profile-follows">
         <div className="profile-head">Followers: || Following:</div>
-        <div className="profile-follows-ribbon">
-          {/* {groups.map((group) => (
-            <div className="profile-follows" key={group.id}>
-              <div className="profile-follows-title">{group.title}</div>
-              <div className="profile--desc">{group.desc}</div>
-              {post.image && <ImageFromBytes bytes={post.image} />}
-            </div>
-          ))} */}
+        <div className="profile-followers"></div>
+        <div className="profile-following">
+          {following.map(([key, value]) => {
+            console.log("k:", key, ",v:", value);
+          })}
         </div>
       </div>
     </>
