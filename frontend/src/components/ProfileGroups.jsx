@@ -7,7 +7,7 @@ const ProfileGroups = () => {
   useEffect(() => {
     const asyncEffect = async () => {
       const memberships = (await API("/members", "PUT")).GroupMembers;
-      console.log(memberships);
+      // console.log(memberships);
       const temp = await Promise.all(
         memberships.map(async (g) => {
           const data = (await API("/groups", "PUT", { groupId: g.groupId }))
@@ -20,19 +20,19 @@ const ProfileGroups = () => {
     };
     asyncEffect();
   }, []);
-  console.log("groups:", groups);
+  // console.log("groups:", groups);
 
   return (
     <>
       <div className="profile-groups">
-        <div className="profile-head">
-          your groups, total groups:{groups.length}
+        <div className="profile-groups-head">
+          groups:{groups.length}
         </div>
         <div className="profile-groups-ribbon">
           {groups.map((group) => (
             <div className="profile-group" key={group.id}>
-              <div className="profile-group-title">{group.title}</div>
-              <div className="profile-group-desc">{group.desc}</div>
+              <div className="profile-group-title">Title:{group.title}</div>
+              <div className="profile-group-desc">Description:{group.desc}</div>
               {/* {post.image && <ImageFromBytes bytes={post.image} />} */}
             </div>
           ))}

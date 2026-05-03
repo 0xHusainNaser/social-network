@@ -10,12 +10,11 @@ const ProfilePosts = () => {
       const data = (await API("/posts", "PUT", { userId: id })).Posts;
       const temp = await Promise.all(
         data.map(async (p) => {
-          
           const img = p.HasImage
             ? await ImageAPI("/posts/images", { postId: p.ID })
             : undefined;
           // console.log("img:",img);
-          
+
           return { id: p.ID, header: p.Header, body: p.Body, image: img };
         }),
       );
@@ -27,7 +26,7 @@ const ProfilePosts = () => {
   return (
     <>
       <div className="profile-posts">
-        <div className="profile-head">your posts - total posts: {posts.length}</div>
+        <div className="profile-head">posts:{posts.length}</div>
         <div className="profile-post-ribbon">
           {posts.map((post) => (
             <div className="profile-post" key={post.id}>

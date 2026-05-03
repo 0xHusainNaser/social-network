@@ -1,0 +1,32 @@
+.profile-left {
+  border: 1px solid blue;
+}
+.profile-right {
+  border: 1px solid orange;
+}
+.profile-follows {
+  display: flex;
+  border-collapse: collapse;
+}
+
+.profile-follow-box {
+  padding: 5px;
+  border: 1px solid red;
+}
+.profile-follow-head {
+  padding: 5px;
+  border: 1px solid red;
+}
+
+.profile-groups {
+  border: 1px solid red;
+}
+.profile-group {
+  border: 1px solid red;
+}
+
+.profile-avatar {
+    height: 100px;
+    border: 2px solid blue;
+    border-radius: 50%;
+}

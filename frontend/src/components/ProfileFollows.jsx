@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 import { ImageFromBytes } from "./ImageFromBytes";
+import './css/profile.css'
 
 const ProfileFollows = () => {
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -16,19 +17,28 @@ const ProfileFollows = () => {
     asyncEffect();
   }, []);
   const following = Object.entries(follows.following);
-  // console.log("following:", following);
   const followers = Object.entries(follows.followers);
-  // console.log("following:", followers);
 
   return (
     <>
       <div className="profile-follows">
-        <div className="profile-head">Followers: || Following:</div>
-        <div className="profile-followers"></div>
-        <div className="profile-following">
-          {following.map(([key, value]) => {
-            console.log("k:", key, ",v:", value);
-          })}
+        <div className="profile-follow-box">
+          <div className="profile-follow-head">
+            Followers:{followers.length}
+          </div>
+          {followers.map(([key, value]) => (
+            
+            <div key={key}>{value}</div>
+          ))}
+        </div>
+
+        <div className="profile-follow-box">
+          <div className="profile-follow-head">
+            Following:{following.length}
+          </div>
+          {following.map(([key, value]) => (
+            <div key={key}>{value}</div>
+          ))}
         </div>
       </div>
     </>
