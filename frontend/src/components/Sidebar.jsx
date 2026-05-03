@@ -40,6 +40,7 @@ export const Sidebar = ({ user, setUser }) => {
     { to: '/register', text: 'register', icon: `${HomeIcon}` },
     { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
     { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
+    { to: '/post/1', text: 'Post'},
     // Add more links here
   ]
 

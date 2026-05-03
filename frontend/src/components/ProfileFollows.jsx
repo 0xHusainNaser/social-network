@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 import { ImageFromBytes } from "./ImageFromBytes";
-import './css/profile.css'
+import "./css/profile.css";
+import { Link } from "react-router-dom";
 
-const ProfileFollows = () => {
+const ProfileFollows = ({ id }) => {
   const [follows, setFollows] = useState({ followers: [], following: [] });
   useEffect(() => {
     const asyncEffect = async () => {
@@ -27,8 +28,9 @@ const ProfileFollows = () => {
             Followers:{followers.length}
           </div>
           {followers.map(([key, value]) => (
-            
-            <div key={key}>{value}</div>
+            <Link key={key} to={`/profile/${key}`}>
+              <div>{value}</div>
+            </Link>
           ))}
         </div>
 
@@ -37,7 +39,9 @@ const ProfileFollows = () => {
             Following:{following.length}
           </div>
           {following.map(([key, value]) => (
-            <div key={key}>{value}</div>
+            <Link key={key} to={`/profile/${key}`}>
+              <div>{value}</div>
+            </Link>
           ))}
         </div>
       </div>

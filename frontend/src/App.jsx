@@ -1,31 +1,31 @@
-import { Routes, Route, useNavigate } from 'react-router-dom'
-import { Home } from './pages/Home'
-import { Login } from './pages/Login'
-import { Register } from './pages/Register'
-import { useEffect, useState } from 'react'
-import { VerifyEmail } from './pages/VerifyEmail'
-import { ProtectedRoute } from './components/ProtectedRoute.jsx'
-import { Layout } from './components/Layout'
-import { LoginIntra } from './pages/LoginIntra.jsx'
-import ErrorNotFound from './pages/errors.jsx'
-import Notifications from './pages/Notifications.jsx'
-import { getUserAndAvatar } from './utils/helpers.js'
-import Profile from './pages/Profile.jsx'
+import { Routes, Route, useNavigate } from "react-router-dom";
+import { Home } from "./pages/Home";
+import { Login } from "./pages/Login";
+import { Register } from "./pages/Register";
+import { useEffect, useState } from "react";
+import { VerifyEmail } from "./pages/VerifyEmail";
+import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
+import { Layout } from "./components/Layout";
+import { LoginIntra } from "./pages/LoginIntra.jsx";
+import ErrorNotFound from "./pages/errors.jsx";
+import Notifications from "./pages/Notifications.jsx";
+import { getUserAndAvatar } from "./utils/helpers.js";
+import Profile from "./pages/Profile.jsx";
+import Post from "./pages/Post.jsx";
 
 function App() {
-  const [user, setUser] = useState(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const navigate = useNavigate()
+  const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const navigate = useNavigate();
   useEffect(() => {
-    getUser()
-  }, [])
+    getUser();
+  }, []);
   const getUser = async () => {
     try {
-      const res = await getUserAndAvatar(0)
-      setUser(res)
-    } catch (error) {
-    }
-  }
+      const res = await getUserAndAvatar(0);
+      setUser(res);
+    } catch (error) {}
+  };
   return (
     <Routes>
       {/* ❌ No sidebar */}
@@ -35,17 +35,21 @@ function App() {
       <Route path="/verify" element={<VerifyEmail />} />
       <Route
         path="/error"
-        element={<ErrorNotFound statusCode={404} message={'Page Not Found.'} />}
+        element={<ErrorNotFound statusCode={404} message={"Page Not Found."} />}
       />
       {/* ✅ With sidebar */}
       <Route path="/" element={<Layout user={user} setUser={setUser} />}>
         <Route index element={<Home user={user} setUser={setUser} />} />
-        <Route path='/profile' element={<Profile />} />
+        <Route path="/profile/:id" element={<Profile />} />
+        <Route path="/profile/" element={<Profile />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/post/:id" element={<Post />} />
+        <Route path="/post" element={<Post />} />
+
         {/* <Route path="/profile" element={<Profile />} /> */}
       </Route>
     </Routes>
-  )
+  );
 }
 
-export default App
+export default App;
