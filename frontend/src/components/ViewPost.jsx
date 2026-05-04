@@ -28,6 +28,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
 
+    
     // console.log("posts:",enrichPosts);
   };
   const deletePost = async (postId) => {
