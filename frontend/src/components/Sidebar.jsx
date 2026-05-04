@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import logoutSVG from '../assets/icons/logout.svg'
 import { API } from '../api/general.js'
+import WSocket from '../pages/WSocket.jsx'
 
 export const Sidebar = ({ user, setUser }) => {
   const logout = async () => {
@@ -41,6 +42,8 @@ export const Sidebar = ({ user, setUser }) => {
     { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
     { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
     { to: '/post/1', text: 'Post'},
+    { to: '/ws', text: 'WebSocket', icon: `${profileIcon}` },
+    { to: '/admin', text: 'admin' },
     // Add more links here
   ]
 
@@ -88,6 +91,7 @@ export const Sidebar = ({ user, setUser }) => {
           )}
         </div>
       )}
+      <WSocket />
     </aside>
   )
 }

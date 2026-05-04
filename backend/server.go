@@ -5,6 +5,7 @@
 
 //! when delete user need to remove any image in upload folder that related to ther
 //! add expiry for tokens
+//! other users cannot see my blocks
 
 package main
 

@@ -9,6 +9,7 @@ import (
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"social-network/pkg/wssec"
+	"strconv"
 	"time"
 )
 
@@ -59,7 +60,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 
 	channel, exists := wssec.Connections[messageFetch.Receiver.ID]
 	if exists {
-		channel.Chan <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: messageFetch.ID}
+		channel.Chan <- wssec.Notification{Category: "direct", Action: "modify", ObjectID: strconv.Itoa(int(messageFetch.ID))}
 	}
 
 	responses.SuccussOK(w, path)

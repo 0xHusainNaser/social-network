@@ -1,7 +1,6 @@
 package queries
 
 import (
-	"database/sql"
 	"social-network/pkg/global"
 )
 
@@ -123,15 +122,16 @@ func GetEventNotificationByEvent(eventID int) ([]global.Notification, error) {
 	return list, nil
 }
 
-func SetEventNotification(senderID, receiverID, eventID int) (sql.Result, error) {
+func SetEventNotification(senderID, receiverID, eventID int) (string, error) {
 	query := `
 		INSERT INTO event_notifications
 		(sender_id, receiver_id, event_id)
 		VALUES (?, ?, ?)
+		RETURNING notification_id
 	`
-
-	res, err := global.DB.Exec(query, senderID, receiverID, eventID)
-	return res, err
+	var id string
+	err := global.DB.QueryRow(query, senderID, receiverID, eventID).Scan(&id)
+	return id, err
 }
 
 func SetEventNotificationRead(notificationID string) error {

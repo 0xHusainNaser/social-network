@@ -70,7 +70,7 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 		return
 	}
 
-	res, err := queries.SetGroupNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest)
+	id, err := queries.SetGroupNotification(request.UserID, groupFetch.OwnerID, groupFetch.GroupID, global.GroupRequest)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
@@ -78,9 +78,8 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 
 	channel, exists := wssec.Connections[groupFetch.OwnerID]
 	if exists {
-		id, err := res.LastInsertId()
 		if err == nil {
-			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
+			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: id}
 		}
 	}
 
@@ -92,7 +91,7 @@ func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Mem
 		return
 	}
 
-	res, err := queries.SetGroupNotification(userID, request.UserID, request.GroupID, global.GroupInvite)
+	id, err := queries.SetGroupNotification(userID, request.UserID, request.GroupID, global.GroupInvite)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
@@ -100,9 +99,8 @@ func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Mem
 
 	channel, exists := wssec.Connections[request.UserID]
 	if exists {
-		id, err := res.LastInsertId()
 		if err == nil {
-			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: int(id)}
+			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: id}
 		}
 	}
 	responses.SuccussOK(w, path)

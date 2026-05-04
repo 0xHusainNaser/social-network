@@ -12,6 +12,8 @@ import Notifications from "./pages/Notifications.jsx";
 import { getUserAndAvatar } from "./utils/helpers.js";
 import Profile from "./pages/Profile.jsx";
 import Post from "./pages/Post.jsx";
+import WSocket from "./pages/WSocket.jsx";
+import Admin from "./pages/Admin.jsx";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -45,8 +47,8 @@ function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/post/:id" element={<Post />} />
         <Route path="/post" element={<Post />} />
-
-        {/* <Route path="/profile" element={<Profile />} /> */}
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/ws" element={<WSocket />} />
       </Route>
     </Routes>
   );

@@ -85,7 +85,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		id, err := res.LastInsertId()
 		if err == nil {
 			select {
-			case channel.Chan <- wssec.Notification{Category: "direct", Action: "new", ObjectID: int(id)}:
+			case channel.Chan <- wssec.Notification{Category: "direct", Action: "new", ObjectID: strconv.Itoa(int(id))}:
 			default:
 			}
 		}

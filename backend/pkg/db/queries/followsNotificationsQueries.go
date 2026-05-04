@@ -1,7 +1,6 @@
 package queries
 
 import (
-	"database/sql"
 	"social-network/pkg/global"
 )
 
@@ -90,15 +89,17 @@ func GetFollowsNotificationsByReceiver(receiverID int) ([]global.Notification, e
 	return list, nil
 }
 
-func SetFollowNotification(senderID, receiverID int) (sql.Result, error) {
+func SetFollowNotification(senderID, receiverID int) (string, error) {
 	query := `
 		INSERT INTO follows_notifications
 		(sender_id, receiver_id)
 		VALUES (?, ?)
+		RETURNING notification_id
 	`
+	var id string
+	err := global.DB.QueryRow(query, senderID, receiverID).Scan(&id)
 
-	res, err := global.DB.Exec(query, senderID, receiverID)
-	return res, err
+	return id, err
 }
 
 func SetFollowNotificationRead(notificationID string) error {

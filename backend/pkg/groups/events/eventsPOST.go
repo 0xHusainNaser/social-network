@@ -64,15 +64,14 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		if member.UserID == session.UserID {
 			continue
 		}
-		res, errTemp := queries.SetEventNotification(session.UserID, member.UserID, request.ID)
+		id, errTemp := queries.SetEventNotification(session.UserID, member.UserID, request.ID)
 		if errTemp != nil {
 			err = errTemp
 		}
 		channel, exists := wssec.Connections[member.UserID]
 		if exists {
-			id, err := res.LastInsertId()
 			if err == nil {
-				channel.Chan <- wssec.Notification{Category: "notify-event", Action: "new", ObjectID: int(id)}
+				channel.Chan <- wssec.Notification{Category: "notify-event", Action: "new", ObjectID: id}
 			}
 		}
 

@@ -33,7 +33,7 @@ const (
 type Notification struct {
 	Category string `json:"category"` // [group | direct | notify-group | notify-follow | notify-event]
 	Action   string `json:"action"`   // [new | modify | delete]
-	ObjectID int    `json:"objectId"` // just the fucking ID
+	ObjectID string `json:"objectId"` // just the fucking ID
 }
 
 // this websocket is not for sending information,

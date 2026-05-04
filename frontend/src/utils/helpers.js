@@ -107,3 +107,29 @@ export const ObjEqual = (obj1, obj2) => {
 
   return keys1.every((key) => obj1[key] === obj2[key]);
 };
+
+export const FetchMessage = async (message) => {
+  const category = message.category;
+  // [group | direct | notify-group | notify-follow | notify-event]
+  switch (category) {
+    case "group":
+      break;
+    case "direct":
+      break;
+    case "notify-group":
+      break;
+    case "notify-follow":
+      const res = (
+        await API("/notifications", "PUT", {
+          notificationId: message.objectId,
+        })
+      ).Notifications;
+      console.log("res:", res);
+      break;
+    case "notify-event":
+      break;
+
+    default:
+      break;
+  }
+};

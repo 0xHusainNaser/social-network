@@ -9,6 +9,7 @@ import (
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"social-network/pkg/wssec"
+	"strconv"
 	"time"
 )
 
@@ -34,7 +35,7 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	
+
 	messageFetch, err := queries.GetMessage(request.MessageID)
 	if err != nil {
 		responses.DBError(w, err, path)
@@ -69,15 +70,15 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	
+
 	for _, member := range membersFetch {
 		if session.UserID != member.UserID {
 			channel, exist := wssec.Connections[member.UserID]
 			if exist {
-				channel.Chan <- wssec.Notification{Category: "group", Action: "delete", ObjectID: request.MessageID}
+				channel.Chan <- wssec.Notification{Category: "group", Action: "delete", ObjectID: strconv.Itoa(int(request.MessageID))}
 			}
 		}
 	}
-	
+
 	responses.SuccussOK(w, path)
 }

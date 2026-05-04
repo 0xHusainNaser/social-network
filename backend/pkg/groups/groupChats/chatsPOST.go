@@ -85,10 +85,10 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			if session.UserID != member.UserID {
 				continue
 			}
-
+			
 			channel, exist := wssec.Connections[member.UserID]
 			if exist {
-				channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: int(lastRow)}
+				channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: strconv.Itoa(int(lastRow))}
 			}
 		}
 	}

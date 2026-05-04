@@ -63,16 +63,16 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		}
 		responses.SuccussCreated(w, path)
 	} else { // privacyLevel == global.Private
-		res, err := queries.SetFollowNotification(session.UserID, request.ID)
+		id, err := queries.SetFollowNotification(session.UserID, request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
+		
 		channel, exists := wssec.Connections[request.ID]
 		if exists {
-			id, err := res.LastInsertId()
 			if err == nil {
-				channel.Chan <- wssec.Notification{Category: "notify-follow", Action: "new", ObjectID: int(id)}
+				channel.Chan <- wssec.Notification{Category: "notify-follow", Action: "new", ObjectID: id}
 			}
 		}
 		responses.SuccussOK(w, path)
