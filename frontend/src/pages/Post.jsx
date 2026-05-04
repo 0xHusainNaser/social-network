@@ -6,6 +6,7 @@ import { enrichPosts, formatTimeAgo } from "../utils/helpers";
 import { API } from "../api/general";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 import Comments from "../components/Comments";
+import Reactions from "../components/Reactions";
 
 const Post = () => {
   const id = Number(useParams().id) || useNavigate()("/error");
@@ -44,6 +45,7 @@ const Post = () => {
         {post.image && (
           <ImageFromBytes bytes={post.image} className="main-pfp" />
         )}
+        <Reactions data={post.Reactions}/>
         <Comments data={post.Comment || []} />
       </div>
     </div>

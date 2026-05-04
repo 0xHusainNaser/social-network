@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { formatTimeAgo } from "../utils/helpers";
 import { API } from "../api/general";
+import Reactions from "./Reactions";
 
 const Comments = ({ data }) => {
   const [comments, setComments] = useState([]);
@@ -19,6 +20,7 @@ const Comments = ({ data }) => {
     };
     asyncEffect();
   }, []);
+
   return (
     <>
       <div className="post-comments">
@@ -28,6 +30,7 @@ const Comments = ({ data }) => {
               <p>Username:{comment.username}</p>
               <p>Body:{comment.Body}</p>
               <p>{formatTimeAgo(comment.TimeStamp)}</p>
+              <Reactions data={comment.Reactions} />
             </div>
           );
         })}
