@@ -6,14 +6,14 @@ import './css/Sidebar.css'
 import { ImageFromBytes } from './ImageFromBytes'
 import { useEffect, useRef, useState } from 'react'
 
-
 import logoutSVG from '../assets/icons/logout.svg'
+import dots from '../assets/icons/dots.svg'
 import { API } from '../api/general.js'
 
 export const Sidebar = ({ user, setUser }) => {
   const logout = async () => {
     try {
-      const res = await API("/logout","POST",{userId:user.ID})
+      const res = await API('/logout', 'POST', { userId: user.ID })
       setUser(null)
       console.log(res)
     } catch (error) {
@@ -39,17 +39,22 @@ export const Sidebar = ({ user, setUser }) => {
     { to: '/login', text: 'login', icon: `${HomeIcon}` },
     { to: '/register', text: 'register', icon: `${HomeIcon}` },
     { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
-    { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
-    { to: '/post/1', text: 'Post'},
+    // { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
+    { to: '/post/1', text: 'Post' }
     // Add more links here
   ]
+
+  const filteredLinks = user
+    ? links.filter((link) => link.to !== '/login' && link.to !== '/register')
+    : links
 
   return (
     <aside className="sidebar">
       <nav className="sidebar-nav">
-        {links.map((link) => (
+        {filteredLinks.map((link) => (
           <Link to={link.to} className="sidebar-link" key={link.to}>
-            <img loading="lazy" 
+            <img
+              loading="lazy"
               src={link.icon}
               alt={`${link.text} icon`}
               className="sidebar-link-icon"
@@ -59,34 +64,48 @@ export const Sidebar = ({ user, setUser }) => {
         ))}
       </nav>
       {user && (
-        <div
-          className="sidebar-user"
-          onClick={() => setOpenMenu(!openMenu)}
-          ref={menuRef}
-        >
-          {user.HasAvatar ? (
-            <ImageFromBytes
-              bytes={user.avatar}
-              className="main-pfp"
-            />
-          ) : (
-            <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
-          )}
-
+        <Link to="/profile" className="sidebar-user">
           <div className="sidebar-user-info">
-            <p>{user.Username}</p>
-            <p>{user.Nickname}</p>
-          </div>
+            {user.HasAvatar ? (
+              <ImageFromBytes bytes={user.avatar} className="main-pfp" />
+            ) : (
+              <img
+                loading="lazy"
+                className="main-pfp"
+                src={user.avatar}
+                alt=""
+              />
+            )}
 
-          {openMenu && (
-            <div className="sidebar-user-menu">
-              <button onClick={logout} className="logout-btn">
-                <img loading="lazy"  src={logoutSVG} alt="Logout" />
-                <span>Logout</span>
-              </button>
+            <div className="main-info">
+              <p>{user.Username}</p>
+              <p>{user.Nickname}</p>
             </div>
-          )}
-        </div>
+          </div>
+          <span
+            className="dots-container"
+            onClick={(e) => {
+              e.preventDefault() // stops Link navigation
+              e.stopPropagation() // stops bubbling
+              setOpenMenu(!openMenu)
+            }}
+            ref={menuRef}
+          >
+            <img
+              loading="lazy"
+              src={dots}
+              alt="Menu"
+              className="sidebar-user-dots"
+            />
+          </span>
+
+          <div className={`sidebar-user-menu ${openMenu ? 'open' : ''}`}>
+            <button onClick={logout} className="logout-btn">
+              <img loading="lazy" src={logoutSVG} alt="Logout" />
+              <span>Logout</span>
+            </button>
+          </div>
+        </Link>
       )}
     </aside>
   )
