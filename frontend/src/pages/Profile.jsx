@@ -9,19 +9,33 @@ import { API } from "../api/general";
 const Profile = () => {
   const [myId, setMyId] = useState();
   const id = Number(useParams().id) || 0;
-  useEffect(() => {
-    const asyncEffect = async () => {
-      const temp = (await API("/profile")).Profile.ID;
-      setMyId(temp);
-    };
-    asyncEffect();
-  }, [id, myId]);
+
+  // useEffect(() => {
+  //   const asyncEffect = async () => {
+  //     const temp = (await API("/profile")).Profile.ID;
+  //     setMyId(temp);
+  //   };
+  //   asyncEffect();
+  // }, [id, myId]);
+  const [follows, setFollows] = useState({ followers: [], following: [] });
+    useEffect(() => {
+      const asyncEffect = async () => {
+        const userId = (await API("/profile", "PUT")).Profile.ID;
+        const follows = (await API("/follows", "PUT", { userId })).Follows;
+        setMyId(userId);
+        setFollows({
+          followers: follows.followers,
+          following: follows.following,
+        });
+      };
+      asyncEffect();
+    }, [id, myId]);
 
   return (
     <>
       <div className="profile-container">
         <div className="profile-left">
-          <ProfileDetails id={id} />
+          <ProfileDetails id={id} follows={follows} />
         </div>
         <div className="profile-right">
           {(!id || id === myId) && (

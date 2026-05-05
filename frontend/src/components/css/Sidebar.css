@@ -53,6 +53,7 @@
 }
 
 .sidebar-user{
+  position: relative; 
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -91,7 +92,7 @@
 
 .sidebar-user-menu.open {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(10px);
   pointer-events: auto;
 }
 
@@ -152,4 +153,7 @@
 .sidebar-user-info p:nth-child(2) {
   font-size: 12px;
   color: grey;
+}
+.sidebar-user-wrapper {
+  position: relative; 
 }

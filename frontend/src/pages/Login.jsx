@@ -63,7 +63,7 @@ export const Login = ({setUser}) => {
           <div className="buttons">
             <button type="submit">Login</button>
             <p>
-              Don't have an account? <Link to="/register">Register</Link>
+              Don't have an account? <Link className="register-link" to="/register">Register</Link>
             </p>
           </div>
           <button

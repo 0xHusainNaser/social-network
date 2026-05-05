@@ -64,48 +64,48 @@ export const Sidebar = ({ user, setUser }) => {
         ))}
       </nav>
       {user && (
-        <Link to="/profile" className="sidebar-user">
-          <div className="sidebar-user-info">
-            {user.HasAvatar ? (
-              <ImageFromBytes bytes={user.avatar} className="main-pfp" />
-            ) : (
+        <div className=".sidebar-user-wrapper" ref={menuRef}>
+          <Link to="/profile" className="sidebar-user">
+            <div className="sidebar-user-info">
+              {user.HasAvatar ? (
+                <ImageFromBytes bytes={user.avatar} className="main-pfp" />
+              ) : (
+                <img
+                  loading="lazy"
+                  className="main-pfp"
+                  src={user.avatar}
+                  alt=""
+                />
+              )}
+
+              <div className="main-info">
+                <p>{user.Username}</p>
+                <p>{user.Nickname}</p>
+              </div>
+            </div>
+            <span
+              className="dots-container"
+              onClick={(e) => {
+                e.preventDefault() // stops Link navigation
+                e.stopPropagation() // stops bubbling
+                setOpenMenu(!openMenu)
+              }}
+            >
               <img
                 loading="lazy"
-                className="main-pfp"
-                src={user.avatar}
-                alt=""
+                src={dots}
+                alt="Menu"
+                className="sidebar-user-dots"
               />
-            )}
-
-            <div className="main-info">
-              <p>{user.Username}</p>
-              <p>{user.Nickname}</p>
-            </div>
-          </div>
-          <span
-            className="dots-container"
-            onClick={(e) => {
-              e.preventDefault() // stops Link navigation
-              e.stopPropagation() // stops bubbling
-              setOpenMenu(!openMenu)
-            }}
-            ref={menuRef}
-          >
-            <img
-              loading="lazy"
-              src={dots}
-              alt="Menu"
-              className="sidebar-user-dots"
-            />
-          </span>
-
+            </span>
+          </Link>
           <div className={`sidebar-user-menu ${openMenu ? 'open' : ''}`}>
             <button onClick={logout} className="logout-btn">
               <img loading="lazy" src={logoutSVG} alt="Logout" />
               <span>Logout</span>
             </button>
           </div>
-        </Link>
+        </div>
       )}
     </aside>
   )
