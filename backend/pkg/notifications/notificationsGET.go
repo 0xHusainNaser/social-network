@@ -2,6 +2,7 @@ package notifications
 
 import (
 	"net/http"
+	"slices"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
@@ -30,16 +31,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	if request.ID != "" {
-		notification, err := queries.GetNotification(request.ID)
-		if err != nil {
-			responses.DBError(w, err, path)
-			return
-		}
 
-		responses.SuccussFetch(w, notification, path)
-		return
-	}
 	received, err := queries.GetNotificationsByReceiver(session.UserID)
 	if err != nil {
 		responses.DBError(w, err, path)
@@ -49,6 +41,23 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	sent, err := queries.GetNotificationsBySender(session.UserID)
 	if err != nil {
 		responses.DBError(w, err, path)
+		return
+	}
+
+	if request.ID != "" {
+		notification, err := queries.GetNotification(request.ID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+
+		if !slices.Contains(received, notification) &&
+			!slices.Contains(sent, notification) {
+			responses.Forbidden(w, path)
+			return
+		}
+
+		responses.SuccussFetch(w, notification, path)
 		return
 	}
 

@@ -18,9 +18,11 @@ const respond = (data, accept, callback = () => {}) => {
     const type =
       data.object == "follow"
         ? "follow"
-        : data.action == "invite"
-          ? "invite"
-          : "request";
+        : data.object == "event"
+          ? "event"
+          : data.action == "invite"
+            ? "invite"
+            : "request";
     const action = accept ? "accept" : "reject";
     try {
       const res = API("/notifications", "POST", {
@@ -45,7 +47,7 @@ const respond = (data, accept, callback = () => {}) => {
 //      "object": "follow" or "request" or "invite",
 //      "createdAt": "2026-03-24 10:00:00"
 //  }
-const NotificationItem = ({ data }) => {
+const NotificationItem = ({ data, highlight, setter }) => {
   const [message, setMessage] = useState("loading...");
   const [actionTaken, setActionTaken] = useState(false);
 
@@ -55,13 +57,20 @@ const NotificationItem = ({ data }) => {
     };
     loadData();
   }, []);
-  if (actionTaken) {
-    return <></>;
+
+  const selfDelete = () => {
+    setter((notifications) => notifications.filter(item => item.notificationId != data.notificationId))
   }
+
+  if (actionTaken) {
+    selfDelete()
+  }
+  
+  const classes = highlight ? "notify notify-highlight" : "notify"
 
   return (
     <>
-      <div className="notify">
+      <div className={classes}>
         <img
           alt="notify-icon"
           src={NotificationIconSelector(data.object, data.action)}

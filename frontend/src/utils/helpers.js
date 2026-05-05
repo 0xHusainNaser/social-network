@@ -1,5 +1,6 @@
 import { API, ImageAPI } from "../api/general";
 import defaultPfp from "../assets/images/default_pfp.jpg";
+import { MessageSelector } from "./notifications";
 
 export function formatTimeAgo(dateString) {
   const inputDate = new Date(dateString);
@@ -108,28 +109,47 @@ export const ObjEqual = (obj1, obj2) => {
   return keys1.every((key) => obj1[key] === obj2[key]);
 };
 
-export const FetchMessage = async (message) => {
-  const category = message.category;
+// we should return the message, and the username, and if url go to the thing.
+// if it was a normal notification then move him to the notifications tab
+// if a message, move to the chat.
+// so it returns:
+// {
+//   username:'sender',
+//   message:'has done something',
+//   url:'see it here',
+// }
+export const FetchMessageData = async (data) => {
+  const category = data.category;
   // [group | direct | notify-group | notify-follow | notify-event]
-  switch (category) {
-    case "group":
-      break;
-    case "direct":
-      break;
-    case "notify-group":
-      break;
-    case "notify-follow":
-      const res = (
-        await API("/notifications", "PUT", {
-          notificationId: message.objectId,
-        })
-      ).Notifications;
-      console.log("res:", res);
-      break;
-    case "notify-event":
-      break;
-
-    default:
-      break;
+  const validCategories = [
+    "group",
+    "direct",
+    "notify-group",
+    "notify-follow",
+    "notify-event",
+  ];
+  if (!validCategories.includes(category)) {
+    console.log("invalid WS notification category!");
+    return;
   }
+
+  if (category == "group") {
+  }
+  if (category == "direct") {
+  }
+
+  const notification = (
+    await API("/notifications", "PUT", {
+      notificationId: data.objectId,
+    })
+  ).Notifications;
+  const url = `/notifications/${data.objectId}`;
+  // const username = (
+  //   await API("/profile", "PUT", {
+  //     userId: notification.senderId,
+  //   })
+  // ).Profile.Username;
+  const username = data.category
+  const message = await MessageSelector({ ...notification, sent: false });
+  return { username, url, message };
 };

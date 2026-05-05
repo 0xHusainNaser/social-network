@@ -42,7 +42,6 @@ export const Sidebar = ({ user, setUser }) => {
     { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
     { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
     { to: '/post/1', text: 'Post'},
-    { to: '/ws', text: 'WebSocket', icon: `${profileIcon}` },
     { to: '/admin', text: 'admin' },
     // Add more links here
   ]

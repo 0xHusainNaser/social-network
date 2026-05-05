@@ -17,7 +17,8 @@
     "Open Sans",
     "Helvetica Neue",
     sans-serif;
-  width: 320px;
+  max-width: 420px;
+  min-width: 320px;
   padding: 12px;
   display: flex;
   flex-direction: row;
@@ -28,6 +29,10 @@
   border-radius: 8px;
   box-shadow: 0px 0px 5px -3px #111;
   margin: 3px;
+}
+
+.warning:hover {
+  cursor: pointer;
 }
 
 .warning__icon {
@@ -49,6 +54,8 @@
 
 .warning__body {
   transform: translateY(-10px);
+  font-weight: 500;
+  font-size: 16px;
 }
 
 .warning__close {

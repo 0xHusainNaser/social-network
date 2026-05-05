@@ -2,6 +2,7 @@ import { API } from "../api/general";
 import followIcon from "../assets/icons/follow.svg";
 import inviteIcon from "../assets/icons/invite.svg";
 import requestIcon from "../assets/icons/request.svg";
+import eventIcon from "../assets/icons/event.svg";
 
 // expects data to contain at least this:
 //  {
@@ -12,13 +13,20 @@ import requestIcon from "../assets/icons/request.svg";
 //      "action": "follow" or "request" or "invite",
 //  }
 export const MessageSelector = async (data) => {
+  console.log(data);
   if (data.sent === true) {
     const receiver = (await API("/profile", "PUT", { userId: data.receiverId }))
       .Profile;
     if (data.object === "follow") {
       return `You have sent a follow request to ${receiver.Username}`;
     }
-
+    if (data.object === "event") {
+      const event = (await API("/events", "PUT", { eventId: data.objectId }))
+        .Events;
+      const group = (await API("/groups", "PUT", { groupId: event.groupId }))
+      .Groups;
+      return `You have created an event in ${group.title} at ${event.time}`
+    }
     const group = (await API("/groups", "PUT", { groupId: data.objectId }))
       .Groups;
     if (data.action === "invite") {
@@ -32,7 +40,13 @@ export const MessageSelector = async (data) => {
     if (data.object === "follow") {
       return `${sender.Username} has requested to follow you.`;
     }
-
+    if (data.object === "event") {
+      const event = (await API("/events", "PUT", { eventId: data.objectId }))
+        .Events;
+      const group = (await API("/groups", "PUT", { groupId: event.groupId }))
+      .Groups;
+      return `${sender.Username} have created an event in (${group.title}) at ${event.time}`
+    }
     const group = (await API("/groups", "PUT", { groupId: data.objectId }))
       .Groups;
     if (data.action === "invite") {
@@ -48,6 +62,8 @@ export const MessageSelector = async (data) => {
 export const NotificationIconSelector = (object, action) => {
   if (object == "follow") {
     return followIcon;
+  } else if (object == "event") {
+    return eventIcon;
   } else if (action == "invite") {
     return inviteIcon;
   } else {

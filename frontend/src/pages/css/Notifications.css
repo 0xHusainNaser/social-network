@@ -11,6 +11,11 @@
   position: relative;
 }
 
+.notify-highlight {
+  outline: rgb(252, 229, 24) 1px solid;
+  z-index: 100;
+}
+
 .notify-item {
   border: 0px rgb(23, 23, 23) solid;
   padding: 2px;

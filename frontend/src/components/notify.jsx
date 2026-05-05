@@ -2,45 +2,61 @@ import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import "./css/notify.css";
 import icon from "../assets/icons/mail.svg";
-import { FetchMessage } from "../utils/helpers";
+import { FetchMessageData } from "../utils/helpers";
+import { useNavigate } from "react-router-dom";
 
 const Notify = ({ message = {}, setter = () => {} }) => {
-  const test = async () => {
-    return console.log("rfgf", await FetchMessage(message));
-  };
-  test();
+  const navigate = useNavigate();
+  const [data, setData] = useState({});
   useEffect(() => {
+    const asyncEffect = async () => {
+      const temp = await FetchMessageData(message);
+      console.log("length:", temp.message.length, temp.message);
+
+      if (temp.message.length > 32) {
+        temp.message = temp.message.slice(0, 30) + "...";
+      }
+      setData(temp);
+    };
+
+    asyncEffect();
     const timer = setTimeout(() => {
-      setter((messages) =>
-        messages.filter(
-          (msg) =>
-            `${message.category}_${message.objectId}` !=
-            `${msg.category}_${msg.objectId}`,
-        ),
-      );
+      selfDelete();
     }, 7000);
 
     return () => clearTimeout(timer);
   }, []);
 
+  const selfDelete = () => {
+    setter((messages) =>
+      messages.filter(
+        (msg) =>
+          `${message.category}_${message.objectId}` !=
+          `${msg.category}_${msg.objectId}`,
+      ),
+    );
+  };
+
+  if (!data.message) {
+    return null;
+  }
+
   return (
-    <div className="warning">
+    <div
+      className="warning"
+      onDoubleClick={() => {
+        navigate(data.url);
+        selfDelete()
+      }}
+    >
       <img className="warning__icon" src={icon} />
       <div>
-        <div className="warning__title">{message.objectId}</div>
-        <div className="warning__body">{message.category}</div>
+        <div className="warning__title">{data.username}</div>
+        <div className="warning__body">{data.message}</div>
       </div>
       <div
         className="warning__close"
-        onClick={() => {
-          setter((messages) =>
-            messages.filter(
-              (msg) =>
-                `${message.category}_${message.objectId}` !=
-                `${msg.category}_${msg.objectId}`,
-            ),
-          );
-        }}
+        onClick={selfDelete}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

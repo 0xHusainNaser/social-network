@@ -45,10 +45,10 @@ function App() {
         <Route path="/profile/:id" element={<Profile />} />
         <Route path="/profile/" element={<Profile />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/notifications/:id" element={<Notifications />} />
         <Route path="/post/:id" element={<Post />} />
         <Route path="/post" element={<Post />} />
         <Route path="/admin" element={<Admin />} />
-        <Route path="/ws" element={<WSocket />} />
       </Route>
     </Routes>
   );

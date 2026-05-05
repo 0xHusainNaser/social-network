@@ -12,11 +12,12 @@ import (
 )
 
 // accept follow request
+//
 //	must be the receiver
 //	{
 //		"notificationId":"uuid",
-//		"action" : ("accept_follow","accept_request","accept_invite",
-//					"reject_follow","reject_request","reject_invite")
+//		"action" : ("accept_follow","accept_request","accept_invite", "accept_event",
+//					"reject_follow","reject_request","reject_invite", "reject_event")
 //	}
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.NotificationAction
@@ -30,7 +31,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	action, requestType := parts[0], parts[1]
 
-	if !slices.Contains([]string{"follow", "invite", "request"}, requestType) {
+	if !slices.Contains([]string{"follow", "invite", "request", "event"}, requestType) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -87,10 +88,34 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 				responses.DBError(w, err, path+"D")
 				return
 			}
-		} else { // requestType == "invite"
+		} else if requestType == "invite" {
 			if err := queries.SetGroupMember(notificationFetch.ObjectID, notificationFetch.ReceiverID, "member"); err != nil {
 				responses.DBError(w, err, path+"H")
 				return
+			}
+			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
+				responses.DBError(w, err, path+"D")
+				return
+			}
+		} else { // if requestType == "event"
+			interactionPrevFetch, err := queries.GetInteractionByUserAndEvent(session.UserID, notificationFetch.ObjectID)
+			if action == "accept" {
+				action = "going"
+			} else {
+				action = "not_going"
+			}
+			if err == nil {
+				err := queries.DeleteEventInteraction(interactionPrevFetch.ID)
+				if err != nil {
+					responses.DBError(w, err, path)
+					return
+				}
+			}
+			if interactionPrevFetch.Action != action {
+				if err := queries.SetEventInteraction(session.UserID, notificationFetch.ObjectID, action); err != nil {
+					responses.DBError(w, err, path)
+					return
+				}
 			}
 			if err := queries.DeleteNotificationTx(tx, request.ID); err != nil {
 				responses.DBError(w, err, path+"D")
