@@ -61,6 +61,13 @@ func getCommentsAndReactions(posts []global.Post) []global.Post {
 	}
 	return posts
 }
+func getReactions(posts []global.Post) []global.Post {
+	for i := range posts {
+		reactions, _ := queries.GetPostReactions(posts[i].ID)
+		posts[i].Reactions = reactions
+	}
+	return posts
+}
 
 func privacyConvertor(privacy string) int {
 	switch privacy {

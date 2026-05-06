@@ -1,60 +1,67 @@
-import { useEffect, useState } from 'react'
-import { ImageFromBytes } from './ImageFromBytes'
-import { formatTimeAgo, enrichPosts } from '../utils/helpers'
-import defaultPfp from '../assets/images/default_pfp.jpg'
-import deleteIcon from '../assets/icons/trash.svg'
-import './css/ViewPost.css'
-import ConfirmModal from './ConfirmModal'
-import { API } from '../api/general'
+import { useEffect, useState } from "react";
+import { ImageFromBytes } from "./ImageFromBytes";
+import { formatTimeAgo, enrichPosts } from "../utils/helpers";
+import defaultPfp from "../assets/images/default_pfp.jpg";
+import deleteIcon from "../assets/icons/trash.svg";
+import "./css/ViewPost.css";
+import ConfirmModal from "./ConfirmModal";
+import { API } from "../api/general";
+import Reactions from "./Reactions";
+import { Navigate, useNavigate } from "react-router-dom";
 
 //MAX BODY IS 250 char
 
 export const ViewPost = ({ user, posts, setPosts }) => {
+  const navigate = useNavigate()
   const [deleteModal, setDeleteModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
 
   useEffect(() => {
-    fetchPosts()
-  }, [])
+    fetchPosts();
+  }, []);
   const fetchPosts = async () => {
-    const res = await API("/posts","PUT")
+    const res = await API("/posts", "PUT");
     // console.log(res.data.Posts)
 
-    const enriched = await enrichPosts(res.Posts)
-    setPosts(enriched)
+    const enriched = await enrichPosts(res.Posts);
+    setPosts(enriched);
 
+    
     // console.log("posts:",enrichPosts);
-  }
+  };
   const deletePost = async (postId) => {
     try {
-      const res = await API("/posts","DELETE",{postId})
-      setPosts(posts.filter((post) => post.ID !== postId))
-      console.log(res)
+      const res = await API("/posts", "DELETE", { postId });
+      setPosts(posts.filter((post) => post.ID !== postId));
+      console.log(res);
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
+  };
   const showDeleteModal = async (postId) => {
     setDeleteModal({
       open: true,
-      id: postId
-    })
-  }
+      id: postId,
+    });
+  };
   const hideDeleteModal = () => {
     setDeleteModal({
       open: false,
-      id: null
-    })
-  }
-
+      id: null,
+    });
+  };
 
   return (
     <>
       <div className="posts-containers">
         {posts?.map((post) => (
-          <div key={post.ID} className="post-card">
+          <div
+            key={post.ID}
+            className="post-card"
+            onClick={() => navigate(`/post/${post.ID}`)}
+          >
             <div className="post-userInfo">
               {post.userImage ? (
                 <ImageFromBytes bytes={post.userImage} className="main-pfp" />
@@ -80,6 +87,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             {post.image && (
               <ImageFromBytes bytes={post.image} cName="main-pfp" />
             )}
+            <Reactions data={post.Reactions} />
           </div>
         ))}
         {deleteModal.open && (
@@ -88,13 +96,13 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             title="Delete Post"
             message="Are you sure you want to delete this post?"
             onConfirm={() => {
-              deletePost(deleteModal.id)
-              hideDeleteModal()
+              deletePost(deleteModal.id);
+              hideDeleteModal();
             }}
             onCancel={hideDeleteModal}
           />
         )}
       </div>
     </>
-  )
-}
+  );
+};
