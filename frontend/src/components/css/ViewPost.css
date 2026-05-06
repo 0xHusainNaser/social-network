@@ -6,13 +6,14 @@
   padding: 16px;
   background: var(--posts-container);
   height: 100dvh;
-  /* background: rgba(0, 0, 0, 0.65); */
-  /* backdrop-filter: blur(6px); */
+  background: rgba(0, 0, 0, 0);
 }
 
 /* post card */
 .post-card {
   background: var(--post-card);
+  background-color: #33333350;
+  backdrop-filter: blur(2.5px);
   border: 1px solid #3d3d3d;
   border-radius: 16px;
   padding: 16px;

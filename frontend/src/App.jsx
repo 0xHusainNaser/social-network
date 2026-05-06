@@ -43,8 +43,8 @@ function App() {
       {/* ✅ With sidebar */}
       <Route path="/" element={<Layout user={user} setUser={setUser} />}>
         <Route index element={<Home user={user} setUser={setUser} />} />
-        <Route path="/profile/:id" element={<Profile />} />
-        <Route path="/profile/" element={<Profile />} />
+        <Route path="/profile/:id" element={<Profile me={user} />} />
+        <Route path="/profile/" element={<Profile me={user}/>} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/notifications/:id" element={<Notifications />} />
         <Route path="/post/:id" element={<Post />} />

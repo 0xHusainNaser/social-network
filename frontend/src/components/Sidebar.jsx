@@ -6,15 +6,15 @@ import './css/Sidebar.css'
 import { ImageFromBytes } from './ImageFromBytes'
 import { useEffect, useRef, useState } from 'react'
 
-
 import logoutSVG from '../assets/icons/logout.svg'
+import dots from '../assets/icons/dots.svg'
 import { API } from '../api/general.js'
 import WSocket from '../pages/WSocket.jsx'
 
 export const Sidebar = ({ user, setUser }) => {
   const logout = async () => {
     try {
-      const res = await API("/logout","POST",{userId:user.ID})
+      const res = await API('/logout', 'POST', { userId: user.ID })
       setUser(null)
       console.log(res)
     } catch (error) {
@@ -46,12 +46,17 @@ export const Sidebar = ({ user, setUser }) => {
     // Add more links here
   ]
 
+  const filteredLinks = user
+    ? links.filter((link) => link.to !== '/login' && link.to !== '/register')
+    : links
+
   return (
     <aside className="sidebar">
       <nav className="sidebar-nav">
-        {links.map((link) => (
+        {filteredLinks.map((link) => (
           <Link to={link.to} className="sidebar-link" key={link.to}>
-            <img loading="lazy" 
+            <img
+              loading="lazy"
               src={link.icon}
               alt={`${link.text} icon`}
               className="sidebar-link-icon"
@@ -61,33 +66,47 @@ export const Sidebar = ({ user, setUser }) => {
         ))}
       </nav>
       {user && (
-        <div
-          className="sidebar-user"
-          onClick={() => setOpenMenu(!openMenu)}
-          ref={menuRef}
-        >
-          {user.HasAvatar ? (
-            <ImageFromBytes
-              bytes={user.avatar}
-              className="main-pfp"
-            />
-          ) : (
-            <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
-          )}
+        <div className=".sidebar-user-wrapper" ref={menuRef}>
+          <Link to="/profile" className="sidebar-user">
+            <div className="sidebar-user-info">
+              {user.HasAvatar ? (
+                <ImageFromBytes bytes={user.avatar} className="main-pfp" />
+              ) : (
+                <img
+                  loading="lazy"
+                  className="main-pfp"
+                  src={user.avatar}
+                  alt=""
+                />
+              )}
 
-          <div className="sidebar-user-info">
-            <p>{user.Username}</p>
-            <p>{user.Nickname}</p>
-          </div>
-
-          {openMenu && (
-            <div className="sidebar-user-menu">
-              <button onClick={logout} className="logout-btn">
-                <img loading="lazy"  src={logoutSVG} alt="Logout" />
-                <span>Logout</span>
-              </button>
+              <div className="main-info">
+                <p>{user.Username}</p>
+                <p>{user.Nickname}</p>
+              </div>
             </div>
-          )}
+            <span
+              className="dots-container"
+              onClick={(e) => {
+                e.preventDefault() // stops Link navigation
+                e.stopPropagation() // stops bubbling
+                setOpenMenu(!openMenu)
+              }}
+            >
+              <img
+                loading="lazy"
+                src={dots}
+                alt="Menu"
+                className="sidebar-user-dots"
+              />
+            </span>
+          </Link>
+          <div className={`sidebar-user-menu ${openMenu ? 'open' : ''}`}>
+            <button onClick={logout} className="logout-btn">
+              <img loading="lazy" src={logoutSVG} alt="Logout" />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       )}
       <WSocket />

@@ -559,3 +559,8 @@
     font-size: 0.9375rem;
   }
 }
+
+.register-link{
+  text-decoration: underline;
+  color: var(--Intra-btn)
+}

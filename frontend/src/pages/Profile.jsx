@@ -6,34 +6,40 @@ import ProfileDetails from "../components/ProfileDetails";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../api/general";
 
-const Profile = () => {
+const Profile = ({me}) => {
   const [myId, setMyId] = useState();
   const [dmLink, setDmLink] = useState("");
   const id = Number(useParams().id) || 0;
-  const navigate = useNavigate();
-  useEffect(() => {
-    const asyncEffect = async () => {
-      const myid = (await API("/profile")).Profile.ID;
-      setMyId(myid);
+  console.log(id);
+  
 
-      if (id != 0 && id != myid) {
-        const follows = (await API("/follows", "PUT", {})).Follows;
-        const followsIds = [
-          ...Object.keys(follows.followers),
-          ...Object.keys(follows.following),
-        ];
-
-        if (followsIds.includes(id.toString())) setDmLink(`/dms/${id}`);
-      }
-    };
-    asyncEffect();
-  }, [id, myId]);
+  // useEffect(() => {
+  //   const asyncEffect = async () => {
+  //     const temp = (await API("/profile")).Profile.ID;
+  //     setMyId(temp);
+  //   };
+  //   asyncEffect();
+  // }, [id, myId]);
+  const [follows, setFollows] = useState({ followers: [], following: [] });
+    useEffect(() => {
+      const asyncEffect = async () => {
+        const userId = (await API("/profile", "PUT")).Profile.ID;
+        const follows = (await API("/follows", "PUT", { userId:id })).Follows;
+        setMyId(userId);
+        setFollows({
+          followers: follows.followers,
+          following: follows.following,
+        });
+        
+      };
+      asyncEffect();
+    }, [id, myId]);
 
   return (
     <>
       <div className="profile-container">
         <div className="profile-left">
-          <ProfileDetails id={id} />
+          <ProfileDetails id={id} follows={follows} setFollows={setFollows} me={me} />
         </div>
         <div className="profile-right">
           {(!id || id === myId) && (

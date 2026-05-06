@@ -1,5 +1,6 @@
 .create-post-container {
-  background-color: var(--posts-container);
+  /* background-color: var(--posts-container); */
+  
   display: flex;
   gap: 10px;
   width: 100%;
@@ -10,6 +11,8 @@
   display: flex;
   gap: 10px;
   background: var(--post-card);
+    background-color: #33333350;
+  backdrop-filter: blur(2.5px);
   width: 100%;
   padding: 16px;
   /* border-bottom-left-radius: 10px ;

@@ -1,47 +1,118 @@
-import React, { useEffect, useRef, useState } from "react";
-import { API, ImageAPI } from "../api/general";
-import { ImageFromBytes } from "./ImageFromBytes";
-import { getUserAndAvatar, ObjEqual } from "../utils/helpers";
-import { useParams } from "react-router-dom";
+import React, { useEffect, useRef, useState } from 'react'
+import { API, ImageAPI } from '../api/general'
+import { ImageFromBytes } from './ImageFromBytes'
+import { getUserAndAvatar, ObjEqual } from '../utils/helpers'
+import { Link, useParams } from 'react-router-dom'
 
-const ProfileDetails = ({ id }) => {
-  const [details, setDetails] = useState({});
-  const info = useRef([]);
+const ProfileDetails = ({ id, follows, setFollows, me }) => {
+  const [details, setDetails] = useState({})
+  const info = useRef([])
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = await getUserAndAvatar(id);
+      const data = await getUserAndAvatar(id)
 
       if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
-        return;
-      info.current = Object.entries(data);
-      setDetails(data);
-      console.log(data);
-    };
-    asyncEffect();
-  }, [details, id]);
-  const unwanted = ["ID", "HasAvatar", "Privacy", "avatar"];
-  return (
-    <>
-      <div className="profile-details">
-        <div>ProfileDetails</div>
+        return
+      info.current = Object.entries(data)
+      setDetails(data)
+      console.log(data)
+    }
+    asyncEffect()
+  }, [id])
 
-        {details.HasAvatar && (
-          <ImageFromBytes bytes={details.avatar} className="profile-avatar" />
-        )}
+  const follow = async () => {
+    try {
+      const res = await API('/follows', 'POST', { userId: id })
+      setFollows((prev) => ({
+        ...prev,
+        followers: {
+          ...prev.followers,
+          [id]: me.Username
+        }
+      }))
+
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  const unfollow = async () => {
+    try {
+      const res = await API('/follows', 'DELETE', { followedId: id })
+      setFollows((prev) => {
+        const updated = { ...prev.followers }
+        delete updated[id]
+
+        return {
+          ...prev,
+          followers: updated
+        }
+      })
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  const wanted = ['Username', 'Nickname', 'Bio']
+  const following = Object.entries(follows.following)
+  const followers = Object.entries(follows.followers)
+  const followerUsernames = Object.values(follows.followers)
+
+  
+
+  return (
+    <div className="profile-details-wrapper">
+      <div className="profile-card">
+        <div className="profile-avatar-wrapper">
+          {details.HasAvatar ? (
+            <ImageFromBytes bytes={details.avatar} className="profile-avatar" />
+          ) : (
+            <img
+              loading="lazy"
+              className="profile-avatar"
+              src={details.avatar}
+              alt="profile"
+            />
+          )}
+        </div>
+
         <div className="profile-information">
-          {info.current.map(([key, value]) => {
-            if (!unwanted.includes(key) && value) {
-              return (
-                <div key={key}>
-                  {key}:{value}
-                </div>
-              );
-            }
-          })}
+          <div className="profile-actions">
+            {id === 0 ? (
+              <Link className="btn edit-btn">Edit Profile</Link>
+            ) : followerUsernames.includes(me?.Username) ? (
+              <button onClick={unfollow} className="unfollow-btn">
+                Unfollow
+              </button>
+            ) : (
+              <button onClick={follow} className="follow-btn">
+                Follow
+              </button>
+            )}
+          </div>
+          <div className="profile-header">
+            <div className="profile-name">
+              <p className="username">{details.Username}</p>
+
+              {details.Nickname && (
+                <p className="nickname">@{details.Nickname}</p>
+              )}
+            </div>
+          </div>
+
+          {details.Bio && <p className="bio">{details.Bio}</p>}
+
+          <div className="profile-stats">
+            <span>
+              <strong>{followers.length}</strong> Followers
+            </span>
+            <span>
+              <strong>{following.length}</strong> Following
+            </span>
+          </div>
         </div>
       </div>
-    </>
-  );
-};
+    </div>
+  )
+}
 
-export default ProfileDetails;
+export default ProfileDetails

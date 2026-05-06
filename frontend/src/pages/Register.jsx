@@ -51,10 +51,12 @@ export const Register = () => {
 
     try {
       if (fromIntra) {
-        const res = await API("/register/intra","POST",{username:data.username})
+        const res = await API('/register/intra', 'POST', {
+          username: data.username
+        })
         navigate('/login/intra')
       } else {
-        const response = await FormAPI("/register",formData)
+        const response = await FormAPI('/register', formData)
         console.log('Registration successful:', response)
         navigate('/verify', {
           state: { email: data.email }
@@ -153,7 +155,7 @@ export const Register = () => {
   //   try {
   //     const res = await isTakenAPI(identifier)
   //     console.log(res);
-      
+
   //   }catch(err){
   //     console.error(err)
   //   }
@@ -170,12 +172,21 @@ export const Register = () => {
       }))
     }
   }, [])
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
 
+      // trigger step logic only if valid
+      if (isStepValid()) {
+        handleNext(step)
+      }
+    }
+  }
   return (
     <div className="outerPage">
       <div className="register">
         <h2>Create an account</h2>
-        <form action="" method="POST" onSubmit={handleSubmit}>
+        <form action="" method="POST" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
           {step === 1 && (
             <div className="step1">
               <div className="input-group">
@@ -284,7 +295,9 @@ export const Register = () => {
                 )}
               </div>
 
-              <div className={`gender-group ${fromIntra ? 'input-readonly' : ''}`}>
+              <div
+                className={`gender-group ${fromIntra ? 'input-readonly' : ''}`}
+              >
                 <span className="gender-label">Gender</span>
                 <label className="gender-option">
                   <input
@@ -320,7 +333,8 @@ export const Register = () => {
               {/* Avatar */}
               <div className="avatar-input">
                 <label htmlFor="avatar-upload">
-                  <img loading="lazy" 
+                  <img
+                    loading="lazy"
                     src={
                       data.avatar
                         ? URL.createObjectURL(data.avatar)
@@ -399,7 +413,7 @@ export const Register = () => {
               <>
                 <p>
                   Already have an account? {''}
-                  <Link to="/login" className="login-link">
+                  <Link to="/login" className="register-link">
                     Login
                   </Link>
                 </p>
@@ -416,7 +430,7 @@ export const Register = () => {
                 Back
               </button>
             )}
-            { ((fromIntra && step < 2) || (!fromIntra && step < 3)) && (
+            {((fromIntra && step < 2) || (!fromIntra && step < 3)) && (
               <>
                 <button
                   type="button"
@@ -427,7 +441,9 @@ export const Register = () => {
                 </button>
               </>
             )}
-            {((fromIntra && step === 2) || step === 3) && <button type="submit">Register</button>}
+            {((fromIntra && step === 2) || step === 3) && (
+              <button type="submit">Register</button>
+            )}
           </div>
           {step === 1 && !fromIntra && (
             <button
@@ -436,7 +452,12 @@ export const Register = () => {
               onClick={() => navigate('/login/intra')}
             >
               <p>Continue with Intra</p>
-              <img loading="lazy"  className="intraLogo" src={intraLogo} alt="Intra Logo" />
+              <img
+                loading="lazy"
+                className="intraLogo"
+                src={intraLogo}
+                alt="Intra Logo"
+              />
             </button>
           )}
         </form>

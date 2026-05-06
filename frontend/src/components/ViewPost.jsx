@@ -8,6 +8,7 @@ import ConfirmModal from "./ConfirmModal";
 import { API } from "../api/general";
 import Reactions from "./Reactions";
 import { Navigate, useNavigate } from "react-router-dom";
+import { Link } from 'react-router-dom'
 
 //MAX BODY IS 250 char
 
@@ -63,16 +64,18 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             onClick={() => navigate(`/post/${post.ID}`)}
           >
             <div className="post-userInfo">
-              {post.userImage ? (
-                <ImageFromBytes bytes={post.userImage} className="main-pfp" />
-              ) : (
-                <img
-                  loading="lazy"
-                  src={defaultPfp}
-                  alt="Default Avatar"
-                  className="main-pfp"
-                />
-              )}
+              <Link to={`/profile/${post?.user?.Profile?.ID}`}>
+                {post.userImage ? (
+                  <ImageFromBytes bytes={post.userImage} className="main-pfp" />
+                ) : (
+                  <img
+                    loading="lazy"
+                    src={defaultPfp}
+                    alt="Default Avatar"
+                    className="main-pfp"
+                  />
+                )}
+              </Link>
               <div className="post-middle">
                 <p className="post-username">{post?.user?.Profile?.Username}</p>
                 <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
