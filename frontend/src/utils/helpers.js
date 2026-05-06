@@ -118,24 +118,29 @@ export const ObjEqual = (obj1, obj2) => {
 //   message:'has done something',
 //   url:'see it here',
 // }
+// [group | direct | notify-group | notify-follow | notify-event]
+const validCategories = [
+  "group",
+  "direct",
+  "notify-group",
+  "notify-follow",
+  "notify-event",
+];
 export const FetchMessageData = async (data) => {
   const category = data.category;
-  // [group | direct | notify-group | notify-follow | notify-event]
-  const validCategories = [
-    "group",
-    "direct",
-    "notify-group",
-    "notify-follow",
-    "notify-event",
-  ];
   if (!validCategories.includes(category)) {
     console.log("invalid WS notification category!");
     return;
   }
 
-  if (category == "group") {
-  }
   if (category == "direct") {
+    const message = (
+      await API("/dms", "PUT", { messageId: Number(data.objectId) })
+    ).DirectMessages;
+
+    return {username:message.sender.username, message:message.body, url:`/dms/${message.sender.userId}`}
+  }
+  if (category == "group") {
   }
 
   const notification = (
@@ -149,7 +154,7 @@ export const FetchMessageData = async (data) => {
   //     userId: notification.senderId,
   //   })
   // ).Profile.Username;
-  const username = data.category
+  const username = data.category;
   const message = await MessageSelector({ ...notification, sent: false });
   return { username, url, message };
 };

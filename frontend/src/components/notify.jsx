@@ -8,22 +8,19 @@ import { useNavigate } from "react-router-dom";
 const Notify = ({ message = {}, setter = () => {} }) => {
   const navigate = useNavigate();
   const [data, setData] = useState({});
+
   useEffect(() => {
     const asyncEffect = async () => {
       const temp = await FetchMessageData(message);
-      console.log("length:", temp.message.length, temp.message);
-
       if (temp.message.length > 32) {
         temp.message = temp.message.slice(0, 30) + "...";
       }
       setData(temp);
     };
-
     asyncEffect();
     const timer = setTimeout(() => {
       selfDelete();
     }, 7000);
-
     return () => clearTimeout(timer);
   }, []);
 
@@ -46,7 +43,7 @@ const Notify = ({ message = {}, setter = () => {} }) => {
       className="warning"
       onDoubleClick={() => {
         navigate(data.url);
-        selfDelete()
+        selfDelete();
       }}
     >
       <img className="warning__icon" src={icon} />
@@ -54,10 +51,7 @@ const Notify = ({ message = {}, setter = () => {} }) => {
         <div className="warning__title">{data.username}</div>
         <div className="warning__body">{data.message}</div>
       </div>
-      <div
-        className="warning__close"
-        onClick={selfDelete}
-      >
+      <div className="warning__close" onClick={selfDelete}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width={20}

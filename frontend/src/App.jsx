@@ -14,6 +14,7 @@ import Profile from "./pages/Profile.jsx";
 import Post from "./pages/Post.jsx";
 import WSocket from "./pages/WSocket.jsx";
 import Admin from "./pages/Admin.jsx";
+import DirectMessages from "./pages/DirectMessages.jsx";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -47,6 +48,7 @@ function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/notifications/:id" element={<Notifications />} />
         <Route path="/post/:id" element={<Post />} />
+        <Route path="/dms/:id" element={<DirectMessages />} />
         <Route path="/post" element={<Post />} />
         <Route path="/admin" element={<Admin />} />
       </Route>

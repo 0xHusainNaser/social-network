@@ -13,7 +13,6 @@ import eventIcon from "../assets/icons/event.svg";
 //      "action": "follow" or "request" or "invite",
 //  }
 export const MessageSelector = async (data) => {
-  console.log(data);
   if (data.sent === true) {
     const receiver = (await API("/profile", "PUT", { userId: data.receiverId }))
       .Profile;

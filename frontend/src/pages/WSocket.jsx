@@ -1,29 +1,61 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Notify from "../components/notify";
-import './css/WSocket.css'
+import "./css/WSocket.css";
+import { GlobalContext } from "../components/GlobalContext";
+import { API } from "../api/general";
 
-const WSocket = () => {
+export const WSContext = React.createContext();
+
+const WSocket = ({ children }) => {
   const [messages, setMessages] = useState([]);
-  const [ws, setWs] = useState(null);
+  // currentChat .type{'direct' || 'group'} .id{number} .messages{[list of pending messages]}
+  const { currentChat, setCurrentChat, ws } = useContext(GlobalContext);
 
   useEffect(() => {
-    const websocket = new WebSocket("http://localhost:9090/api/ws");
-    setWs(websocket);
+    ws.onopen = () => console.log("Connected to the WebSocket!");
 
-    websocket.onopen = () => console.log("Connected to the WebSocket!");
-    websocket.onmessage = (event) => {
-      console.log("NEW MESSAGE:", event.data);
-      setMessages((oldMessages) => [JSON.parse(event.data), ...oldMessages]);
+    // {"category":"notify-event","action":"new","objectId":"ID"}
+    ws.onmessage = async (event) => {
+      const wsMessage = JSON.parse(event.data);
+      if (currentChat?.type == wsMessage.category) {
+        if (currentChat.type == "direct") {
+          const message = (
+            await API("/dms", "PUT", { messageId: Number(wsMessage.objectId) })
+          ).DirectMessages;
+          if (message.sender.userId == currentChat.id) {
+            setCurrentChat((prev) => ({
+              ...prev,
+              messages: [...prev.messages, message],
+            }));
+            return;
+          }
+        }
+
+        if (currentChat.type == "group") {
+          const message = (
+            await API("/chats", "PUT", {
+              messageId: Number(wsMessage.objectId),
+            })
+          ).DirectMessages;
+          if (message.userId == currentChat.id) {
+            setCurrentChat((prev) => {
+              prev.messages.push(message);
+              return prev;
+            });
+            return;
+          }
+        }
+      }
+
+      setMessages((oldMessages) => [wsMessage, ...oldMessages]);
     };
-    websocket.onclose = () => console.log("Disconnected from the WebSocket!");
-  }, []);
-  useEffect(() => {
-    console.log("messages");
-    console.log(messages);
-  }, [messages]);
+
+    ws.onclose = () => console.log("Disconnected from the WebSocket!");
+  }, [currentChat, ws]);
 
   return (
     <>
+      {children}
       <div className="inbox">
         {messages.map((message) => {
           return (
