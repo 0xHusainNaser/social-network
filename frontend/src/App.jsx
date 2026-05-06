@@ -17,7 +17,7 @@ import Admin from "./pages/Admin.jsx";
 import DirectMessages from "./pages/DirectMessages.jsx";
 
 function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
@@ -29,6 +29,7 @@ function App() {
       setUser(res);
     } catch (error) {}
   };
+
   return (
     <Routes>
       {/* ❌ No sidebar */}
@@ -44,7 +45,7 @@ function App() {
       <Route path="/" element={<Layout user={user} setUser={setUser} />}>
         <Route index element={<Home user={user} setUser={setUser} />} />
         <Route path="/profile/:id" element={<Profile me={user} />} />
-        <Route path="/profile/" element={<Profile me={user}/>} />
+        <Route path="/profile/" element={<Profile me={user} />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/notifications/:id" element={<Notifications />} />
         <Route path="/post/:id" element={<Post />} />

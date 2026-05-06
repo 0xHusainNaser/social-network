@@ -5,12 +5,13 @@ import ProfileFollows from "../components/ProfileFollows";
 import ProfileDetails from "../components/ProfileDetails";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../api/general";
+import { GetUserPrivacy } from "../utils/helpers";
 
 const Profile = ({me}) => {
   const [myId, setMyId] = useState();
   const [dmLink, setDmLink] = useState("");
   const id = Number(useParams().id) || 0;
-  console.log(id);
+  // console.log(id);
   
 
   // useEffect(() => {
@@ -24,6 +25,8 @@ const Profile = ({me}) => {
     useEffect(() => {
       const asyncEffect = async () => {
         const userId = (await API("/profile", "PUT")).Profile.ID;
+        const userPrivacy = await GetUserPrivacy(id)        
+        if (userPrivacy ==1) return
         const follows = (await API("/follows", "PUT", { userId:id })).Follows;
         setMyId(userId);
         setFollows({

@@ -15,7 +15,7 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
         return
       info.current = Object.entries(data)
       setDetails(data)
-      console.log(data)
+      // console.log(data)
     }
     asyncEffect()
   }, [id])
@@ -51,7 +51,7 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
       console.error(error)
     }
   }
-
+  if (!me) return
   const wanted = ['Username', 'Nickname', 'Bio']
   const following = Object.entries(follows.following)
   const followers = Object.entries(follows.followers)
@@ -77,7 +77,7 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
 
         <div className="profile-information">
           <div className="profile-actions">
-            {id === 0 ? (
+            {id === 0 || id === me.ID ?  (
               <Link className="btn edit-btn">Edit Profile</Link>
             ) : followerUsernames.includes(me?.Username) ? (
               <button onClick={unfollow} className="unfollow-btn">

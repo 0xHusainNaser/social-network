@@ -8,12 +8,12 @@ import ConfirmModal from "./ConfirmModal";
 import { API } from "../api/general";
 import Reactions from "./Reactions";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 //MAX BODY IS 250 char
 
 export const ViewPost = ({ user, posts, setPosts }) => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [deleteModal, setDeleteModal] = useState({
     open: false,
     id: null,
@@ -29,7 +29,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
 
-    
     // console.log("posts:",enrichPosts);
   };
   const deletePost = async (postId) => {
@@ -53,6 +52,10 @@ export const ViewPost = ({ user, posts, setPosts }) => {
       id: null,
     });
   };
+  // if (!user) return;
+  // console.log("user:", user);
+  // console.log(posts);
+  
 
   return (
     <>
@@ -64,11 +67,13 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             onClick={() => navigate(`/post/${post.ID}`)}
           >
             <div className="post-userInfo">
-              <Link to={`/profile/${post?.user?.Profile?.ID}`}>
+              <Link to={`/profile/${post.UserID}`}>
                 {post.userImage ? (
-                  <ImageFromBytes bytes={post.userImage} className="main-pfp" />
+                  <ImageFromBytes bytes={post.userImage} className="main-pfp" 
+                  />
                 ) : (
                   <img
+                    onClick={(e) => e.stopPropagation()}
                     loading="lazy"
                     src={defaultPfp}
                     alt="Default Avatar"

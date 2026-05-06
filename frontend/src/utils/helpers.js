@@ -138,7 +138,11 @@ export const FetchMessageData = async (data) => {
       await API("/dms", "PUT", { messageId: Number(data.objectId) })
     ).DirectMessages;
 
-    return {username:message.sender.username, message:message.body, url:`/dms/${message.sender.userId}`}
+    return {
+      username: message.sender.username,
+      message: message.body,
+      url: `/dms/${message.sender.userId}`,
+    };
   }
   if (category == "group") {
   }
@@ -157,4 +161,14 @@ export const FetchMessageData = async (data) => {
   const username = data.category;
   const message = await MessageSelector({ ...notification, sent: false });
   return { username, url, message };
+};
+
+export const GetUserPrivacy = async (userId) => {
+  return (await API("/profile", "PUT", { userId })).Profile.Privacy;
+};
+
+export const GetFollowRequest = async (userId) => {
+  const notifications = (await API("/notifications")).Notifications.sent;
+  return notifications.some((notification) =>    notification.object === "follow" && notification.receiverId === userId
+  );
 };

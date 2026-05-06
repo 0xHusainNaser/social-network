@@ -62,7 +62,8 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 			responses.SuccussFetch(w, struct {
 				UserId   int
 				Username string
-			}{session.UserID, username}, path)
+				Privacy int
+			}{session.UserID, username,privacy}, path)
 			return
 		}
 	}
