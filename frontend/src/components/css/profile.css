@@ -6,6 +6,7 @@
   border-radius: 10px;
   border: 3px solid rgb(66, 66, 66);
   margin-top: 100px;
+  width: 80%;
 }
 
 /* PROFILE DETAILS */
@@ -90,6 +91,47 @@
 }
 
 
+.follow-btn,
+.unfollow-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* 🔵 Follow (solid blue) */
+.follow-btn {
+  background-color: #1877f2;
+  color: white;
+  border: 1px solid #1877f2;
+}
+
+.follow-btn:hover {
+  background-color: #166fe0;
+  border-color: #166fe0;
+}
+
+.follow-btn:active {
+  transform: scale(0.97);
+}
+
+/* ⚪ Unfollow (outline only) */
+.unfollow-btn {
+  background-color: transparent;
+  color: #1877f2;
+  border: 1px solid #1877f2;
+}
+
+.unfollow-btn:hover {
+  background-color: rgba(24, 119, 242, 0.1);
+}
+
+.unfollow-btn:active {
+  transform: scale(0.97);
+}
+
 
 
 
@@ -122,4 +164,7 @@
 .profile-group {
   border: 1px solid red;
 } */
+
+
+
 

@@ -4,7 +4,7 @@ import { ImageFromBytes } from './ImageFromBytes'
 import { getUserAndAvatar, ObjEqual } from '../utils/helpers'
 import { Link, useParams } from 'react-router-dom'
 
-const ProfileDetails = ({ id, follows }) => {
+const ProfileDetails = ({ id, follows, setFollows, me }) => {
   const [details, setDetails] = useState({})
   const info = useRef([])
   useEffect(() => {
@@ -13,23 +13,51 @@ const ProfileDetails = ({ id, follows }) => {
 
       if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
         return
-      info.current = Object.entries({
-        ...data,
-        Nickname: 'nickname',
-        Bio: 'this is bio of the profile'
-      })
-      setDetails({
-        ...data,
-        Nickname: 'nickname',
-        Bio: 'this is bio of the profile'
-      })
+      info.current = Object.entries(data)
+      setDetails(data)
       console.log(data)
     }
     asyncEffect()
   }, [id])
+
+  const follow = async () => {
+    try {
+      const res = await API('/follows', 'POST', { userId: id })
+      setFollows((prev) => ({
+        ...prev,
+        followers: {
+          ...prev.followers,
+          [id]: me.Username
+        }
+      }))
+
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  const unfollow = async () => {
+    try {
+      const res = await API('/follows', 'DELETE', { followedId: id })
+      setFollows((prev) => {
+        const updated = { ...prev.followers }
+        delete updated[id]
+
+        return {
+          ...prev,
+          followers: updated
+        }
+      })
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
   const wanted = ['Username', 'Nickname', 'Bio']
   const following = Object.entries(follows.following)
   const followers = Object.entries(follows.followers)
+  const followerUsernames = Object.values(follows.followers)
+
+  
 
   return (
     <div className="profile-details-wrapper">
@@ -49,7 +77,17 @@ const ProfileDetails = ({ id, follows }) => {
 
         <div className="profile-information">
           <div className="profile-actions">
-            <Link className="btn edit-btn">Edit Profile</Link>
+            {id === 0 ? (
+              <Link className="btn edit-btn">Edit Profile</Link>
+            ) : followerUsernames.includes(me?.Username) ? (
+              <button onClick={unfollow} className="unfollow-btn">
+                Unfollow
+              </button>
+            ) : (
+              <button onClick={follow} className="follow-btn">
+                Follow
+              </button>
+            )}
           </div>
           <div className="profile-header">
             <div className="profile-name">

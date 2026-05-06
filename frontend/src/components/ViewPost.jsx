@@ -6,6 +6,7 @@ import deleteIcon from '../assets/icons/trash.svg'
 import './css/ViewPost.css'
 import ConfirmModal from './ConfirmModal'
 import { API } from '../api/general'
+import { Link } from 'react-router-dom'
 
 //MAX BODY IS 250 char
 
@@ -56,16 +57,18 @@ export const ViewPost = ({ user, posts, setPosts }) => {
         {posts?.map((post) => (
           <div key={post.ID} className="post-card">
             <div className="post-userInfo">
-              {post.userImage ? (
-                <ImageFromBytes bytes={post.userImage} className="main-pfp" />
-              ) : (
-                <img
-                  loading="lazy"
-                  src={defaultPfp}
-                  alt="Default Avatar"
-                  className="main-pfp"
-                />
-              )}
+              <Link to={`/profile/${post?.user?.Profile?.ID}`}>
+                {post.userImage ? (
+                  <ImageFromBytes bytes={post.userImage} className="main-pfp" />
+                ) : (
+                  <img
+                    loading="lazy"
+                    src={defaultPfp}
+                    alt="Default Avatar"
+                    className="main-pfp"
+                  />
+                )}
+              </Link>
               <div className="post-middle">
                 <p className="post-username">{post?.user?.Profile?.Username}</p>
                 <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
