@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { API, ImageAPI } from '../api/general'
 import { ImageFromBytes } from './ImageFromBytes'
-import { getUserAndAvatar, ObjEqual } from '../utils/helpers'
+import { GetFollowRequest, getUserAndAvatar, ObjEqual } from '../utils/helpers'
 import { Link, useParams } from 'react-router-dom'
 
 const ProfileDetails = ({ id, follows, setFollows, me }) => {
   const [details, setDetails] = useState({})
+  const [isRequested, setIsRequested] = useState({exists: false, notificationId: ''})
   const info = useRef([])
   useEffect(() => {
     const asyncEffect = async () => {
@@ -15,14 +16,26 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
         return
       info.current = Object.entries(data)
       setDetails(data)
-      // console.log(data)
+      const req = await GetFollowRequest(id)
+      setIsRequested(req)
     }
     asyncEffect()
   }, [id])
 
+  
+
   const follow = async () => {
+    if (isRequested.exists) {
+      await API("/notifications","DELETE",{notificationId:isRequested.notificationId})
+      setIsRequested(false,"")
+      return
+    }
     try {
       const res = await API('/follows', 'POST', { userId: id })
+      if (res.Follows === "Operation Completed Successfully") {
+        setIsRequested(await GetFollowRequest(id))
+        return
+      }
       setFollows((prev) => ({
         ...prev,
         followers: {
@@ -83,7 +96,10 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
               <button onClick={unfollow} className="unfollow-btn">
                 Unfollow
               </button>
-            ) : (
+            ) : isRequested.exists ? 
+            <button onClick={follow} className="unfollow-btn">
+                Requested
+              </button> : (
               <button onClick={follow} className="follow-btn">
                 Follow
               </button>

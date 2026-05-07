@@ -169,6 +169,14 @@ export const GetUserPrivacy = async (userId) => {
 
 export const GetFollowRequest = async (userId) => {
   const notifications = (await API("/notifications")).Notifications.sent;
-  return notifications.some((notification) =>    notification.object === "follow" && notification.receiverId === userId
+
+  const notification = notifications.find(
+    (notification) =>
+      notification.object === "follow" &&
+      notification.receiverId === userId
   );
+
+  return notification
+    ? { exists: true, notificationId: notification.notificationId }
+    : { exists: false, notificationId: "" };
 };
