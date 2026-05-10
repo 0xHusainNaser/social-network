@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { GlobalContext } from "../components/GlobalContext";
 import { API } from "../api/general";
 import { useParams } from "react-router-dom";
+import { formatTimeAgo } from "../utils/helpers";
 
 const DirectMessages = () => {
   // CurrentChat : .type{'direct' or 'group'} .id{userid or groupid} .messages{[] pending messages}
@@ -9,10 +10,12 @@ const DirectMessages = () => {
   const [messages, setMessages] = useState([]);
   const messagedId = Number(useParams().id) || 0;
   useEffect(() => {
-    setCurrentChat({ type: "direct", id: 2, messages: [] });
+    setCurrentChat({ type: "direct", id: messagedId, messages: [] });
     const asyncEffect = async () => {
       const prevChat = (await API("/dms", "PUT", { userId: messagedId }))
         .DirectMessages;
+      console.log("prevMsg:", prevChat);
+
       setMessages(prevChat.reverse());
     };
     asyncEffect();
@@ -21,17 +24,23 @@ const DirectMessages = () => {
   return (
     <>
       <div>DirectMessages</div>
-      {messages.map((message) => (
-        <p key={message.messageId}>
-          {message.sender.username}: {message.body}
-        </p>
-      ))}
-      {currentChat?.messages &&
-        currentChat.messages.map((message) => (
+      <div>
+        {messages.map((message) => (
+          <>
             <p key={message.messageId}>
               {message.sender.username}: {message.body}
             </p>
+            <p>{formatTimeAgo(message.createdAt)}</p>
+          </>
         ))}
+        {currentChat?.messages &&
+          currentChat.messages.map((message) => (
+            <p key={message.messageId}>
+              {message.sender.username}: {message.body}
+            </p>
+          ))}
+        <input type="text" name="myMessage" id="myMessage" />
+      </div>
     </>
   );
 };

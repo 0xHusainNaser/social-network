@@ -1,27 +1,39 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { API, ImageAPI } from '../api/general'
 import { ImageFromBytes } from './ImageFromBytes'
-import { GetFollowRequest, getUserAndAvatar, ObjEqual } from '../utils/helpers'
+import { GetFollowRequest, getUserAndAvatar, GetUserPrivacy, ObjEqual } from '../utils/helpers'
 import { Link, useParams } from 'react-router-dom'
 
-const ProfileDetails = ({ id, follows, setFollows, me }) => {
+const ProfileDetails = ({ id, me }) => {
   const [details, setDetails] = useState({})
+  const [follows, setFollows] = useState({ followers: [], following: [] });
   const [isRequested, setIsRequested] = useState({exists: false, notificationId: ''})
   const info = useRef([])
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await getUserAndAvatar(id)
-
-      if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
-        return
-      info.current = Object.entries(data)
-      setDetails(data)
-      const req = await GetFollowRequest(id)
-      setIsRequested(req)
-    }
-    asyncEffect()
-  }, [id])
-
+       const follows = (await API("/follows", "PUT", { userId:0 })).Follows;
+       setFollows({
+         followers: follows.followers,
+         following: follows.following,
+       });
+       const userPrivacy = await GetUserPrivacy(id)
+       
+       
+       if (userPrivacy === 0||Object.keys(follows.following).includes(String(id)) ) {
+         data.follows = (await API("/follows", "PUT", { userId:id })).Follows;
+        }
+        if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
+          return
+        info.current = Object.entries(data)
+        
+        setDetails(data)
+        const req = await GetFollowRequest(id)
+        setIsRequested(req)
+      }
+      asyncEffect()
+    }, [id])
+    
   
 
   const follow = async () => {
@@ -36,13 +48,18 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
         setIsRequested(await GetFollowRequest(id))
         return
       }
-      setFollows((prev) => ({
+      setDetails((prev) => ({
         ...prev,
-        followers: {
-          ...prev.followers,
-          [id]: me.Username
+        follows: {
+          ...prev.follows,
+          followers: {...prev.follows.followers, [me.ID]:me.Username}
         }
       }))
+      const follows = (await API("/follows", "PUT", { userId:0 })).Follows;
+       setFollows({
+         followers: follows.followers,
+         following: follows.following,
+       });
 
     } catch (error) {
       console.error(error)
@@ -51,26 +68,31 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
   const unfollow = async () => {
     try {
       const res = await API('/follows', 'DELETE', { followedId: id })
-      setFollows((prev) => {
-        const updated = { ...prev.followers }
-        delete updated[id]
 
+      setDetails((prev) => {
+        const updated = { ...prev.follows.followers }
+        
+        delete updated[me.ID]
+        
         return {
           ...prev,
-          followers: updated
+          follows: {...prev.follows, followers:updated}
         }
       })
     } catch (error) {
       console.error(error)
     }
+    const follows = (await API("/follows", "PUT", { userId:0 })).Follows;
+       setFollows({
+         followers: follows.followers,
+         following: follows.following,
+       });
   }
-  if (!me) return
+  if (!me || !details) return
   const wanted = ['Username', 'Nickname', 'Bio']
   const following = Object.entries(follows.following)
   const followers = Object.entries(follows.followers)
-  const followerUsernames = Object.values(follows.followers)
-
-  
+  const followerUsernames = Object.values(follows.following)
 
   return (
     <div className="profile-details-wrapper">
@@ -92,7 +114,7 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
           <div className="profile-actions">
             {id === 0 || id === me.ID ?  (
               <Link className="btn edit-btn">Edit Profile</Link>
-            ) : followerUsernames.includes(me?.Username) ? (
+            ) : followerUsernames.includes(details.Username) ? (
               <button onClick={unfollow} className="unfollow-btn">
                 Unfollow
               </button>
@@ -116,15 +138,17 @@ const ProfileDetails = ({ id, follows, setFollows, me }) => {
           </div>
 
           {details.Bio && <p className="bio">{details.Bio}</p>}
-
+              {details?.follows != undefined &&
           <div className="profile-stats">
             <span>
-              <strong>{followers.length}</strong> Followers
+              <strong>{Object.keys(details?.follows?.followers).length}</strong> Followers
             </span>
             <span>
-              <strong>{following.length}</strong> Following
+              <strong>{Object.keys(details?.follows?.following).length}</strong> Following
             </span>
           </div>
+
+              }
         </div>
       </div>
     </div>
