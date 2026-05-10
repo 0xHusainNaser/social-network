@@ -17,7 +17,7 @@ const Reactions = ({ data = {} }) => {
   };
 
   return (
-    <div className="reactions">
+    <div className="reactions" onClick={(e) => e.stopPropagation()}>
       <button
         onClick={() =>
           addReaction({
