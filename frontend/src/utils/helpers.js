@@ -172,11 +172,20 @@ export const GetFollowRequest = async (userId) => {
 
   const notification = notifications.find(
     (notification) =>
-      notification.object === "follow" &&
-      notification.receiverId === userId
+      notification.object === "follow" && notification.receiverId === userId,
   );
 
   return notification
     ? { exists: true, notificationId: notification.notificationId }
     : { exists: false, notificationId: "" };
+};
+
+export const enrichDirectMessage = async (message) => {
+  if (!message.hasImage) {
+    return message;
+  }
+  message.image = await ImageAPI("/dms/images", {
+    messageId: message.messageId,
+  });
+  return message;
 };
