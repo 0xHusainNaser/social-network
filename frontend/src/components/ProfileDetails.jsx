@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react'
 import { API, ImageAPI } from '../api/general'
 import { ImageFromBytes } from './ImageFromBytes'
 import { GetFollowRequest, getUserAndAvatar, GetUserPrivacy, ObjEqual } from '../utils/helpers'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
 const ProfileDetails = ({ id, me }) => {
+  const navigate = useNavigate()
   const [details, setDetails] = useState({})
   const [follows, setFollows] = useState({ followers: [], following: [] });
   const [isRequested, setIsRequested] = useState({exists: false, notificationId: ''})
@@ -115,9 +116,14 @@ const ProfileDetails = ({ id, me }) => {
             {id === 0 || id === me.ID ?  (
               <Link className="btn edit-btn">Edit Profile</Link>
             ) : followerUsernames.includes(details.Username) ? (
+              <div>
+              <button onClick={()=>{navigate(`/dms/${id}`)}} className="dm-btn">
+                Message
+              </button>
               <button onClick={unfollow} className="unfollow-btn">
                 Unfollow
               </button>
+              </div>
             ) : isRequested.exists ? 
             <button onClick={follow} className="unfollow-btn">
                 Requested

@@ -142,3 +142,18 @@ h1 {
   border-radius: 50%;
   object-fit: cover;
 }
+
+.red-box {
+  border: 1px red solid;
+}
+.blue-box {
+  border: 1px blue solid;
+  overflow: scroll;
+}
+
+.orange-box {
+  margin: 1rem;
+  border: 1px orange solid;
+  width: 50vw;
+  height: 50vh;
+}
