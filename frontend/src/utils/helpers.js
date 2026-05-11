@@ -181,7 +181,7 @@ export const GetFollowRequest = async (userId) => {
 };
 
 export const enrichDirectMessage = async (message) => {
-  if (!message.hasImage) {
+  if (!message.hasImage || message.image) {
     return message;
   }
   message.image = await ImageAPI("/dms/images", {
@@ -189,3 +189,9 @@ export const enrichDirectMessage = async (message) => {
   });
   return message;
 };
+
+
+export const LimitLength = (text, length) => {
+  if (length < 4) return
+  return text.length > length ? text.slice(0,length-3) + "..." : text
+}

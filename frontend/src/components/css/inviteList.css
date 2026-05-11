@@ -1,0 +1,9 @@
+.listPopup {
+    position:  absolute;
+    top: 20vh;
+    height: 60vh;
+    width: 60vh;
+    border: 1px red solid;
+    background-color: rgba(0, 0, 0, 0.753);
+
+}

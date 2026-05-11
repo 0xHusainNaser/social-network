@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const ImageFromBytes = ({ bytes, className, alt = "Post Image" }) => {
+export const ImageFromBytes = ({ bytes, className, alt = "Post Image", onLoad=()=>{} }) => {
   const [imageUrl, setImageUrl] = useState(null);
 
   useEffect(() => {
@@ -13,5 +13,5 @@ export const ImageFromBytes = ({ bytes, className, alt = "Post Image" }) => {
   }, [bytes]);
 
   if (!imageUrl) return null;
-  return <img onClick={(e) => e.stopPropagation()} loading="lazy" className={className} src={imageUrl}/>;
+  return <img onClick={(e) => e.stopPropagation()} loading="lazy" className={className} src={imageUrl} onLoad={onload}/>;
 };

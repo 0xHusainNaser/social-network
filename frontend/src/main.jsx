@@ -5,8 +5,6 @@ import "./index.css";
 import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
 
-// add expiry for tokens
-//
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

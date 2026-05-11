@@ -7,15 +7,29 @@ import { enrichDirectMessage, formatTimeAgo } from "../utils/helpers";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 
 const enrichMessages = async (messages, setMessage) => {
-  console.log("msgs:", messages);
+  if (!messages) return;
   const m = await Promise.all(
     messages.map(async (msg) => await enrichDirectMessage(msg)),
   );
-
-  console.log(m);
-  setMessage(m)
+  setMessage(m);
 
   // setMessage(await enrichDirectMessage(messages));
+};
+
+const enrichLiveMessages = async (currentChat, setCurrentChat) => {
+  if (!currentChat.messages) return;
+  const enriched = await Promise.all(
+    currentChat.messages.map(async (msg) => await enrichDirectMessage(msg)),
+  );
+  setCurrentChat((prev) => ({ ...prev, messages: enriched }));
+};
+
+const scrollBottom = () => {
+  const div = document.getElementById("messages");
+  if (!div) return;
+  setTimeout(() => {
+    div.scrollTop = div.scrollHeight;
+  }, 20);
 };
 
 const DirectMessages = () => {
@@ -28,12 +42,17 @@ const DirectMessages = () => {
   const listing = useRef(false);
 
   useEffect(() => {
-    const div = document.getElementById("messages");
-    div.scrollTo({
-      top: div.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [currentChat.messages, messages]);
+    scrollBottom();
+  }, [messages, currentChat?.messages]);
+
+  useEffect(() => {
+    const assyncEffect = async () => {
+      await enrichMessages(messages, setMessages);
+      await enrichLiveMessages(currentChat, setCurrentChat);
+    };
+    assyncEffect();
+  }, [messages.length, currentChat.messages?.length]);
+
   useEffect(() => {
     setCurrentChat({ type: "direct", id: messagedId, messages: [] });
     const asyncEffect = async () => {
@@ -41,37 +60,31 @@ const DirectMessages = () => {
         .DirectMessages;
 
       setMessages(prevChat.reverse());
-    };
+    }; 
     if (!listing.current) {
       window.addEventListener("keypress", (e) => {
+        const imageFile = document.getElementById('imgUp')?.files[0] || undefined 
         const message = document.getElementById("myMessage").value;
         if (e.key === "Enter") {
-          sendMessage(message);
-          setImage(null);
-          setInput("");
+          sendMessage(undefined, message, imageFile);
         }
       });
       listing.current = true;
     }
     asyncEffect();
+    return ()=>{setCurrentChat({})}
   }, []);
 
-  useEffect(() => {
-    const assyncEffect = async () => {
-      await enrichMessages(messages, setMessages);
-    };
-    assyncEffect();
-  }, [messages.length]);
-
-  const sendMessage = async (text) => {
-    if (!inputted && !text) return;
+  const sendMessage = async (e, text = inputted, imageFile= image?.file || undefined) => {
+    console.log(typeof text,  typeof inputted)
+    if (!text) return
     const formData = new FormData();
     formData.append("userId", messagedId);
-    formData.append("body", inputted || text);
-    if (image) {
-      formData.append("image", image.file);
+    formData.append("body", inputted || text || '');
+    if (imageFile) {
+      formData.append("image", imageFile);
     }
-    console.log("image:", image);
+    console.log("image:", imageFile);
     const id = (await FormAPI("/dms", formData)).DirectMessages;
 
     const sent = (await API("/dms", "PUT", { messageId: id })).DirectMessages;
@@ -99,25 +112,36 @@ const DirectMessages = () => {
       <div>DirectMessages</div>
       <div className="red-box">
         <div className="blue-box orange-box" id="messages">
-          {messages.map((message) => (
-            <div key={message.messageId}>
-              <p>
-                {message.sender.username}: {message.body}
-              </p>
-              <p>{message.createdAt}</p>
-              {message.image && <ImageFromBytes bytes={message.image} />}
-            </div>
-          ))}
-          {currentChat?.messages &&
-            currentChat.messages.map((message) => (
+          {messages.map((message) => {
+            return (
               <div key={message.messageId}>
                 <p>
                   {message.sender.username}: {message.body}
                 </p>
                 <p>{message.createdAt}</p>
-                {message.image && <ImageFromBytes bytes={message.image} />}
+                {message.image && (
+                  <ImageFromBytes bytes={message.image} onLoad={scrollBottom} />
+                )}
               </div>
-            ))}
+            );
+          })}
+          {currentChat?.messages &&
+            currentChat.messages.map((message) => {
+              return (
+                <div key={message.messageId}>
+                  <p>
+                    {message.sender.username}: {message.body}
+                  </p>
+                  <p>{message.createdAt}</p>
+                  {message.image && (
+                    <ImageFromBytes
+                      bytes={message.image}
+                      onLoad={scrollBottom}
+                    />
+                  )}
+                </div>
+              );
+            })}
         </div>
         <input
           type="text"
