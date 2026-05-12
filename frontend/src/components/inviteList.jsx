@@ -1,11 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { ExpectedUsers } from "../utils/test.js"; //! THIS MUST CHANGE TO REAL USERS
 import "./css/inviteList.css";
 import { API } from "../api/general.js";
 
 const InviteList = ({ groupId }) => {
   const [username, setUsername] = useState("");
-  const users = Object.entries(ExpectedUsers);
+  const [allUsers, setAllUsers] = useState({});
+  useEffect(() => {
+    const asyncEffect = async () => {
+      const data = (await API("/users")).Users;
+      setAllUsers(data);
+    };
+    asyncEffect();
+  }, []);
+  const users = Object.entries(allUsers);
   const handleChange = (event) => {
     setUsername(event.target.value);
   };
