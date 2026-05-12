@@ -13,7 +13,7 @@ const GroupMembers = ({ groupId }) => {
     const asyncEffect = async () => {
       const data = (await API("/members", "PUT", { groupId })).GroupMembers;
       setMembers(data);
-      console.log("members", data);
+      // console.log("members", data);
     };
 
     asyncEffect();
@@ -43,7 +43,7 @@ const GroupMembers = ({ groupId }) => {
           ))}
         </div>
       </div>
-      {showUsers && <InviteList groupId={groupId} />}
+      {showUsers && <InviteList groupId={groupId} groupMembers={members} />}
     </>
   );
 };

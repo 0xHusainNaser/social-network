@@ -2,12 +2,16 @@ import React, { useEffect, useState } from "react";
 import "./css/inviteList.css";
 import { API } from "../api/general.js";
 
-const InviteList = ({ groupId }) => {
+const InviteList = ({ groupId, groupMembers }) => {
   const [username, setUsername] = useState("");
   const [allUsers, setAllUsers] = useState({});
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/users")).Users;
+      console.log(groupMembers);
+      groupMembers?.forEach((member) => {
+        delete data[member.userId];
+      });
       setAllUsers(data);
     };
     asyncEffect();
