@@ -1,19 +1,33 @@
 # Social Network Backend API (Frontend Guide)
 
 Base URL: `http://localhost:9090`
-Last synced with backend code: `2026-04-22`
+Last synced with backend code: `2026-05-12`
 
 ## Global Rules
 
 - Protected routes require `session` cookie.
 - Frontend must send cookies: `credentials: "include"`.
-- Many `PUT` handlers parse JSON bodies. Send at least `{}` where required. (`PUT` means `GET`)
+- The backend uses `PUT` for read/fetch operations. Most `PUT` handlers parse JSON bodies, so send at least `{}` where required.
+- Current CORS middleware advertises `GET, POST, PATCH, DELETE, OPTIONS` but omits `PUT`. Cross-origin browser `PUT` requests can fail preflight until `PUT` is added server-side or calls are proxied through the same origin.
 - Auth middleware behavior on protected routes:
   - `401` invalid/missing session cookie
   - `429` rate-limited (per user)
   - `503` maintenance mode for non-admin users
+- Middleware `401`, `429`, and `503` responses use `http.Error` plain text, not the JSON helper shape below.
 - Public auth routes also have IP throttling (`429`).
 - Most success/error responses are `{ "<PathName>": ... }`.
+- Standard success helpers:
+  - Fetch/read response: `200 { "<PathName>": <payload> }`
+  - Created response: `201 { "<PathName>": "Created Successfully" }`
+  - OK response: `200 { "<PathName>": "Operation Completed Successfully" }`
+- Standard error helpers:
+  - Invalid JSON: `400 { "<PathName>": "Invalid JSON" }`
+  - Invalid input: `400 { "<PathName>": "Invalid Request Input" }`
+  - Invalid method: `405 { "<PathName>": "Method Not Allowed" }`
+  - Forbidden: `403 { "<PathName>": "Forbidden Operation" }`
+  - Blocked: `403 { "<PathName>": "Operation Blocked" }`
+  - Missing DB row: `404 { "<PathName>": "Couldn't Find The Resource" }`
+  - Other DB errors: `500 { "<PathName>": "DB error has occurred" }`
 - Many response payloads come from Go structs without `json` tags, so keys are often `PascalCase` instead of `camelCase`.
 - Image endpoints return raw file bytes (`http.ServeFile`).
 
@@ -28,6 +42,12 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Success: `200` + `session` cookie.
+- Success response:
+
+```json
+{ "Login": "Operation Completed Successfully" }
+```
+
 - Errors: `400` invalid JSON/credentials, `429`.
 
 ### `POST /api/register` (public, multipart/form-data)
@@ -46,7 +66,18 @@ Last synced with backend code: `2026-04-22`
   - `privacy` (`private` or empty/public default)
   - `avatar` (`jpeg|png|gif`, max configured size default ~2MB)
 - Success: `200`.
+- Success response:
+
+```json
+{ "Register": "Operation Completed Successfully" }
+```
+
 - Errors: `400` invalid input or duplicate username/email, `429`.
+- Field validation errors are shaped differently:
+
+```json
+{ "error": ["username"] }
+```
 
 ### `POST /api/verify` (public)
 
@@ -57,6 +88,12 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Success: `201`.
+- Success response:
+
+```json
+{ "Verify": "Created Successfully" }
+```
+
 - Errors: `400` not pending/expired/wrong token, `429`.
 
 ### `POST /api/resend` (public)
@@ -68,8 +105,33 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Success: `200`.
+- Success response:
+
+```json
+{ "Resend": "Operation Completed Successfully" }
+```
+
 - Errors: `400` email not pending, `403` cooldown, `429`.
 - Use same lowercase email used at registration.
+
+### `PUT /api/register/check` (public)
+
+- Body can include `username`, `email`, or both:
+
+```json
+{ "username": "alice", "email": "alice@example.com" }
+```
+
+- Success response uses `true` when the value is available and `false` when already taken:
+
+```json
+{
+  "Register": {
+    "username": true,
+    "email": false
+  }
+}
+```
 
 ### `POST /api/login/intra` (public)
 
@@ -81,6 +143,26 @@ Last synced with backend code: `2026-04-22`
 
 - Existing user: `200` + `session` cookie.
 - New user flow: `200` with prefilled register data + `jwt` cookie.
+- Existing user response:
+
+```json
+{ "Intra": "Operation Completed Successfully" }
+```
+
+- New user response is wrapped under `Intra` and uses PascalCase keys because it returns `global.RegisterRequest`:
+
+```json
+{
+  "Intra": {
+    "Username": "",
+    "FirstName": "Alice",
+    "LastName": "Doe",
+    "DateOfBirth": "1999-01-01",
+    "Gender": "female",
+    "Email": "alice@example.com",
+  }
+}
+```
 
 ### `POST /api/register/intra` (public route, requires `jwt` cookie)
 
@@ -91,11 +173,17 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Success: `201`.
+- Success response:
+
+```json
+{ "Intra": "Created Successfully" }
+```
+
 - Errors: `400` invalid username/jwt flow, `403` missing pending intra user.
 
 ### `/api/logout` (protected)
 
-- Handler does not enforce HTTP method; use `POST`.
+- Handler does not enforce HTTP method; use `POST` from the frontend.
 - Body:
 
 ```json
@@ -103,6 +191,12 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Success: `200` and clears `session`.
+- Success response:
+
+```json
+{ "Logout": "Operation Completed Successfully" }
+```
+
 - Errors: `400` bad JSON, `403` user mismatch.
 
 ## Profile
@@ -140,6 +234,18 @@ Last synced with backend code: `2026-04-22`
 }
 ```
 
+- If target profile is private and requester is not a follower, the backend returns a limited profile object. Note that `UserId` is currently the requester id, not the target id:
+
+```json
+{
+  "Profile": {
+    "UserId": 1,
+    "Username": "alice",
+    "Privacy": 1
+  }
+}
+```
+
 ### `PATCH /api/profile` (multipart/form-data)
 
 - Optional fields:
@@ -152,6 +258,11 @@ Last synced with backend code: `2026-04-22`
   - `bio`
   - `privacy` (`public|private`)
   - `avatar` file
+- Success response:
+
+```json
+{ "Profile": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/profile`
 
@@ -162,6 +273,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Only self allowed.
+- Success response:
+
+```json
+{ "Profile": "Operation Completed Successfully" }
+```
 
 ## Follows
 
@@ -200,6 +316,17 @@ Last synced with backend code: `2026-04-22`
 
 - Public target: follows immediately (`201`).
 - Private target: creates follow notification (`200`).
+- Public target response:
+
+```json
+{ "Follows": "Created Successfully" }
+```
+
+- Private target response:
+
+```json
+{ "Follows": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/follows`
 
@@ -213,6 +340,12 @@ Last synced with backend code: `2026-04-22`
 
 ```json
 { "followerId": 1 }
+```
+
+- Success response:
+
+```json
+{ "Follows": "Operation Completed Successfully" }
 ```
 
 ## Blocks
@@ -245,6 +378,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Side effect: removes both follow directions.
+- Success response:
+
+```json
+{ "Blocks": "Created Successfully" }
+```
 
 ### `DELETE /api/blocks`
 
@@ -254,11 +392,65 @@ Last synced with backend code: `2026-04-22`
 { "userId": 1 }
 ```
 
+- Success response:
+
+```json
+{ "Blocks": "Operation Completed Successfully" }
+```
+
+## Users Lookup
+
+### `PUT /api/users`
+
+- All visible users except self and users in either block direction:
+
+```json
+{}
+```
+
+- Username for a user id:
+
+```json
+{ "userId": 1 }
+```
+
+- Success response for all users:
+
+```json
+{
+  "Users": {
+    "2": "bob",
+    "3": "charlie"
+  }
+}
+```
+
+- Success response for one id:
+
+```json
+{
+  "Users": "alice"
+}
+```
+
+- `username -> userId` lookup is present in comments but currently disabled; sending `{"username":"alice"}` returns `400`.
+
 ## Notifications
 
 ### `PUT /api/notifications`
 
-- No body required.
+- All sent/received notifications:
+
+```json
+{}
+```
+
+- One notification visible to the sender or receiver:
+
+```json
+{ "notificationId": "uuid" }
+```
+
 - Success response:
 
 ```json
@@ -288,8 +480,14 @@ Last synced with backend code: `2026-04-22`
 ```json
 {
   "notificationId": "uuid",
-  "action": "accept_follow|reject_follow|accept_request|reject_request|accept_invite|reject_invite"
+  "action": "accept_follow|reject_follow|accept_request|reject_request|accept_invite|reject_invite|accept_event|reject_event"
 }
+```
+
+- Success response:
+
+```json
+{ "Notifications": "Operation Completed Successfully" }
 ```
 
 ### `PATCH /api/notifications`
@@ -306,12 +504,24 @@ Last synced with backend code: `2026-04-22`
 { "notificationId": "" }
 ```
 
+- Success response:
+
+```json
+{ "Notifications": "Operation Completed Successfully" }
+```
+
 ### `DELETE /api/notifications`
 
 - Body:
 
 ```json
 { "notificationId": "uuid" }
+```
+
+- Success response:
+
+```json
+{ "Notifications": "Operation Completed Successfully" }
 ```
 
 ## Groups
@@ -357,6 +567,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Validation: title `3..20`, description `3..300`.
+- Success response:
+
+```json
+{ "Groups": "Created Successfully" }
+```
 
 ### `PATCH /api/groups`
 
@@ -367,6 +582,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Requires group `owner|admin`.
+- Success response:
+
+```json
+{ "Groups": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/groups`
 
@@ -377,6 +597,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Only owner can delete.
+- Success response:
+
+```json
+{ "Groups": "Operation Completed Successfully" }
+```
 
 ## Group Members
 
@@ -427,6 +652,11 @@ Last synced with backend code: `2026-04-22`
 
 - `userId` omitted/0 -> join request.
 - `userId` other user -> invitation.
+- Success response:
+
+```json
+{ "GroupMembers": "Operation Completed Successfully" }
+```
 
 ### `PATCH /api/members`
 
@@ -437,6 +667,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Requires requester `owner|admin`.
+- Success response:
+
+```json
+{ "GroupMembers": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/members`
 
@@ -448,6 +683,11 @@ Last synced with backend code: `2026-04-22`
 
 - `userId` omitted/0 -> self leaves group.
 - Backend currently only blocks non-admin removals when target is owner.
+- Success response:
+
+```json
+{ "GroupMembers": "Operation Completed Successfully" }
+```
 
 ## Group Chats
 
@@ -489,6 +729,11 @@ Last synced with backend code: `2026-04-22`
   - `groupId` required
   - `body` required (`1..250`)
   - `image` optional
+- Success response:
+
+```json
+{ "GroupChats": "Created Successfully" }
+```
 
 ### `DELETE /api/chats`
 
@@ -501,6 +746,11 @@ Last synced with backend code: `2026-04-22`
 - Allowed:
   - group `owner|admin`, or
   - sender within configured delete window (`global.TimeToDeleteMessage`)
+- Success response:
+
+```json
+{ "GroupChats": "Operation Completed Successfully" }
+```
 
 ### `PUT /api/chats/images`
 
@@ -557,6 +807,11 @@ Last synced with backend code: `2026-04-22`
 
 - `time` must be future; stored as UTC.
 - Requester must be group member.
+- Success response:
+
+```json
+{ "Events": "Created Successfully" }
+```
 
 ### `PATCH /api/events`
 
@@ -571,6 +826,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Only event creator.
+- Success response:
+
+```json
+{ "Events": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/events`
 
@@ -581,6 +841,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Event creator or group `owner|admin`.
+- Success response:
+
+```json
+{ "Events": "Operation Completed Successfully" }
+```
 
 ## Event Interactions
 
@@ -617,6 +882,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Re-posting same action removes then may reinsert depending on prior state.
+- Success response:
+
+```json
+{ "EventInteractions": "Created Successfully" }
+```
 
 ## Direct Messages
 
@@ -664,6 +934,11 @@ Last synced with backend code: `2026-04-22`
   - `body` required (`1..250`)
   - `image` optional
 - Requires follow relationship in at least one direction.
+- Success response is `200`, not `201`, and returns the inserted message id:
+
+```json
+{ "DirectMessages": 123 }
+```
 
 ### `PATCH /api/dms` (multipart/form-data)
 
@@ -673,6 +948,11 @@ Last synced with backend code: `2026-04-22`
   - `image` optional
 - Sender only, within delete/edit time window.
 - If no `body` and no new `image`, backend removes existing image.
+- Success response:
+
+```json
+{ "DirectMessages": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/dms`
 
@@ -683,6 +963,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Sender only, within delete window.
+- Success response:
+
+```json
+{ "DirectMessages": "Operation Completed Successfully" }
+```
 
 ### `PUT /api/dms/images`
 
@@ -773,6 +1058,11 @@ Last synced with backend code: `2026-04-22`
   - `selected_users` required when privacy is `selected_users` (comma-separated ids)
   - `image` optional
 - If `privacy` omitted, backend uses user profile privacy.
+- Success response is `200`, not `201`, and returns the inserted post id:
+
+```json
+{ "Posts": 123 }
+```
 
 ### `PATCH /api/posts`
 
@@ -789,6 +1079,11 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - Author only.
+- Success response:
+
+```json
+{ "Posts": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/posts`
 
@@ -800,6 +1095,11 @@ Last synced with backend code: `2026-04-22`
 
 - Non-group post: author only.
 - Group post: author or group `owner|admin`.
+- Success response:
+
+```json
+{ "Posts": "Operation Completed Successfully" }
+```
 
 ### `PUT /api/posts/images`
 
@@ -850,6 +1150,11 @@ Last synced with backend code: `2026-04-22`
   - `postId` required
   - `body` required (`1..250`)
   - `image` optional
+- Success response:
+
+```json
+{ "Comments": "Created Successfully" }
+```
 
 ### `PATCH /api/comments`
 
@@ -861,6 +1166,11 @@ Last synced with backend code: `2026-04-22`
 
 - Comment author only.
 - Current validation only rejects `body` length `> 50`.
+- Success response:
+
+```json
+{ "Comments": "Operation Completed Successfully" }
+```
 
 ### `DELETE /api/comments`
 
@@ -872,6 +1182,11 @@ Last synced with backend code: `2026-04-22`
 
 - Non-group post: comment author or post author.
 - Group post: comment author, post author, or group `owner|admin`.
+- Success response:
+
+```json
+{ "Comments": "Operation Completed Successfully" }
+```
 
 ### `PUT /api/comments/images`
 
@@ -937,6 +1252,12 @@ Last synced with backend code: `2026-04-22`
 { "postId": 0, "commentId": 1, "reaction": "like|dislike" }
 ```
 
+- Success response:
+
+```json
+{ "Reactions": "Created Successfully" }
+```
+
 ## Reports
 
 ### `POST /api/reports`
@@ -953,20 +1274,26 @@ Last synced with backend code: `2026-04-22`
 ```
 
 - `content` must pass same body validation (`1..250` printable).
+- Success response:
+
+```json
+{ "Reports": "Created Successfully" }
+```
 
 ## WebSocket
 
-### `PUT /api/ws`
+### `/api/ws`
 
-- Auth via session cookie.
-- Successful `PUT` upgrades the connection to WebSocket, so there is no normal JSON response body.
+- Auth via `session` cookie.
+- The handler does not enforce a method; browser WebSocket clients open it with a normal WebSocket handshake (`GET` upgrade), for example `ws://localhost:9090/api/ws`.
+- Successful connection upgrades to WebSocket, so there is no normal JSON response body.
 - Server message shape after upgrade:
 
 ```json
 {
   "category": "group|direct|notify-group|notify-follow|notify-event|control",
   "action": "new|modify|delete|close",
-  "objectId": 123
+  "objectId": "123"
 }
 ```
 
@@ -1025,6 +1352,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Owner only.
+- Success response:
+
+```json
+{ "Maintenance": "Operation Completed Successfully" }
+```
 
 ### `PUT /api/admin/messages`
 
@@ -1086,6 +1418,7 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Admin only.
+- Response key used for JSON errors is `AdminImages`.
 - Success response: raw image bytes with normal file response headers, not JSON.
 
 ### `PUT /api/admin/logs`
@@ -1178,6 +1511,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 - Admin+ only.
 - Cannot target owner.
 - Admin cannot assign `owner` or `admin`.
+- Success response:
+
+```json
+{ "Admin-Users": "Operation Completed Successfully" }
+```
 
 #### `POST` (ban/unban toggle)
 
@@ -1190,6 +1528,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 - `expiry` optional, must be future when provided.
 - Moderator cannot ban/unban.
 - Success status is `201` for both ban and unban operations.
+- Success response:
+
+```json
+{ "Admin-Users": "Created Successfully" }
+```
 
 #### `DELETE`
 
@@ -1201,6 +1544,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Moderator forbidden.
 - Cannot delete owner (`400` invalid request in current implementation).
+- Success response:
+
+```json
+{ "Admin-Users": "Operation Completed Successfully" }
+```
 
 ### `/api/admin/posts`
 
@@ -1258,6 +1606,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Requires `reportId`.
 - Non-admin cannot moderate group posts.
+- Success response:
+
+```json
+{ "Admin-Posts": "Operation Completed Successfully" }
+```
 
 #### `DELETE`
 
@@ -1269,6 +1622,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 
 - Must include `postId` and either `reportId` or `reason`.
 - Non-admin cannot moderate group posts.
+- Success response:
+
+```json
+{ "Admin-Posts": "Operation Completed Successfully" }
+```
 
 ### `/api/admin/comments`
 
@@ -1314,6 +1672,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 - Requires `reportId`.
 - Non-admin cannot moderate comments under group posts.
 - Rejects body length `> 50`.
+- Success response:
+
+```json
+{ "Admin-Comments": "Operation Completed Successfully" }
+```
 
 #### `DELETE`
 
@@ -1324,6 +1687,11 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 ```
 
 - Must include `commentId` and either `reportId` or `reason`.
+- Success response:
+
+```json
+{ "Admin-Comments": "Operation Completed Successfully" }
+```
 
 ### `/api/admin/config` (admin+)
 
@@ -1344,8 +1712,6 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 }
 ```
 
-- Note: the current backend wraps this response under an empty-string key because `config.path == ""`.
-
 #### `PATCH`
 
 - Body:
@@ -1363,3 +1729,8 @@ The routed users endpoint is `/api/admin/users -> controlUsers` (the legacy `adm
 - `0` keeps current value.
 - Negative value resets to backend defaults.
 - Upper/lower bounds are enforced server-side.
+- Success response:
+
+```json
+{ "Config": "Operation Completed Successfully" }
+```
