@@ -100,7 +100,7 @@ const ProfileDetails = ({ id, me }) => {
       <div className="profile-card">
         <div className="profile-avatar-wrapper">
           {details.HasAvatar ? (
-            <ImageFromBytes bytes={details.avatar} className="profile-avatar" />
+            <ImageFromBytes bytes={details.avatar} cName="profile-avatar" />
           ) : (
             <img
               loading="lazy"
@@ -135,11 +135,10 @@ const ProfileDetails = ({ id, me }) => {
           </div>
           <div className="profile-header">
             <div className="profile-name">
-              <p className="username">{details.Username}</p>
-
-              {details.Nickname && (
-                <p className="nickname">@{details.Nickname}</p>
-              )}
+              {details.Nickname &&
+              <p className="username">{details.Nickname}</p>
+              }
+               <p className="nickname">@{details.Username}</p>
             </div>
           </div>
 

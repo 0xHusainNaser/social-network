@@ -163,7 +163,8 @@ type CreateComment struct {
 }
 
 type GetCommentsRequest struct {
-	PostID int `json:"postId"`
+	PostID    int `json:"postId"`
+	CommentID int `json:"commentId"`
 }
 
 type DeleteCommentRequest struct {

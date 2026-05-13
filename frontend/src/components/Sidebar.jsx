@@ -70,7 +70,7 @@ export const Sidebar = ({ user, setUser }) => {
           <Link to="/profile" className="sidebar-user">
             <div className="sidebar-user-info">
               {user.HasAvatar ? (
-                <ImageFromBytes bytes={user.avatar} className="main-pfp" />
+                <ImageFromBytes bytes={user.avatar} cName="main-pfp" />
               ) : (
                 <img
                   loading="lazy"

@@ -5,14 +5,14 @@ import (
 	"social-network/pkg/global"
 )
 
-func InsertNewComment(userId, postId int, body, image string) error {
+func InsertNewComment(userId, postId int, body, image string) (sql.Result, error) {
 	imageValue := sql.NullString{Valid: false}
 	if image != "" {
 		imageValue = sql.NullString{String: image, Valid: true}
 	}
 
-	_, err := global.DB.Exec("INSERT INTO post_comments (post_id, user_id, body, image) VALUES (?, ?, ?, ?)", postId, userId, body, imageValue)
-	return err
+	res, err := global.DB.Exec("INSERT INTO post_comments (post_id, user_id, body, image) VALUES (?, ?, ?, ?)", postId, userId, body, imageValue)
+	return res, err
 }
 
 func DeleteComment(commentId int) error {
