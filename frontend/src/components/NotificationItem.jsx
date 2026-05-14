@@ -13,7 +13,7 @@ import { API } from "../api/general";
 import { PopupContext } from "../pages/Notifications";
 
 // accept can be true on acceptance, and false on rejection.
-const respond = (data, accept, callback = () => {}) => {
+const respond = (data, accept, killSwitch = (id) => {}) => {
   return () => {
     const type =
       data.object == "follow"
@@ -29,8 +29,7 @@ const respond = (data, accept, callback = () => {}) => {
         notificationId: data.notificationId,
         action: `${action}_${type}`,
       });
-      callback(true);
-      console.log(res.Notifications);
+      killSwitch(data.notificationId);
     } catch (err) {
       console.error(err);
     }
@@ -49,7 +48,6 @@ const respond = (data, accept, callback = () => {}) => {
 //  }
 const NotificationItem = ({ data, highlight, setter }) => {
   const [message, setMessage] = useState("loading...");
-  const [actionTaken, setActionTaken] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
@@ -58,14 +56,10 @@ const NotificationItem = ({ data, highlight, setter }) => {
     loadData();
   }, []);
 
-  const selfDelete = () => {
-    setter((notifications) => notifications.filter(item => item.notificationId != data.notificationId))
-  }
+  // const selfDelete = () => {
+  //   setter((notifications) => notifications.filter(item => item.notificationId != data.notificationId))
+  // }
 
-  if (actionTaken) {
-    selfDelete()
-  }
-  
   const classes = highlight ? "notify notify-highlight" : "notify"
 
   return (
@@ -90,14 +84,14 @@ const NotificationItem = ({ data, highlight, setter }) => {
               id={`${data.notificationId}_accept`}
               icon={tick}
               classes="notify-item notify-action"
-              hook={respond(data, true, setActionTaken)}
+              hook={respond(data, true, setter)}
             />
           )}
           <IconButton
             id={`${data.notificationId}_reject`}
             icon={close}
             classes="notify-item notify-action"
-            hook={respond(data, false, setActionTaken)}
+            hook={respond(data, false, setter)}
           />
         </div>
       </div>

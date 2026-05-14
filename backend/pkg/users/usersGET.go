@@ -77,13 +77,13 @@ func GetUsers(w http.ResponseWriter, r *http.Request) {
 		responses.SuccussFetch(w, username, quickPath)
 		return
 	}
-	// if request.Username != "" && request.UserID == 0 {
-	// 	userID, err := queries.GetUserIdByUsername(request.Username)
-	// 	if err != nil {
-	// 		responses.DBError(w, err, quickPath)
-	// 		return
-	// 	}
-	// 	responses.SuccussFetch(w, userID, quickPath)
-	// }
+	if request.Username != "" && request.UserID == 0 {
+		userID, err := queries.GetUserIdByUsername(request.Username)
+		if err != nil {
+			responses.DBError(w, err, quickPath)
+			return
+		}
+		responses.SuccussFetch(w, userID, quickPath)
+	}
 	responses.InvalidRequest(w, quickPath)
 }

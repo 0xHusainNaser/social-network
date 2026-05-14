@@ -1,54 +1,55 @@
-import { Link } from 'react-router-dom'
-import HomeIcon from '../assets/icons/home.svg'
-import NotifyIcon from '../assets/icons/notifications.svg'
-import profileIcon from '../assets/icons/profile.svg'
-import './css/Sidebar.css'
-import { ImageFromBytes } from './ImageFromBytes'
-import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from "react-router-dom";
+import HomeIcon from "../assets/icons/home.svg";
+import NotifyIcon from "../assets/icons/notifications.svg";
+import profileIcon from "../assets/icons/profile.svg";
+import "./css/Sidebar.css";
+import { ImageFromBytes } from "./ImageFromBytes";
+import { useEffect, useRef, useState } from "react";
 
-import logoutSVG from '../assets/icons/logout.svg'
-import dots from '../assets/icons/dots.svg'
-import { API } from '../api/general.js'
-import WSocket from '../pages/WSocket.jsx'
+import logoutSVG from "../assets/icons/logout.svg";
+import dots from "../assets/icons/dots.svg";
+import { API } from "../api/general.js";
+import WSocket from "../pages/WSocket.jsx";
 
 export const Sidebar = ({ user, setUser }) => {
+  const navigate = useNavigate();
   const logout = async () => {
     try {
-      const res = await API('/logout', 'POST', { userId: user.ID })
-      setUser(null)
-      console.log(res)
+      const res = await API("/logout", "POST", { userId: user.ID });
+      setUser(null);
+      console.log(res);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }
-  const [openMenu, setOpenMenu] = useState(false)
-  const menuRef = useRef(null)
+  };
+  const [openMenu, setOpenMenu] = useState(false);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setOpenMenu(false)
+        setOpenMenu(false);
       }
-    }
+    };
 
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const links = [
-    { to: '/', text: 'Home', icon: `${HomeIcon}` },
-    { to: '/login', text: 'login', icon: `${HomeIcon}` },
-    { to: '/register', text: 'register', icon: `${HomeIcon}` },
-    { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
-    { to: '/groups', text: 'Groups'},
-    { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
+    { to: "/", text: "Home", icon: `${HomeIcon}` },
+    { to: "/login", text: "login", icon: `${HomeIcon}` },
+    { to: "/register", text: "register", icon: `${HomeIcon}` },
+    { to: "/notifications", text: "notifications", icon: `${NotifyIcon}` },
+    { to: "/groups", text: "Groups" },
+    { to: "/profile", text: "Profile", icon: `${profileIcon}` },
     // Add more links here
-  ]
+  ];
   if (user.Role !== "user") links.push({ to: "/admin", text: "admin" });
 
   const filteredLinks = user
-    ? links.filter((link) => link.to !== '/login' && link.to !== '/register')
-    : links
+    ? links.filter((link) => link.to !== "/login" && link.to !== "/register")
+    : links;
 
   return (
     <aside className="sidebar">
@@ -88,9 +89,9 @@ export const Sidebar = ({ user, setUser }) => {
             <span
               className="dots-container"
               onClick={(e) => {
-                e.preventDefault() // stops Link navigation
-                e.stopPropagation() // stops bubbling
-                setOpenMenu(!openMenu)
+                e.preventDefault(); // stops Link navigation
+                e.stopPropagation(); // stops bubbling
+                setOpenMenu(!openMenu);
               }}
             >
               <img
@@ -101,8 +102,14 @@ export const Sidebar = ({ user, setUser }) => {
               />
             </span>
           </Link>
-          <div className={`sidebar-user-menu ${openMenu ? 'open' : ''}`}>
-            <button onClick={logout} className="logout-btn">
+          <div className={`sidebar-user-menu ${openMenu ? "open" : ""}`}>
+            <button
+              onClick={() => {
+                logout();
+                navigate("/login")
+              }}
+              className="logout-btn"
+            >
               <img loading="lazy" src={logoutSVG} alt="Logout" />
               <span>Logout</span>
             </button>
@@ -111,5 +118,5 @@ export const Sidebar = ({ user, setUser }) => {
       )}
       <WSocket />
     </aside>
-  )
-}
+  );
+};

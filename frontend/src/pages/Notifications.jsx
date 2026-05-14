@@ -6,6 +6,14 @@ import { API } from "../api/general";
 import { useParams } from "react-router-dom";
 export const PopupContext = React.createContext();
 
+const selfDelete = (setter) => {
+  return (id) => {
+    setter((notifications) =>
+      notifications.filter((item) => item.notificationId != id),
+    );
+  };
+};
+
 const Notifications = () => {
   const id = useParams().id || "";
   const [highLightId, setHighlight] = useState("");
@@ -46,7 +54,7 @@ const Notifications = () => {
             <NotificationItem
               key={pack.notificationId}
               data={pack}
-              setter={setReceived}
+              setter={selfDelete(setReceived)}
               highlight={pack.notificationId == highLightId}
             />
           ))}
@@ -57,7 +65,7 @@ const Notifications = () => {
             <NotificationItem
               key={pack.notificationId}
               data={pack}
-              setter={setSent}
+              setter={selfDelete(setSent)}
               highlight={pack.notificationId == highLightId}
             />
           ))}

@@ -48,7 +48,7 @@ const Comments = ({ postId, comments, setComments }) => {
     };
     asyncEffect();
   }, []);
-  // console.log(comments);
+  console.log(comments);
   return (
     <>
       <div className="post-comments">

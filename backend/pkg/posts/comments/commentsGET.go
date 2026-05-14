@@ -34,8 +34,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		if post.PostPrivacyValidator(w, commentFetch.PostID, session.UserID) != nil {
 			return
 		}
-		comment := make([]global.Comment, 0)
-		comment = append(comment, commentFetch)
+		comment := []global.Comment{commentFetch}
 		comment = getCommentReactions(comment)
 		responses.SuccussFetch(w, post.PrepareComments(comment)[0], path)
 		return
