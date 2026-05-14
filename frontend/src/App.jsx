@@ -23,14 +23,14 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
-    getUser();
+    const asyncEffect = async () => {
+      try {
+        const res = await getUserAndAvatar(0);
+        setUser(res);
+      } catch (error) {}
+    };
+    asyncEffect();
   }, []);
-  const getUser = async () => {
-    try {
-      const res = await getUserAndAvatar(0);
-      setUser(res);
-    } catch (error) {}
-  };
 
   return (
     <Routes>

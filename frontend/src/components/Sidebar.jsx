@@ -42,9 +42,9 @@ export const Sidebar = ({ user, setUser }) => {
     { to: '/notifications', text: 'notifications', icon: `${NotifyIcon}` },
     { to: '/groups', text: 'Groups'},
     { to: '/profile', text: 'Profile', icon: `${profileIcon}` },
-    { to: '/admin', text: 'admin' },
     // Add more links here
   ]
+  if (user.Role !== "user") links.push({ to: "/admin", text: "admin" });
 
   const filteredLinks = user
     ? links.filter((link) => link.to !== '/login' && link.to !== '/register')

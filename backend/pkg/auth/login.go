@@ -58,8 +58,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			responses.Forbidden(w, global.Login)
 			return
 		}
-		now := time.Now().UTC().Truncate(time.Second).Add(3 * time.Hour)
-		if now.Before(*checkTimeOut) {
+		if time.Now().UTC().Before(*checkTimeOut) {
 			responses.Forbidden(w, global.Login)
 			return
 		}
