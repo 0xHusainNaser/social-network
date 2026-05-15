@@ -1,189 +1,278 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
-import { GlobalContext } from "../components/GlobalContext";
-import imgUp from "../assets/icons/img-upload2.svg";
-import { API, FormAPI } from "../api/general";
-import { useParams } from "react-router-dom";
-import { enrichDirectMessage, formatTimeAgo } from "../utils/helpers";
-import { ImageFromBytes } from "../components/ImageFromBytes";
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import { GlobalContext } from '../components/GlobalContext'
+import imgUp from '../assets/icons/img-upload2.svg'
+import { API, FormAPI } from '../api/general'
+import { Link, useParams } from 'react-router-dom'
+import {
+  enrichDirectMessage,
+  formatTimeAgo,
+  getUserAndAvatar
+} from '../utils/helpers'
+import { applyTheme, themes } from '../utils/themes'
+import { ImageFromBytes } from '../components/ImageFromBytes'
+import './css/DirectMessages.css'
 
 const enrichMessages = async (messages, setMessage) => {
-  if (!messages) return;
+  if (!messages) return
   const m = await Promise.all(
-    messages.map(async (msg) => await enrichDirectMessage(msg)),
-  );
-  setMessage(m);
+    messages.map(async (msg) => await enrichDirectMessage(msg))
+  )
+  setMessage(m)
 
   // setMessage(await enrichDirectMessage(messages));
-};
+}
 
 const enrichLiveMessages = async (currentChat, setCurrentChat) => {
-  if (!currentChat.messages) return;
+  if (!currentChat.messages) return
   const enriched = await Promise.all(
-    currentChat.messages.map(async (msg) => await enrichDirectMessage(msg)),
-  );
-  setCurrentChat((prev) => ({ ...prev, messages: enriched }));
-};
+    currentChat.messages.map(async (msg) => await enrichDirectMessage(msg))
+  )
+  setCurrentChat((prev) => ({ ...prev, messages: enriched }))
+}
 
 const scrollBottom = () => {
-  const div = document.getElementById("messages");
-  if (!div) return;
+  const div = document.getElementById('messages')
+  if (!div) return
   setTimeout(() => {
-    div.scrollTop = div.scrollHeight;
-  }, 20);
-};
+    div.scrollTop = div.scrollHeight
+  }, 20)
+}
 
-const DirectMessages = () => {
+const DirectMessages = ({ user }) => {
   // CurrentChat : .type{'direct' or 'group'} .id{userid or groupid} .messages{[] pending messages}
-  const { currentChat, setCurrentChat } = useContext(GlobalContext);
-  const [messages, setMessages] = useState([]);
-  const messagedId = Number(useParams().id) || 0;
-  const [inputted, setInput] = useState("");
-  const [image, setImage] = useState(null);
-  const listing = useRef(false);
+  const { currentChat, setCurrentChat } = useContext(GlobalContext)
+  const [messages, setMessages] = useState([])
+  const messagedId = Number(useParams().id) || 0
+  const [inputted, setInput] = useState('')
+  const [image, setImage] = useState(null)
+  const listing = useRef(false)
+  const [receivedUser, setReceivedUser] = useState(null)
+  const [selectedTheme, setSelectedTheme] = useState('defaultBlue')
 
   useEffect(() => {
-    scrollBottom();
-  }, [messages, currentChat?.messages]);
+    const saved = localStorage.getItem('dmTheme') || 'defaultBlue'
+    setSelectedTheme(saved)
+    applyTheme(themes[saved])
+  }, [])
+
+  useEffect(() => {
+    const asyncEffect = async () => {
+      const res = await getUserAndAvatar(messagedId)
+      setReceivedUser(res)
+    }
+    asyncEffect()
+  }, [messagedId])
+
+  useEffect(() => {
+    scrollBottom()
+  }, [messages, currentChat?.messages])
 
   useEffect(() => {
     const assyncEffect = async () => {
-      await enrichMessages(messages, setMessages);
-      await enrichLiveMessages(currentChat, setCurrentChat);
-    };
-    assyncEffect();
-  }, [messages.length, currentChat.messages?.length]);
+      await enrichMessages(messages, setMessages)
+      await enrichLiveMessages(currentChat, setCurrentChat)
+    }
+    assyncEffect()
+  }, [messages.length, currentChat.messages?.length])
 
   useEffect(() => {
-    setCurrentChat({ type: "direct", id: messagedId, messages: [] });
+    setCurrentChat({ type: 'direct', id: messagedId, messages: [] })
     const asyncEffect = async () => {
-      const prevChat = (await API("/dms", "PUT", { userId: messagedId }))
-        .DirectMessages;
+      const prevChat = (await API('/dms', 'PUT', { userId: messagedId }))
+        .DirectMessages
 
-      setMessages(prevChat.reverse());
-    }; 
+      setMessages(prevChat.reverse())
+    }
     if (!listing.current) {
-      window.addEventListener("keypress", (e) => {
-        const imageFile = document.getElementById('imgUp')?.files[0] || undefined 
-        const message = document.getElementById("myMessage").value;
-        if (e.key === "Enter") {
-          sendMessage(undefined, message, imageFile);
+      window.addEventListener('keypress', (e) => {
+        const imageFile =
+          document.getElementById('imgUp')?.files[0] || undefined
+        const message = document.getElementById('myMessage').value
+        if (e.key === 'Enter') {
+          sendMessage(undefined, message, imageFile)
         }
-      });
-      listing.current = true;
+      })
+      listing.current = true
     }
-    asyncEffect();
-    return ()=>{setCurrentChat({})}
-  }, []);
+    asyncEffect()
+    return () => {
+      setCurrentChat({})
+    }
+  }, [])
 
-  const sendMessage = async (e, text = inputted, imageFile= image?.file || undefined) => {
-    console.log(typeof text,  typeof inputted)
+  const sendMessage = async (
+    e,
+    text = inputted,
+    imageFile = image?.file || undefined
+  ) => {
+    console.log(typeof text, typeof inputted)
     if (!text) return
-    const formData = new FormData();
-    formData.append("userId", messagedId);
-    formData.append("body", inputted || text || '');
+    const formData = new FormData()
+    formData.append('userId', messagedId)
+    formData.append('body', inputted || text || '')
     if (imageFile) {
-      formData.append("image", imageFile);
+      formData.append('image', imageFile)
     }
-    console.log("image:", imageFile);
-    const id = (await FormAPI("/dms", formData)).DirectMessages;
+    console.log('image:', imageFile)
+    const id = (await FormAPI('/dms', formData)).DirectMessages
 
-    const sent = (await API("/dms", "PUT", { messageId: id })).DirectMessages;
-    setCurrentChat((prev) => ({ ...prev, messages: [...prev.messages, sent] }));
-    setInput("");
-    setImage(null);
-  };
+    const sent = (await API('/dms', 'PUT', { messageId: id })).DirectMessages
+    setCurrentChat((prev) => ({ ...prev, messages: [...prev.messages, sent] }))
+    setInput('')
+    setImage(null)
+  }
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files[0]
 
     if (file) {
       setImage({
         file,
-        url: URL.createObjectURL(file),
-      });
+        url: URL.createObjectURL(file)
+      })
     }
-  };
+  }
   const removeImage = () => {
-    setImage(null);
-  };
-
+    setImage(null)
+  }
+  const changeTheme = (themeName) => {
+    if (!themes[themeName]) themeName = 'defaultBlue'
+    applyTheme(themes[themeName])
+    setSelectedTheme(themeName)
+    localStorage.setItem('dmTheme', themeName)
+  }
   return (
-    <>
-      <div>DirectMessages</div>
-      <div className="red-box">
-        <div className="blue-box orange-box" id="messages">
-          {messages.map((message) => {
-            return (
-              <div key={message.messageId}>
-                <p>
-                  {message.sender.username}: {message.body}
-                </p>
-                <p>{message.createdAt}</p>
-                {message.image && (
-                  <ImageFromBytes bytes={message.image} onLoad={scrollBottom} />
-                )}
-              </div>
-            );
-          })}
-          {currentChat?.messages &&
-            currentChat.messages.map((message) => {
-              return (
-                <div key={message.messageId}>
-                  <p>
-                    {message.sender.username}: {message.body}
-                  </p>
-                  <p>{message.createdAt}</p>
-                  {message.image && (
-                    <ImageFromBytes
-                      bytes={message.image}
-                      onLoad={scrollBottom}
-                    />
-                  )}
-                </div>
-              );
-            })}
+    <div className="dm-container">
+      <div className="dm-header">
+        <div className="dm-received-info">
+          {receivedUser?.HasAvatar ? (
+            <ImageFromBytes className="main-pfp" bytes={receivedUser?.avatar} />
+          ) : (
+            <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
+          )}
+          <h2>
+            <Link to={`/profile/${receivedUser?.ID}`}>
+              {receivedUser?.Username}
+            </Link>
+          </h2>
         </div>
+        <div className="theme-switcher hover-only">
+          <select
+            value={selectedTheme}
+            onChange={(e) => changeTheme(e.target.value)}
+            className="theme-select"
+          >
+            {Object.keys(themes).map((key) => (
+              <option key={key} value={key}>
+                {themes[key].name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="chat-dm" id="messages">
+        {messages.map((message) => {
+          const isMine = message.sender.userId === user?.ID
+          return (
+            <div
+              className={isMine ? 'sent-dm' : 'received-dm'}
+              key={message.messageId}
+            >
+              <div className="message-content">
+                {message.body && <p>{message.body}</p>}
+                {message.image && (
+                  <ImageFromBytes
+                    className="img-dm"
+                    bytes={message.image}
+                    onLoad={scrollBottom}
+                  />
+                )}
+                <span className="dm-time">
+                  {message.createdAt.slice(0, 16)}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+        {currentChat.messages?.map((message) => {
+          const isMine = message.sender.userId === user?.ID
+          return (
+            <div
+              className={isMine ? 'sent-dm' : 'received-dm'}
+              key={message.messageId}
+            >
+              <div className="message-content">
+                {message.body && <p>{message.body}</p>}
+                {message.image && (
+                  <ImageFromBytes
+                    className="img-dm"
+                    bytes={message.image}
+                    onLoad={scrollBottom}
+                  />
+                )}
+                <span className="dm-time">
+                  {message.createdAt.slice(0, 16)}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {image && (
+        <div className="image-preview">
+          <div className="image-box">
+            <img
+              className="img-preview"
+              loading="lazy"
+              src={image.url}
+              alt="preview"
+            />
+
+            <button
+              type="button"
+              className="remove-image-btn"
+              onClick={removeImage}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="dm-input-area">
+        <label htmlFor="imgUp" className="upload-icon-dm">
+          <img loading="lazy" src={imgUp} alt="upload" />
+        </label>
+
+        <input
+          type="file"
+          id="imgUp"
+          hidden
+          accept="image/*"
+          name="image"
+          onChange={(e) => {
+            handleImageChange(e)
+          }}
+        />
+
         <input
           type="text"
           name="myMessage"
           id="myMessage"
+          placeholder="Type a message..."
           value={inputted}
           onChange={(e) => {
-            setInput(e.target.value);
+            setInput(e.target.value)
           }}
         />
-        {image && (
-          <div className="image-preview">
-            <div className="image-box">
-              <img loading="lazy" src={image.url} alt="preview" />
 
-              <button type="button" onClick={removeImage}>
-                ✕
-              </button>
-            </div>
-          </div>
-        )}
-        <div className="submit-post-div">
-          <label htmlFor="imgUp" className="upload-icon">
-            <img loading="lazy" src={imgUp} alt="upload" />
-          </label>
-          <input
-            type="file"
-            id="imgUp"
-            style={{ display: "none" }}
-            accept="image/*"
-            name="image"
-            onChange={(e) => {
-              handleImageChange(e);
-            }}
-          />
-        </div>
         <button id="submit-btn" type="button" onClick={sendMessage}>
           Send
         </button>
       </div>
-    </>
-  );
-};
-
-export default DirectMessages;
+    </div>
+  )
+}
+export default DirectMessages

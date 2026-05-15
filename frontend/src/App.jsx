@@ -19,7 +19,7 @@ import Groups from "./pages/Groups.jsx";
 import Group from "./pages/Group.jsx";
 
 function App() {
-  const [user, setUser] = useState({});
+  const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
@@ -53,7 +53,7 @@ function App() {
         <Route path="/group/:id" element={<Group />} />
         <Route path="/notifications/:id" element={<Notifications />} />
         <Route path="/post/:id" element={<Post />} />
-        <Route path="/dms/:id" element={<DirectMessages />} />
+        <Route path="/dms/:id" element={<DirectMessages user={user} />} />
         <Route path="/admin" element={<Admin />} />
       </Route>
     </Routes>

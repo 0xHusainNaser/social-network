@@ -1,0 +1,317 @@
+
+/* Darker will be better and no shadow */
+/* :root {
+  --accent-color: #ef4444;
+  --accent-color-hover: #dc2626;
+  --accent-color-soft: rgba(239, 68, 68, 0.15);
+
+  --sent-message-bg: #ef4444;
+  --received-message-bg: #22202a;
+
+  --surface-primary: #16141d;
+  --surface-secondary: #0f0d14;
+  --surface-hover: #2d2938;
+  --surface-border: #3f3a4a;
+
+  --text-main: #fafafa;
+  --text-muted: rgba(250, 250, 250, 0.68);
+
+  --danger-color: #f87171;
+} */
+
+/* Good but does it fit the web colors? */
+/* :root { 
+  --accent-color: #b91c1c;
+  --accent-color-hover: #991b1b;
+  --accent-color-soft: rgba(185, 28, 28, 0.16);
+
+  --sent-message-bg: #991b1b;
+  --received-message-bg: #1b171d;
+
+  --surface-primary: #121014;
+  --surface-secondary: #0a090c;
+  --surface-hover: #241f27;
+  --surface-border: #352d38;
+
+  --text-main: #fafafa;
+  --text-muted: rgba(250, 250, 250, 0.68);
+
+  --danger-color: #ef4444;
+} */
+
+/* :root {
+  --accent-color: #8b5cf6;
+  --accent-color-hover: #7c3aed;
+  --accent-color-soft: rgba(139, 92, 246, 0.14);
+
+  --sent-message-bg: #8b5cf6;
+  --received-message-bg: #211c27;
+
+  --surface-primary: #14111a;
+  --surface-secondary: #0b0910;
+  --surface-hover: #2c2436;
+  --surface-border: #3d334b;
+
+  --text-main: #f8fafc;
+  --text-muted: rgba(248, 250, 252, 0.68);
+
+  --danger-color: #ef4444;
+} */
+
+/* Blue */
+/* :root {
+  --accent-color: #3b82f6;
+  --accent-color-hover: #2563eb;
+  --accent-color-soft: rgba(59, 130, 246, 0.14);
+
+  --sent-message-bg: #3b82f6;
+  --received-message-bg: #1f2430;
+
+  --surface-primary: #121720;
+  --surface-secondary: #0b1018;
+  --surface-hover: #273142;
+  --surface-border: #344256;
+
+  --text-main: #f8fafc;
+  --text-muted: rgba(248, 250, 252, 0.68);
+
+  --danger-color: #ef4444;
+} */
+
+
+
+:root {
+    --accentColor: #0a84ff,
+    --accentColorHover: #0071e3,
+    --accentColorSoft: rgba(10, 132, 255, 0.15),
+
+    --sentMessageBg: #0a84ff,
+    --receivedMessageBg: #1c1f2a,
+
+    --surfacePrimary: #0f1218,
+    --surfaceSecondary: #0a0d12,
+    --surfaceHover: #1c2433,
+    --surfaceBorder: #2a3345,
+
+    --textMain: #e5e7eb,
+    --textMuted: rgba(229, 231, 235, 0.62),
+
+    --dangerColor: #ef4444,
+}
+
+
+.dm-container {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+    background: rgba(0, 0, 0, 0.147);
+  backdrop-filter: blur(5px);
+}
+
+.dm-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 20px;
+  backdrop-filter: blur(5px);
+}
+
+.dm-received-info{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dm-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dm-header h2 a {
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.chat-dm {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+}
+
+/* message wrapper */
+.sent-dm,
+.received-dm {
+  display: flex;
+  max-width: 50%;
+}
+
+/* sent */
+.sent-dm {
+  align-self: flex-end;
+}
+
+.sent-dm .message-content {
+  background: var(--sent-message-bg);
+  color: var(--text-main);
+  border-radius: 20px 20px 6px 20px;
+}
+
+/* received */
+.received-dm {
+  align-self: flex-start;
+}
+
+.received-dm .message-content {
+  background: var(--received-message-bg);
+  color: var(--text-main);
+  border-radius: 20px 20px 20px 6px;
+  border: 1px solid var(--accent-color-soft);
+}
+
+/* actual bubble */
+.message-content {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  word-break: break-word;
+}
+
+.message-content p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.dm-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  align-self: flex-end;
+}
+
+.img-dm {
+  max-width: 320px;
+  max-height: 260px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.dm-input-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--accent-color-soft);
+  backdrop-filter: blur(5px);
+}
+
+#myMessage {
+  flex: 1;
+  background: var(--surface-primary);
+  border: 1px solid var(--surface-border);
+  color: var(--text-main);
+  padding: 12px 16px;
+  border-radius: 999px;
+  outline: none;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+#myMessage:focus {
+  border-color: var(--accent-color);
+  /* box-shadow: 0 0 0 4px var(--accent-color-soft); */
+}
+
+/* send button */
+#submit-btn {
+  background: var(--accent-color);
+  color: var(--text-main);
+  border: none;
+  padding: 11px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s ease;
+  /* box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3); */
+}
+
+#submit-btn:hover {
+  background: var(--accent-color-hover);
+  transform: translateY(-1px);
+}
+
+/* upload */
+.upload-icon-dm {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.upload-icon-dm:hover {
+  background: var(--surface-hover);
+}
+
+.upload-icon-dm img {
+  width: 20px;
+  height: 20px;
+}
+
+.image-preview {
+  padding: 10px 16px;
+  background: var(--surface-secondary);
+}
+
+.image-box {
+  position: relative;
+  width: fit-content;
+}
+
+.img-preview {
+  height: 100px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-color-soft);
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: var(--danger-color);
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.theme-select {
+  background: var(--surface-primary);
+  color: var(--text-main);
+  border: 1px solid var(--surface-border);
+  padding: 6px 10px;
+  border-radius: 8px;
+  outline: none;
+}
+
+.hover-only {
+  opacity: 0;
+  transition: 0.2s;
+}
+
+.dm-header:hover .hover-only {
+  opacity: 1;
+}
