@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { API } from "../api/general";
+import likeIcon from "../assets/icons/like.png";
+import disLikeIcon from "../assets/icons/dislike.png";
 
 const Reactions = ({ data = {} }) => {
   const [reactions, setReactions] = useState(data);
@@ -27,7 +29,7 @@ const Reactions = ({ data = {} }) => {
           })
         }
       >
-        Likes:{reactions.Likes}
+        <img src={likeIcon} alt="" />{reactions.Likes}
       </button>
       <button
         onClick={() =>
@@ -38,7 +40,7 @@ const Reactions = ({ data = {} }) => {
           })
         }
       >
-        DisLikes:{reactions.DisLikes}
+        <img src={disLikeIcon} alt="" />{reactions.DisLikes}
       </button>
       {/* <p>Likes:{likes}</p>
       <p>DisLikes:{dislikes}</p> */}

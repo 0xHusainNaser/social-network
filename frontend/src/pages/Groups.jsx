@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 import GroupCard from "../components/GroupCard";
-import "./css/Groups.css"
+import "./css/Groups.css";
 
 const Groups = () => {
   const [groups, setGroups] = useState([]);
@@ -19,7 +19,7 @@ const Groups = () => {
       <div>Groups</div>
       <div className="groups-ribbon red-box">
         {groups.map((group) => (
-          <GroupCard data={group} />
+          <GroupCard data={group} key={group.groupId} />
         ))}
       </div>
     </>

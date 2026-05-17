@@ -69,7 +69,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             <div className="post-userInfo">
               <Link to={`/profile/${post.UserID}`}>
                 {post.userImage ? (
-                  <ImageFromBytes bytes={post.userImage} className="main-pfp" 
+                  <ImageFromBytes bytes={post.userImage} cName="main-pfp" 
                   />
                 ) : (
                   <img
@@ -93,7 +93,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             </div>
             <p className="post-body">{post.Body}</p>
             {post.image && (
-              <ImageFromBytes bytes={post.image} cName="main-pfp" />
+              <ImageFromBytes bytes={post.image} />
             )}
             <Reactions data={post.Reactions} />
           </div>

@@ -190,8 +190,18 @@ export const enrichDirectMessage = async (message) => {
   return message;
 };
 
+export const enrichComment = async (comment) => {
+  comment = comment.copy()
+  if (!comment.HasImage || comment.image) {
+    return comment;
+  }
+  comment.image = await ImageAPI("/comments/images", {
+    commentId: comment.ID,
+  });
+  return comment;
+};
 
 export const LimitLength = (text, length) => {
-  if (length < 4) return
-  return text.length > length ? text.slice(0,length-3) + "..." : text
-}
+  if (length < 4) return;
+  return text.length > length ? text.slice(0, length - 3) + "..." : text;
+};

@@ -86,6 +86,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 // my bad bro, i had to.
 type profile struct {
 	ID          int
+	Role        string
 	Username    string
 	FirstName   string
 	LastName    string
@@ -100,5 +101,5 @@ type profile struct {
 }
 
 func prepareProfile(p global.Profile) profile {
-	return profile{p.ID, p.Username, p.FirstName, p.LastName, p.DateOfBirth, p.Gender, p.Email, p.CreatedAt, p.Avatar != "", p.Nickname, p.Bio, p.Privacy}
+	return profile{p.ID, p.Role, p.Username, p.FirstName, p.LastName, p.DateOfBirth, p.Gender, p.Email, p.CreatedAt, p.Avatar != "", p.Nickname, p.Bio, p.Privacy}
 }

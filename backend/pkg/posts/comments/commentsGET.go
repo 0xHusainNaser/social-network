@@ -15,18 +15,35 @@ import (
 	{
 		"postId":1
 	}
+	{
+		"commentId":1
+	}
 */
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request global.GetCommentsRequest
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	if request.PostID == 0 {
-		responses.InvalidRequest(w, path)
+	session, _ := middleware.AuthMW(r)
+	if request.CommentID != 0 && request.PostID == 0 {
+		commentFetch, err := queries.GetComment(request.CommentID)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+		if post.PostPrivacyValidator(w, commentFetch.PostID, session.UserID) != nil {
+			return
+		}
+		comment := []global.Comment{commentFetch}
+		comment = getCommentReactions(comment)
+		responses.SuccussFetch(w, post.PrepareComments(comment)[0], path)
 		return
 	}
-	session, _ := middleware.AuthMW(r)
-	getPostComments(w, request.PostID, session.UserID)
+	if request.PostID != 0 && request.CommentID == 0 {
+		getPostComments(w, request.PostID, session.UserID)
+		return
+	}
+	responses.InvalidRequest(w, path)
 }
 
 func getPostComments(w http.ResponseWriter, postId, userId int) {

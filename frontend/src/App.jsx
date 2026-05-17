@@ -2,7 +2,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { VerifyEmail } from "./pages/VerifyEmail";
 import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
 import { Layout } from "./components/Layout";
@@ -17,20 +17,22 @@ import Admin from "./pages/Admin.jsx";
 import DirectMessages from "./pages/DirectMessages.jsx";
 import Groups from "./pages/Groups.jsx";
 import Group from "./pages/Group.jsx";
+import { middleWareContext } from "./components/Middleware.jsx";
 
 function App() {
   const [user, setUser] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
+  const { permit } = useContext(middleWareContext);
   useEffect(() => {
-    getUser();
+    const asyncEffect = async () => {
+      try {
+        const res = await getUserAndAvatar(0);
+        setUser(res);
+      } catch (error) {}
+    };
+    asyncEffect();
   }, []);
-  const getUser = async () => {
-    try {
-      const res = await getUserAndAvatar(0);
-      setUser(res);
-    } catch (error) {}
-  };
 
   return (
     <Routes>
@@ -44,18 +46,22 @@ function App() {
         element={<ErrorNotFound statusCode={404} message={"Page Not Found."} />}
       />
       {/* ✅ With sidebar */}
-      <Route path="/" element={<Layout user={user} setUser={setUser} />}>
-        <Route index element={<Home user={user} setUser={setUser} />} />
-        <Route path="/profile/:id" element={<Profile me={user} />} />
-        <Route path="/profile/" element={<Profile me={user} />} />
-        <Route path="/notifications" element={<Notifications />} />
-        <Route path="/groups" element={<Groups />} />
-        <Route path="/group/:id" element={<Group />} />
-        <Route path="/notifications/:id" element={<Notifications />} />
-        <Route path="/post/:id" element={<Post />} />
-        <Route path="/dms/:id" element={<DirectMessages />} />
-        <Route path="/admin" element={<Admin />} />
-      </Route>
+      {permit && (
+        <>
+          <Route path="/" element={<Layout user={user} setUser={setUser} />}>
+            <Route index element={<Home user={user} setUser={setUser} />} />
+            <Route path="/profile/:id" element={<Profile me={user} />} />
+            <Route path="/profile/" element={<Profile me={user} />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/groups" element={<Groups />} />
+            <Route path="/group/:id" element={<Group />} />
+            <Route path="/notifications/:id" element={<Notifications />} />
+            <Route path="/post/:id" element={<Post />} />
+            <Route path="/dms/:id" element={<DirectMessages />} />
+            <Route path="/admin" element={<Admin />} />
+          </Route>
+        </>
+      )}
     </Routes>
   );
 }
