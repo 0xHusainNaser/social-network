@@ -275,6 +275,13 @@ type UserInfo struct {
 	Role     string
 }
 
+type BannedUsers struct {
+	ID int
+	Username string
+	Role     string
+	Expiry   string
+}
+
 type NotificationAction struct {
 	ID     string `json:"notificationId"`
 	Action string `json:"action"`

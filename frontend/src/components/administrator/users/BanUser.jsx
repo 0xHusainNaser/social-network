@@ -1,22 +1,47 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { BanUser } from "../../../utils/administrator/funcs";
 
-const Ban = ({ userId }) => {
-  const [expiry, setExpiry] = useState("");
+const Ban = ({ userId, toBan }) => {
+  const [expiry, setExpiry] = useState(null);
+  const isRunned = useRef(false);
+  const [banType, setBanType] = useState(true);
+
+  if (!toBan) {
+    if (isRunned.current) return;
+    isRunned.current = true;
+    BanUser(userId);
+    return;
+  }
 
   return (
     <>
       <div>
-        <input
-          type="datetime-local"
+        <select
+          name=""
+          id=""
           onChange={(e) => {
-            const toStr = new Date(e.target.value)
-              .toISOString()
-              .replace(".000", "");
-            setExpiry(String(toStr));
+            setBanType(e.target.value === "false");
+            e.target.value === "false" && setExpiry(null);
           }}
-        />
-        <button onClick={() => BanUser(userId,expiry)}>Go to Hell</button>
+        >
+          <option value={false}>Forever</option>
+          <option value={true}>Choose Time</option>
+        </select>
+        {!banType && (
+          <input
+            type="datetime-local"
+            onChange={(e) => {
+              const toStr = new Date(e.target.value)
+                .toISOString()
+                .replace(".000", "");
+              setExpiry(String(toStr));
+            }}
+          />
+        )}
+
+        <button onClick={() => BanUser(userId, expiry || null)}>
+          Go to Hell
+        </button>
       </div>
     </>
   );
