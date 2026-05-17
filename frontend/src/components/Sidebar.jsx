@@ -22,77 +22,33 @@ function TreeItem({ node, depth = 0, selected, onSelect, expanded, onToggle }) {
   }
 
   return (
-    <li role="treeitem" aria-expanded={hasChildren ? isOpen : undefined} style={{ listStyle: 'none' }}>
+    <li
+      className="sidebar-treeItem"
+      role="treeitem"
+      aria-expanded={hasChildren ? isOpen : undefined}
+    >
 
       {/* Parent row — bold label + chevron on the right */}
       {hasChildren ? (
-        <div
+        <div className="sidebar-treeItem-boldTxt"
           onClick={handleClick}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '8px 12px',
-            cursor: 'pointer',
-            borderRadius: 8,
-            fontWeight: 600,
-            fontSize: 14,
-            color: '#ffffff',
-            userSelect: 'none',
-          }}
         >
           <span>{node.label}</span>
-          <span
-            style={{
-              fontSize: 12,
-              transition: 'transform 0.2s',
-              transform: isOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
-              color: '#aaaaaa',
-            }}
-          >
+          <span className={`sidebar-treeItem-icon ${isOpen ? 'open' : ''}`}>
             ⌄
           </span>
         </div>
       ) : (
         /* Leaf row — left connector line + label */
         <div
+          className={`sidebar-treeLeft-connectorLine ${isSelected ? 'selected' : ''}`}
           onClick={handleClick}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '7px 12px 7px 24px',
-            cursor: 'pointer',
-            borderRadius: 8,
-            fontSize: 14,
-            fontWeight: isSelected ? 500 : 400,
-            color: isSelected ? '#ffffff' : '#aaaaaa',
-            backgroundColor: isSelected ? '#2a2a2a' : 'transparent',
-            position: 'relative',
-            userSelect: 'none',
-            transition: 'background 0.15s, color 0.15s',
-          }}
         >
           {/* Left connector dash */}
-          <span
-            style={{
-              position: 'absolute',
-              left: 12,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              width: 8,
-              height: 1,
-              backgroundColor: '#555555',
-            }}
-          />
+          <span className='sidebar-treeLeft-leftDash' />
           {node.to ? (
-            <Link
+            <Link className='sidebar-treeLeft-link'
               to={node.to}
-              style={{
-                textDecoration: 'none',
-                color: 'inherit',
-                fontSize: 'inherit',
-                fontWeight: 'inherit',
-              }}
             >
               {node.label}
             </Link>
@@ -105,14 +61,8 @@ function TreeItem({ node, depth = 0, selected, onSelect, expanded, onToggle }) {
       {/* Children */}
       {hasChildren && isOpen && (
         <ul
+          className="sidebar-treeGroup"
           role="group"
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: '2px 0',
-            borderLeft: '1px solid #333333',  // vertical line down the left
-            marginLeft: 16,
-          }}
         >
           {node.children.map((child) => (
             <TreeItem
@@ -216,8 +166,8 @@ export const Sidebar = ({ user, setUser }) => {
         {/* ✅ Admin tree — only shown when user is logged in */}
         {user && (
           <ul
+            className="sidebar-adminTree"
             role="tree"
-            style={{ listStyle: 'none', margin: 0, padding: '4px 0' }}
           >
             {adminTree.map((node) => (
               <TreeItem
@@ -234,7 +184,7 @@ export const Sidebar = ({ user, setUser }) => {
       </nav>
 
       {user && (
-        <div className=".sidebar-user-wrapper" ref={menuRef}>
+        <div className="sidebar-user-wrapper" ref={menuRef}>
           <Link to="/profile" className="sidebar-user">
             <div className="sidebar-user-info">
               {user.HasAvatar ? (
