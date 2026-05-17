@@ -12,6 +12,7 @@
 //   1: "username1",
 //   2: "username2",
 // }
+//! one can send random notifications to people that do not exist, fix it please
 
 package main
 
