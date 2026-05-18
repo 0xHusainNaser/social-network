@@ -7,12 +7,10 @@ const Dashboard = () => {
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/admin/users"))["Admin-Users"].users;
-      // console.log("data:", data);
       setUsers(data);
     };
     asyncEffect();
   }, []);
-  console.log(users);
 
   return (
     <>
