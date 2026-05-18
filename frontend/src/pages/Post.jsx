@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 import deleteIcon from "../assets/icons/trash.svg";
 import { enrichPosts, formatTimeAgo } from "../utils/helpers";
@@ -10,11 +10,18 @@ import Reactions from "../components/Reactions";
 import commentIcon from "../assets/icons/comment.svg";
 import AddComments from "../components/AddComments";
 import "./css/post.css";
+import AddReport from "../components/AddReport";
 const Post = () => {
   const id = Number(useParams().id) || useNavigate()("/error");
   const [post, setPost] = useState({});
   const [comments, setComments] = useState([]);
   const navigate = useNavigate();
+  const [showReportModel, setShowReportModal] = useState({
+    open: false,
+    id: null,
+  });
+  const location = useLocation();
+  const reportedComment = location.state?.commentId;
 
   useEffect(() => {
     fetchPost();
@@ -26,7 +33,6 @@ const Post = () => {
 
     setPost(enriched[0]);
   };
-
 
   return (
     <div className=" post-page-container">
@@ -50,6 +56,14 @@ const Post = () => {
               <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
             </div>
           </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowReportModal({ open: true, id: post.ID });
+            }}
+          >
+            Report
+          </button>
           <p className="post-body">{post.Body}</p>
           {post.image && <ImageFromBytes bytes={post.image} cName="" />}
         </div>
@@ -62,6 +76,7 @@ const Post = () => {
           postId={post.ID}
           comments={comments}
           setComments={setComments}
+          reportedComment={reportedComment}
         />
         <AddComments
           postId={post.ID}
@@ -69,6 +84,13 @@ const Post = () => {
           setComments={setComments}
         />
       </div>
+      {showReportModel.open && (
+        <AddReport
+          objectId={showReportModel.id}
+          objectType={"posts"}
+          onCancel={() => setShowReportModal(false, null)}
+        />
+      )}
     </div>
   );
 };

@@ -1,11 +1,16 @@
 import React, { useState } from "react";
 import { EditRole } from "../../../utils/administrator/funcs";
 
-const Promote = ({ userId, users, setter }) => {
+const Promote = ({ userId, users, setter, currentUserRole }) => {
   const [role, setRole] = useState(
     users[users.findIndex((user) => user.ID === userId)].Role,
   );
-  const ROLES = ["owner", "admin", "moderator", "user"];
+  const allRoles = ["owner", "admin", "moderator", "user"];
+
+  const roles =
+    currentUserRole === "owner"
+      ? allRoles
+      : allRoles.slice(allRoles.indexOf(currentUserRole) + 1);
 
   const handlePromote = (role) => {
     const updatedUsers = users.map((user) =>
@@ -17,8 +22,8 @@ const Promote = ({ userId, users, setter }) => {
 
   return (
     <>
-      {ROLES &&
-        ROLES.map((item) => (
+      {roles &&
+        roles.map((item) => (
           <label key={item}>
             <input
               type="radio"

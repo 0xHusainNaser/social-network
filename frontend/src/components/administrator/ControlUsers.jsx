@@ -4,7 +4,7 @@ import Promote from "./users/PromoteUser";
 import Ban from "./users/BanUser";
 import { DeleteUser } from "../../utils/administrator/funcs";
 import UserList from "./users/UserList";
-import "./css/ControlUsers.css"
+import "./css/ControlUsers.css";
 
 const ControlUsers = () => {
   const [users, setUsers] = useState([]);
@@ -32,8 +32,16 @@ const ControlUsers = () => {
     <>
       <div>ControlUsers</div>
       <div className="control-user">
-        <UserList users={users} setter={setUsers} />
-        <UserList users={bannedUsers} setter={setBannedUsers} isBanned={true} />
+        {users && (
+          <>
+            <UserList users={users} setter={setUsers} />
+            <UserList
+              users={bannedUsers}
+              setter={setBannedUsers}
+              isBanned={true}
+            />
+          </>
+        )}
       </div>
     </>
   );

@@ -191,7 +191,6 @@ export const enrichDirectMessage = async (message) => {
 };
 
 export const enrichComment = async (comment) => {
-  comment = comment.copy()
   if (!comment.HasImage || comment.image) {
     return comment;
   }

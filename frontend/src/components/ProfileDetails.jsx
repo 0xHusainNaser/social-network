@@ -193,13 +193,13 @@ const ProfileDetails = ({ id, me }) => {
           )}
         </div>
       </div>
-        {showReportModel.open && (
-          <AddReport
-            objectId={showReportModel.id}
-            objectType={"users"}
-            onCancel={() => setShowReportModal(false, null)}
-          />
-        )}
+      {showReportModel.open && (
+        <AddReport
+          objectId={showReportModel.id}
+          objectType={"users"}
+          onCancel={() => setShowReportModal(false, null)}
+        />
+      )}
     </div>
   );
 };
