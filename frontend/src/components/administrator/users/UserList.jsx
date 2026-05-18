@@ -5,7 +5,7 @@ import { DeleteUser } from "../../../utils/administrator/funcs";
 import { API } from "../../../api/general";
 import meIcon from "../../../assets/icons/me.svg";
 
-const UserList = ({ users, setter, isBanned = false }) => {
+const UserList = ({ users  , setter, isBanned = false }) => {
   const [tab, setTab] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
   const [toBan, setToBan] = useState(false);
@@ -17,15 +17,16 @@ const UserList = ({ users, setter, isBanned = false }) => {
       const data = (await API("/profile")).Profile;
       setMyProfile(data);
     };
-    const userIndex = users?.findIndex((user) => user.ID === myProfile?.ID);
-    if (userIndex > -1) {
-      users.splice(userIndex, 1);
-      users?.unshift(myProfile);
-    }
+    if (users.length) {
+      const userIndex = users?.findIndex((user) => user.ID === myProfile?.ID);
+      console.log(userIndex);
 
+      if (userIndex > -1) {
+        users?.unshift(users.splice(userIndex, 1)[0]);
+      }
+    }
     asyncEffect();
   }, [users]);
-  console.log(users);
 
   const roles =
     myProfile?.Role === "owner"

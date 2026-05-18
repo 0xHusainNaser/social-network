@@ -32,15 +32,13 @@ const ControlUsers = () => {
     <>
       <div>ControlUsers</div>
       <div className="control-user">
-        {users && (
-          <>
-            <UserList users={users} setter={setUsers} />
-            <UserList
-              users={bannedUsers}
-              setter={setBannedUsers}
-              isBanned={true}
-            />
-          </>
+        {users && <UserList users={users} setter={setUsers} />}
+        {bannedUsers && (
+          <UserList
+            users={bannedUsers}
+            setter={setBannedUsers}
+            isBanned={true}
+          />
         )}
       </div>
     </>

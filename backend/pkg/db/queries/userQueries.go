@@ -276,7 +276,7 @@ func GetUserRole(userId int) (string, error) {
 
 func GetAllUsers() ([]global.UserInfo, error) {
 	query := `
-		SELECT user_id, username, role
+		SELECT user_id, username, role, gender, date_of_birth
 		FROM users
 	`
 	users := make([]global.UserInfo, 0)
@@ -289,7 +289,7 @@ func GetAllUsers() ([]global.UserInfo, error) {
 
 	for rows.Next() {
 		var user global.UserInfo
-		err := rows.Scan(&user.ID, &user.Username, &user.Role)
+		err := rows.Scan(&user.ID, &user.Username, &user.Role,&user.Gender,&user.DateOfBirth)
 		if err != nil {
 			return nil, err
 		}

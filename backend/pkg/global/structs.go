@@ -273,6 +273,8 @@ type UserInfo struct {
 	ID       int
 	Username string
 	Role     string
+	Gender string
+	DateOfBirth string
 }
 
 type BannedUsers struct {
