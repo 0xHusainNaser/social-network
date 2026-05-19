@@ -68,11 +68,11 @@ const DirectMessages = ({ user }) => {
   }, [messages, currentChat?.messages])
 
   useEffect(() => {
-    const assyncEffect = async () => {
+    const asyncEffect = async () => {
       await enrichMessages(messages, setMessages)
       await enrichLiveMessages(currentChat, setCurrentChat)
     }
-    assyncEffect()
+    asyncEffect()
   }, [messages.length, currentChat.messages?.length])
 
   useEffect(() => {
@@ -146,7 +146,7 @@ const DirectMessages = ({ user }) => {
       <div className="dm-header">
         <div className="dm-received-info">
           {receivedUser?.HasAvatar ? (
-            <ImageFromBytes className="main-pfp" bytes={receivedUser?.avatar} />
+            <ImageFromBytes cName="main-pfp" bytes={receivedUser?.avatar} />
           ) : (
             <img loading="lazy" className="main-pfp" src={user?.avatar} alt="" />
           )}
@@ -173,7 +173,7 @@ const DirectMessages = ({ user }) => {
 
       <div className="chat-dm" id="messages">
         {messages.map((message) => {
-          const isMine = message.sender.userId === user?.ID
+          const isMine = message.sender.userId == user?.ID
           return (
             <div
               className={isMine ? 'sent-dm' : 'received-dm'}
@@ -183,7 +183,7 @@ const DirectMessages = ({ user }) => {
                 {message.body && <p>{message.body}</p>}
                 {message.image && (
                   <ImageFromBytes
-                    className="img-dm"
+                    cName="img-dm"
                     bytes={message.image}
                     onLoad={scrollBottom}
                   />
@@ -206,7 +206,7 @@ const DirectMessages = ({ user }) => {
                 {message.body && <p>{message.body}</p>}
                 {message.image && (
                   <ImageFromBytes
-                    className="img-dm"
+                    cName="img-dm"
                     bytes={message.image}
                     onLoad={scrollBottom}
                   />
