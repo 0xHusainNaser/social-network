@@ -7,6 +7,8 @@ import (
 	"slices"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/responses"
+	"time"
 )
 
 func AuthMW(r *http.Request) (global.SessionToken, error) {
@@ -64,4 +66,39 @@ func IsOwner(userID int) bool {
 		return false
 	}
 	return global.OwnerRole == role
+}
+
+func IsUserBanned(w http.ResponseWriter, userId int) bool {
+	userEmail, err := queries.GetUserEmail(userId)
+	if err != nil {
+		responses.DBError(w, err, "")
+		return false
+	}
+	isBanned, err := queries.IsBanned(userEmail)
+	if err != nil {
+		responses.DBError(w, err, "")
+		return false
+	}
+	if isBanned {
+		checkTimeOut, err := queries.GetBanExpiry(userEmail)
+		if err != nil {
+			responses.DBError(w, err, "")
+			return false
+		}
+
+		if checkTimeOut == nil {
+			responses.InvalidRequest(w, "")
+			return false
+		}
+		if time.Now().UTC().Before(*checkTimeOut) {
+			responses.InvalidRequest(w, "")
+			return false
+		}
+
+		if err := queries.UnBanUser(userEmail); err != nil {
+			responses.DBError(w, err, "")
+			return false
+		}
+	}
+	return true
 }

@@ -105,7 +105,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         action=""
       >
         {user.HasAvatar ? (
-          <ImageFromBytes bytes={user.avatar} className="main-pfp" />
+          <ImageFromBytes bytes={user.avatar} cName="main-pfp" />
         ) : (
           <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
         )}

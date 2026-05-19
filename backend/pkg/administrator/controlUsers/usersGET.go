@@ -39,5 +39,14 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	responses.SuccussFetch(w, users, path)
+	bannedUsers, err := queries.GetBannedUsers()
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+
+	responses.SuccussFetch(w, map[string]any{
+		"users":       users,
+		"bannedUsers": bannedUsers,
+	}, path)
 }

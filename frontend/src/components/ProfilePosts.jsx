@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { API, ImageAPI } from "../api/general";
 import { ImageFromBytes } from "./ImageFromBytes";
+import { useNavigate } from "react-router-dom";
 
 const ProfilePosts = () => {
   const [posts, setPosts] = useState([]);
+  const navigate = useNavigate();
   useEffect(() => {
     const asyncEffect = async () => {
       const id = (await API("/profile", "PUT", {})).Profile.ID;
@@ -25,11 +27,15 @@ const ProfilePosts = () => {
 
   return (
     <>
-      <div className="profile-posts">
+      <div className="profile-posts blue-box">
         <div className="profile-head">posts:{posts.length}</div>
         <div className="profile-post-ribbon">
           {posts.map((post) => (
-            <div className="profile-post" key={post.id}>
+            <div
+              className="profile-post"
+              key={post.id}
+              onClick={() => navigate(`/post/${post.id}`)}
+            >
               {/* <div className="profile-post-header">{post.header}</div> */}
               <div className="profile-post-body">{post.body}</div>
               {/* {post.image && <ImageFromBytes bytes={post.image} />} */}

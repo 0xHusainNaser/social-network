@@ -52,6 +52,7 @@ func CheckObject(objectType string, id int) error {
 func GetReports() ([]global.Report, error) {
 	query := `
 		SELECT * FROM reports
+		ORDER BY created_at DESC
 	`
 	reports := make([]global.Report, 0)
 	rows, err := global.DB.Query(query)

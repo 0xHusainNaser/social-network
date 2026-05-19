@@ -1,106 +1,120 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { API, ImageAPI } from '../api/general'
-import { ImageFromBytes } from './ImageFromBytes'
-import { GetFollowRequest, getUserAndAvatar, GetUserPrivacy, ObjEqual } from '../utils/helpers'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import React, { useEffect, useRef, useState } from "react";
+import { API, ImageAPI } from "../api/general";
+import { ImageFromBytes } from "./ImageFromBytes";
+import {
+  GetFollowRequest,
+  getUserAndAvatar,
+  GetUserPrivacy,
+  ObjEqual,
+} from "../utils/helpers";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import AddReport from "./AddReport";
 
 const ProfileDetails = ({ id, me }) => {
-  const navigate = useNavigate()
-  const [details, setDetails] = useState({})
+  const navigate = useNavigate();
+  const [details, setDetails] = useState({});
   const [follows, setFollows] = useState({ followers: [], following: [] });
-  const [isRequested, setIsRequested] = useState({exists: false, notificationId: ''})
-  const info = useRef([])
+  const [isRequested, setIsRequested] = useState({
+    exists: false,
+    notificationId: "",
+  });
+  const [showReportModel, setShowReportModal] = useState({
+    open: false,
+    id: null,
+  });
+  const info = useRef([]);
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = await getUserAndAvatar(id)
-       const follows = (await API("/follows", "PUT", { userId:0 })).Follows;
-       setFollows({
-         followers: follows.followers,
-         following: follows.following,
-       });
-       const userPrivacy = await GetUserPrivacy(id)
-       
-       
-       if (userPrivacy === 0||Object.keys(follows.following).includes(String(id)) ) {
-         data.follows = (await API("/follows", "PUT", { userId:id })).Follows;
-        }
-        if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
-          return
-        info.current = Object.entries(data)
-        
-        setDetails(data)
-        const req = await GetFollowRequest(id)
-        setIsRequested(req)
+      const data = await getUserAndAvatar(id);
+      const follows = (await API("/follows", "PUT", { userId: 0 })).Follows;
+      setFollows({
+        followers: follows.followers,
+        following: follows.following,
+      });
+      const userPrivacy = await GetUserPrivacy(id);
+
+      if (
+        userPrivacy === 0 ||
+        Object.keys(follows.following).includes(String(id))
+      ) {
+        data.follows = (await API("/follows", "PUT", { userId: id })).Follows;
       }
-      asyncEffect()
-    }, [id])
-    
-  
+      if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
+        return;
+      info.current = Object.entries(data);
+
+      setDetails(data);
+      const req = await GetFollowRequest(id);
+      setIsRequested(req);
+    };
+    asyncEffect();
+  }, [id]);
 
   const follow = async () => {
     if (isRequested.exists) {
-      await API("/notifications","DELETE",{notificationId:isRequested.notificationId})
-      setIsRequested(false,"")
-      return
+      await API("/notifications", "DELETE", {
+        notificationId: isRequested.notificationId,
+      });
+      setIsRequested(false, "");
+      return;
     }
     try {
-      const res = await API('/follows', 'POST', { userId: id })
+      const res = await API("/follows", "POST", { userId: id });
       if (res.Follows === "Operation Completed Successfully") {
-        setIsRequested(await GetFollowRequest(id))
-        return
+        setIsRequested(await GetFollowRequest(id));
+        return;
       }
       setDetails((prev) => ({
         ...prev,
         follows: {
           ...prev.follows,
-          followers: {...prev.follows.followers, [me.ID]:me.Username}
-        }
-      }))
-      const follows = (await API("/follows", "PUT", { userId:0 })).Follows;
-       setFollows({
-         followers: follows.followers,
-         following: follows.following,
-       });
-
+          followers: { ...prev.follows.followers, [me.ID]: me.Username },
+        },
+      }));
+      const follows = (await API("/follows", "PUT", { userId: 0 })).Follows;
+      setFollows({
+        followers: follows.followers,
+        following: follows.following,
+      });
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
+  };
   const unfollow = async () => {
     try {
-      const res = await API('/follows', 'DELETE', { followedId: id })
+      const res = await API("/follows", "DELETE", { followedId: id });
 
       setDetails((prev) => {
-        const updated = { ...prev.follows.followers }
-        
-        delete updated[me.ID]
-        
+        const updated = { ...prev.follows.followers };
+
+        delete updated[me.ID];
+
         return {
           ...prev,
-          follows: {...prev.follows, followers:updated}
-        }
-      })
+          follows: { ...prev.follows, followers: updated },
+        };
+      });
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-    const follows = (await API("/follows", "PUT", { userId:0 })).Follows;
-       setFollows({
-         followers: follows.followers,
-         following: follows.following,
-       });
-  }
-  if (!me || !details) return
-  const wanted = ['Username', 'Nickname', 'Bio']
-  const following = Object.entries(follows.following)
-  const followers = Object.entries(follows.followers)
-  const followerUsernames = Object.values(follows.following)
+    const follows = (await API("/follows", "PUT", { userId: 0 })).Follows;
+    setFollows({
+      followers: follows.followers,
+      following: follows.following,
+    });
+  };
+  if (!me || !details) return;
+  const wanted = ["Username", "Nickname", "Bio"];
+  const following = Object.entries(follows.following);
+  const followers = Object.entries(follows.followers);
+  const followerUsernames = Object.values(follows.following);
 
   return (
     <div className="profile-details-wrapper">
       <div className="profile-card">
         <div className="profile-avatar-wrapper">
           {details.HasAvatar ? (
-            <ImageFromBytes bytes={details.avatar} className="profile-avatar" />
+            <ImageFromBytes bytes={details.avatar} cName="profile-avatar" />
           ) : (
             <img
               loading="lazy"
@@ -113,52 +127,81 @@ const ProfileDetails = ({ id, me }) => {
 
         <div className="profile-information">
           <div className="profile-actions">
-            {id === 0 || id === me.ID ?  (
+            {id === 0 || id === me.ID ? (
               <Link className="btn edit-btn">Edit Profile</Link>
-            ) : followerUsernames.includes(details.Username) ? (
-              <div>
-              <button onClick={()=>{navigate(`/dms/${id}`)}} className="dm-btn">
-                Message
-              </button>
-              <button onClick={unfollow} className="unfollow-btn">
-                Unfollow
-              </button>
-              </div>
-            ) : isRequested.exists ? 
-            <button onClick={follow} className="unfollow-btn">
-                Requested
-              </button> : (
-              <button onClick={follow} className="follow-btn">
-                Follow
-              </button>
+            ) : (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowReportModal({ open: true, id });
+                  }}
+                >
+                  Report
+                </button>
+                {followerUsernames.includes(details.Username) ? (
+                  <div>
+                    <button
+                      onClick={() => {
+                        navigate(`/dms/${id}`);
+                      }}
+                      className="dm-btn"
+                    >
+                      Message
+                    </button>
+                    <button onClick={unfollow} className="unfollow-btn">
+                      Unfollow
+                    </button>
+                  </div>
+                ) : isRequested.exists ? (
+                  <button onClick={follow} className="unfollow-btn">
+                    Requested
+                  </button>
+                ) : (
+                  <button onClick={follow} className="follow-btn">
+                    Follow
+                  </button>
+                )}
+              </>
             )}
           </div>
           <div className="profile-header">
             <div className="profile-name">
-              <p className="username">{details.Username}</p>
-
               {details.Nickname && (
-                <p className="nickname">@{details.Nickname}</p>
+                <p className="username">{details.Nickname}</p>
               )}
+              <p className="nickname">@{details.Username}</p>
             </div>
           </div>
 
           {details.Bio && <p className="bio">{details.Bio}</p>}
-              {details?.follows != undefined &&
-          <div className="profile-stats">
-            <span>
-              <strong>{Object.keys(details?.follows?.followers).length}</strong> Followers
-            </span>
-            <span>
-              <strong>{Object.keys(details?.follows?.following).length}</strong> Following
-            </span>
-          </div>
-
-              }
+          {details?.follows != undefined && (
+            <div className="profile-stats">
+              <span>
+                <strong>
+                  {Object.keys(details?.follows?.followers).length}
+                </strong>{" "}
+                Followers
+              </span>
+              <span>
+                <strong>
+                  {Object.keys(details?.follows?.following).length}
+                </strong>{" "}
+                Following
+              </span>
+            </div>
+          )}
         </div>
       </div>
+      {showReportModel.open && (
+        <AddReport
+          objectId={showReportModel.id}
+          objectType={"users"}
+          onCancel={() => setShowReportModal(false, null)}
+        />
+      )}
     </div>
-  )
-}
+  );
+};
 
-export default ProfileDetails
+export default ProfileDetails;

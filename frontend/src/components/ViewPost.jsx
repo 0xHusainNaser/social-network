@@ -9,12 +9,17 @@ import { API } from "../api/general";
 import Reactions from "./Reactions";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import AddReport from "./AddReport";
 
 //MAX BODY IS 250 char
 
 export const ViewPost = ({ user, posts, setPosts }) => {
   const navigate = useNavigate();
   const [deleteModal, setDeleteModal] = useState({
+    open: false,
+    id: null,
+  });
+  const [showReportModel, setShowReportModal] = useState({
     open: false,
     id: null,
   });
@@ -55,7 +60,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   // if (!user) return;
   // console.log("user:", user);
   // console.log(posts);
-  
 
   return (
     <>
@@ -69,8 +73,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             <div className="post-userInfo">
               <Link to={`/profile/${post.UserID}`}>
                 {post.userImage ? (
-                  <ImageFromBytes bytes={post.userImage} className="main-pfp" 
-                  />
+                  <ImageFromBytes bytes={post.userImage} cName="main-pfp" />
                 ) : (
                   <img
                     onClick={(e) => e.stopPropagation()}
@@ -86,15 +89,28 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                 <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
               </div>
               {user && post?.user?.Profile?.ID === user.ID && (
-                <button onClick={() => showDeleteModal(post.ID)}>
-                  <img loading="lazy" src={deleteIcon} alt="Delete Post" />
-                </button>
+                <>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showDeleteModal(post.ID);
+                    }}
+                  >
+                    <img loading="lazy" src={deleteIcon} alt="Delete Post" />
+                  </button>
+                </>
               )}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowReportModal({ open: true, id: post.ID });
+                }}
+              >
+                Report
+              </button>
             </div>
             <p className="post-body">{post.Body}</p>
-            {post.image && (
-              <ImageFromBytes bytes={post.image} cName="main-pfp" />
-            )}
+            {post.image && <ImageFromBytes bytes={post.image} />}
             <Reactions data={post.Reactions} />
           </div>
         ))}
@@ -108,6 +124,13 @@ export const ViewPost = ({ user, posts, setPosts }) => {
               hideDeleteModal();
             }}
             onCancel={hideDeleteModal}
+          />
+        )}
+        {showReportModel.open && (
+          <AddReport
+            objectId={showReportModel.id}
+            objectType={"posts"}
+            onCancel={() => setShowReportModal(false, null)}
           />
         )}
       </div>
