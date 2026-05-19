@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../../api/general";
+import ShowLogs from "./logs/ShowLogs";
+import ShowMaintenance from "./maintenance/ShowMaintenance";
+import ShowConfig from "./config/ShowConfig";
 
 const Dashboard = () => {
   const [users, setUsers] = useState([]);
@@ -17,9 +20,14 @@ const Dashboard = () => {
       <div>Dashboard</div>
       <div>
         <div>Users ((total users & Gender) & Previlege & Age)</div>
-        <div>Reports (last ~5)</div>
+        <div>
+          <ShowLogs />
+        </div>
       </div>
-      <div>Maintenance & Config</div>
+      <div className="red-box">
+        <ShowMaintenance />
+        <ShowConfig />
+      </div>
     </>
   );
 };

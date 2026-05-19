@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { API } from "../../api/general";
-import Promote from "./users/PromoteUser";
-import Ban from "./users/BanUser";
-import { DeleteUser } from "../../utils/administrator/funcs";
-import UserList from "./users/UserList";
-import "./css/ControlUsers.css";
+import UserList from "./UserList";
+import "../css/ControlUsers.css";
+import { API } from "../../../api/general";
 
 const ControlUsers = () => {
   const [users, setUsers] = useState([]);
