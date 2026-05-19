@@ -26,6 +26,13 @@ var moderatorTypes = []string{
 //	{
 //		"reportId":1
 //	}
+//
+// to get reports by id
+//
+//	{
+//		"objectType":1
+//		"objectId":1
+//	}
 func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPut {
 		responses.InvalidMethod(w, path)
@@ -33,7 +40,9 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var request struct {
-		ID int `json:"reportId"`
+		ID         int    `json:"reportId"`
+		ObjectType string `json:"objectType"`
+		ObjectID   int    `json:"objectId"`
 	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
@@ -53,6 +62,20 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 			reports, err = queries.GetReports()
 		} else {
 			reports, err = queries.GetModeratorReports()
+		}
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+		responses.SuccussFetch(w, reports, path)
+		return
+	} else if request.ObjectID != 0 && request.ObjectType != "" {
+		var err error
+		var reports []global.Report
+		if middleware.IsAdmin(session.UserID) {
+			reports, err = queries.GetReportsByObject(request.ObjectType, request.ObjectID)
+		} else {
+			reports, err = queries.GetModeratorReportsByObject(request.ObjectType, request.ObjectID)
 		}
 		if err != nil {
 			responses.DBError(w, err, path)
