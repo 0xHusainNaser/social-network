@@ -148,7 +148,7 @@ const DirectMessages = ({ user }) => {
           {receivedUser?.HasAvatar ? (
             <ImageFromBytes className="main-pfp" bytes={receivedUser?.avatar} />
           ) : (
-            <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
+            <img loading="lazy" className="main-pfp" src={user?.avatar} alt="" />
           )}
           <h2>
             <Link to={`/profile/${receivedUser?.ID}`}>
