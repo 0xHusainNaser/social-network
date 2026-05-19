@@ -6,11 +6,18 @@ import ShowConfig from "./config/ShowConfig";
 
 const Dashboard = () => {
   const [users, setUsers] = useState([]);
-
+  const [syncValue, setSync] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  const sync = () => {
+    setSync(!syncValue);
+  };
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/admin/users"))["Admin-Users"].users;
       setUsers(data);
+      const profileData = (await API("/profile")).Profile.Role;
+
+      setIsOwner(profileData == "owner");
     };
     asyncEffect();
   }, []);
@@ -25,8 +32,8 @@ const Dashboard = () => {
         </div>
       </div>
       <div className="red-box">
-        <ShowMaintenance />
-        <ShowConfig />
+        <ShowMaintenance sync={sync} syncValue={syncValue} isOwner={isOwner} />
+        <ShowConfig sync={sync} syncValue={syncValue} />
       </div>
     </>
   );

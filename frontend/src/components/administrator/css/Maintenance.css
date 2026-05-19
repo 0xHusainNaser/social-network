@@ -32,3 +32,7 @@
 .maintenance-toggle.on .maintenance-toggle-circle {
   left: 32px;
 }
+
+.maintenance-disabled:hover {
+  cursor: not-allowed;
+}
