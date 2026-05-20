@@ -9,6 +9,8 @@ import {
 } from "../utils/helpers";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AddReport from "./AddReport";
+import privateIcon from "../assets/icons/lock.svg";
+import publicIcon from "../assets/icons/unlock.svg";
 
 const ProfileDetails = ({ id, me }) => {
   const navigate = useNavigate();
@@ -127,9 +129,7 @@ const ProfileDetails = ({ id, me }) => {
 
         <div className="profile-information">
           <div className="profile-actions">
-            {id === 0 || id === me.ID ? (
-              <Link className="btn edit-btn">Edit Profile</Link>
-            ) : (
+            {id !== 0 && id !== me.ID && (
               <>
                 <button
                   onClick={(e) => {
@@ -166,6 +166,12 @@ const ProfileDetails = ({ id, me }) => {
             )}
           </div>
           <div className="profile-header">
+            <div className="profile-privacy">
+              <img
+                src={details.Privacy === 0 ? publicIcon : privateIcon}
+                alt=""
+              />
+            </div>
             <div className="profile-name">
               {details.Nickname && (
                 <p className="username">{details.Nickname}</p>
