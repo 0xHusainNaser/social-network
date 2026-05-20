@@ -141,6 +141,8 @@ h1 {
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
+  pointer-events: none;
+
 }
 
 .red-box {

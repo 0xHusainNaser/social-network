@@ -166,3 +166,53 @@
     font-size: 14px;
   }
 }
+
+
+
+
+/* --------------   REACTIONS   --------------- */
+.reactions {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+}
+.reaction-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  padding: 6px 10px;
+  border-radius: 10px;
+
+  color: #fff;
+  font-size: 13px;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+.reaction-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+.reaction-btn:active {
+  transform: scale(0.95);
+}
+.reaction-img {
+  width: 18px;
+  height: 18px;
+
+  opacity: 0.9;
+  transition: 0.2s ease;
+}
+.reaction-btn:first-child:hover {
+  border-color: rgba(0, 140, 255, 0.4);
+}
+
+.reaction-btn:last-child:hover {
+  border-color: rgba(255, 80, 80, 0.4);
+}

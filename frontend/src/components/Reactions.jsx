@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { API } from "../api/general";
-import likeIcon from "../assets/icons/like.png";
-import disLikeIcon from "../assets/icons/dislike.png";
+
+import likeFillIcon from "../assets/icons/like-fill.svg";
+import likeOutlineIcon from "../assets/icons/like-outline.svg";
+
+import dislikeFillIcon from "../assets/icons/dislike-fill.svg";
+import dislikeOutlineIcon from "../assets/icons/dislike-outline.svg";
 
 const Reactions = ({ data = {} }) => {
   const [reactions, setReactions] = useState(data);
@@ -20,7 +24,7 @@ const Reactions = ({ data = {} }) => {
 
   return (
     <div className="reactions" onClick={(e) => e.stopPropagation()}>
-      <button
+      <button className="reaction-btn"
         onClick={() =>
           addReaction({
             postId: data.PostID || 0,
@@ -29,9 +33,9 @@ const Reactions = ({ data = {} }) => {
           })
         }
       >
-        <img src={likeIcon} alt="" />{reactions.Likes}
+        <img src={likeOutlineIcon} alt="" className="reaction-img"/>{reactions.Likes}
       </button>
-      <button
+      <button className="reaction-btn"
         onClick={() =>
           addReaction({
             postId: data.PostID || 0,
@@ -40,10 +44,8 @@ const Reactions = ({ data = {} }) => {
           })
         }
       >
-        <img src={disLikeIcon} alt="" />{reactions.DisLikes}
+        <img src={dislikeOutlineIcon} alt="" className="reaction-img"/>{reactions.DisLikes}
       </button>
-      {/* <p>Likes:{likes}</p>
-      <p>DisLikes:{dislikes}</p> */}
     </div>
   );
 };
