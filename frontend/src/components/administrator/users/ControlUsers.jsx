@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { API } from '../../api/general'
-import Ban from './users/BanUser'
-import UserList from './users/UserList'
-import './css/ControlUsers.css'
+import { API } from '../../../api/general'
+import Ban from './BanUser'
+import UserList from './UserList'
+import '../css/ControlUsers.css'
 
 import { DndContext, closestCenter } from '@dnd-kit/core'
 
