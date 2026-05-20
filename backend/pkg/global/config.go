@@ -10,7 +10,7 @@ const (
 
 // editable in the config route
 var (
-	MaxFileSize         = int64(2_000_000) // bytes
+	MaxFileSize         = int64(2_097_152) // bytes
 	TimeToCleanLogs     = 1 * time.Minute  // should be ~1 hour if on production
 	LogsLifeSpan        = "23 hours"       // should be ~30 days if on production
 	TimeToDeleteMessage = 1 * time.Minute  // should be 2 hours

@@ -49,7 +49,9 @@ func SetLog(logged global.Log) error {
 
 func GetLogs() ([]global.Log, error) {
 	query := `
-		SELECT log_id, COALESCE(level, '') AS level, COALESCE(user_id, 0) AS user_id, COALESCE(method, '') AS method, COALESCE(url, '') AS url, COALESCE(headers, '') AS headers, COALESCE(body, '') AS body, COALESCE(response, '') AS response, COALESCE(note, '') AS note, created_at FROM logs 
+		SELECT log_id, COALESCE(level, '') AS level, COALESCE(user_id, 0) AS user_id, COALESCE(method, '') AS method, COALESCE(url, '') AS url, COALESCE(headers, '') AS headers, COALESCE(body, '') AS body, COALESCE(response, '') AS response, COALESCE(note, '') AS note, created_at 
+		FROM logs
+		ORDER BY created_at DESC 
 	`
 	rows, err := global.DB.Query(query)
 	if err != nil {

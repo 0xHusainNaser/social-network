@@ -6,6 +6,9 @@ import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
 import Middleware from "./components/Middleware.jsx";
 
+//!groups
+//
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

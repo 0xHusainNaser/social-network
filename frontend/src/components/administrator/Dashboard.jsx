@@ -1,13 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../../api/general";
+import ShowLogs from "./logs/ShowLogs";
+import ShowMaintenance from "./maintenance/ShowMaintenance";
+import ShowConfig from "./config/ShowConfig";
 
 const Dashboard = () => {
   const [users, setUsers] = useState([]);
-
+  const [syncValue, setSync] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  const sync = () => {
+    setSync(!syncValue);
+  };
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/admin/users"))["Admin-Users"].users;
       setUsers(data);
+      const profileData = (await API("/profile")).Profile.Role;
+
+      setIsOwner(profileData == "owner");
     };
     asyncEffect();
   }, []);
@@ -17,9 +27,14 @@ const Dashboard = () => {
       <div>Dashboard</div>
       <div>
         <div>Users ((total users & Gender) & Previlege & Age)</div>
-        <div>Reports (last ~5)</div>
+        <div>
+          <ShowLogs />
+        </div>
       </div>
-      <div>Maintenance & Config</div>
+      <div className="red-box">
+        <ShowMaintenance sync={sync} syncValue={syncValue} isOwner={isOwner} />
+        <ShowConfig sync={sync} syncValue={syncValue} />
+      </div>
     </>
   );
 };

@@ -3,15 +3,11 @@
 //* handle when a non unique username or email is given. the back end should notify the front end and it should be handled there.
 //* check banned users before login
 
+//? add expiry for tokens
 //! when delete user need to remove any image in upload folder that related to there
-//! add expiry for tokens
 //! other users cannot see my blocks
 //! add administrative abilities on group
-//! add an api to get all users list in the following format:
-// {
-//   1: "username1",
-//   2: "username2",
-// }
+//* add an api to get all users list in the following format:
 
 package main
 
