@@ -45,7 +45,7 @@ export const Sidebar = ({ user, setUser }) => {
     { to: "/profile", text: "Profile", icon: `${profileIcon}` },
     // Add more links here
   ];
-  if (user.Role !== "user") links.push({ to: "/admin", text: "admin" });
+  if (user?.Role !== "user") links.push({ to: "/admin", text: "admin" });
 
   const filteredLinks = user
     ? links.filter((link) => link.to !== "/login" && link.to !== "/register")
@@ -53,7 +53,7 @@ export const Sidebar = ({ user, setUser }) => {
 
   return (
     <aside className="sidebar">
-      <nav className="sidebar-nav">
+      <nav className="sidebar-nav"> 
         {filteredLinks.map((link) => (
           <Link to={link.to} className="sidebar-link" key={link.to}>
             <img

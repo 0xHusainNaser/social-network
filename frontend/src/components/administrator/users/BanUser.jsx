@@ -1,50 +1,121 @@
-import React, { useRef, useState } from "react";
-import { BanUser } from "../../../utils/administrator/funcs";
+import React, { useMemo, useState } from 'react'
+import { BanUser } from '../../../utils/administrator/funcs'
 
-const Ban = ({ userId, toBan }) => {
-  const [expiry, setExpiry] = useState(null);
-  const isRunned = useRef(false);
-  const [banType, setBanType] = useState(true);
+const Ban = ({
+  userId,
+  users,
+  setter,
+  updateList,
+  setUpdateList,
+  toBan,
+  onClose,
+}) => {
+  const [isPermanent, setIsPermanent] = useState(true)
+  const [expiry, setExpiry] = useState('')
+  const [error, setError] = useState('')
 
-  if (!toBan) {
-    if (isRunned.current) return;
-    isRunned.current = true;
-    BanUser(userId);
-    return;
+  const minDate = useMemo(() => {
+    return new Date().toISOString().slice(0, 16)
+  }, [])
+
+  const handleBan = async () => {
+    setError('')
+
+    if (!isPermanent) {
+      if (!expiry) {
+        setError('Please choose an expiry date.')
+        return
+      }
+
+      const selectedDate = new Date(expiry)
+
+      if (selectedDate <= new Date()) {
+        setError('Expiry date must be in the future.')
+        return
+      }
+    }
+
+    const finalExpiry = isPermanent
+      ? null
+      : new Date(expiry).toISOString().replace('.000', '')
+
+    await BanUser(userId, finalExpiry)
+
+    console.log("banda");
+    
+
+    const userIndex = users.findIndex((u) => u.ID === userId)
+
+    if (userIndex === -1) return
+
+    const user = users[userIndex]
+
+    const newUsers = users.filter((u) => u.ID !== userId)
+
+    const newUpdateList = [...updateList, user]
+
+    setter(newUsers)
+    setUpdateList(newUpdateList)
+
+    onClose?.()
   }
 
   return (
-    <>
-      <div>
-        <select
-          name=""
-          id=""
-          onChange={(e) => {
-            setBanType(e.target.value === "false");
-            e.target.value === "false" && setExpiry(null);
-          }}
-        >
-          <option value={false}>Forever</option>
-          <option value={true}>Choose Time</option>
-        </select>
-        {!banType && (
-          <input
-            type="datetime-local"
-            onChange={(e) => {
-              const toStr = new Date(e.target.value)
-                .toISOString()
-                .replace(".000", "");
-              setExpiry(String(toStr));
-            }}
-          />
+    <div className="ban-modal-overlay">
+      <div className="ban-modal">
+        <h2>{toBan ? 'Ban User' : 'Unban User'}</h2>
+
+        {toBan && (
+          <>
+            {/* Ban Type */}
+            <div className="ban-section">
+              <label>
+                <input
+                  type="radio"
+                  checked={isPermanent}
+                  onChange={() => {
+                    setIsPermanent(true)
+                    setExpiry('')
+                  }}
+                />
+                Permanent Ban
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  checked={!isPermanent}
+                  onChange={() => setIsPermanent(false)}
+                />
+                Temporary Ban
+              </label>
+            </div>
+
+            {/* Date Picker */}
+            {!isPermanent && (
+              <input
+                type="datetime-local"
+                min={minDate}
+                value={expiry}
+                onChange={(e) => setExpiry(e.target.value)}
+              />
+            )}
+          </>
         )}
 
-        <button onClick={() => BanUser(userId, expiry || null)}>
-          Go to Hell
-        </button>
-      </div>
-    </>
-  );
-};
+        {error && <p style={{ color: 'red', marginTop: '10px' }}>{error}</p>}
 
-export default Ban;
+        {/* Buttons */}
+        <div className="ban-actions">
+          <button onClick={handleBan}>
+            {toBan ? 'Confirm Ban' : 'Confirm Unban'}
+          </button>
+
+          <button onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default Ban
