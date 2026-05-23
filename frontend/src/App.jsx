@@ -20,7 +20,7 @@ import Group from "./pages/Group.jsx";
 import { middleWareContext } from "./components/Middleware.jsx";
 
 function App() {
-  const [user, setUser] = useState({});
+  const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
   const { permit } = useContext(middleWareContext);
@@ -57,7 +57,7 @@ function App() {
             <Route path="/group/:id" element={<Group />} />
             <Route path="/notifications/:id" element={<Notifications />} />
             <Route path="/post/:id" element={<Post />} />
-            <Route path="/dms/:id" element={<DirectMessages />} />
+            <Route path="/dms/:id" element={<DirectMessages user={user} />} />
             <Route path="/admin" element={<Admin />} />
           </Route>
         </>

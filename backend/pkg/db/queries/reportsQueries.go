@@ -52,9 +52,32 @@ func CheckObject(objectType string, id int) error {
 func GetReports() ([]global.Report, error) {
 	query := `
 		SELECT * FROM reports
+		ORDER BY created_at DESC
 	`
 	reports := make([]global.Report, 0)
 	rows, err := global.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var report global.Report
+		err := rows.Scan(&report.ID, &report.Content, &report.ObjectID, &report.ObjectType, &report.ReporterID, &report.TimeStamp)
+		if err != nil {
+			return nil, err
+		}
+		reports = append(reports, report)
+	}
+	return reports, err
+}
+func GetReportsByObject(objectType string, objectId int) ([]global.Report, error) {
+	query := `
+		SELECT * FROM reports
+		WHERE object_id = ? AND object_type = ?
+		ORDER BY created_at DESC
+	`
+	reports := make([]global.Report, 0)
+	rows, err := global.DB.Query(query, objectId, objectType)
 	if err != nil {
 		return nil, err
 	}
@@ -90,6 +113,27 @@ func GetModeratorReports() ([]global.Report, error) {
 	`
 	reports := make([]global.Report, 0)
 	rows, err := global.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var report global.Report
+		err := rows.Scan(&report.ID, &report.Content, &report.ObjectID, &report.ObjectType, &report.ReporterID, &report.TimeStamp)
+		if err != nil {
+			return nil, err
+		}
+		reports = append(reports, report)
+	}
+	return reports, err
+}
+func GetModeratorReportsByObject(objectType string, objectId int) ([]global.Report, error) {
+	query := `
+		SELECT * FROM reports
+		WHERE (object_type = "posts" OR object_type = "post_comments") AND (object_id = ? AND object_type = ?);
+	`
+	reports := make([]global.Report, 0)
+	rows, err := global.DB.Query(query, objectId, objectType)
 	if err != nil {
 		return nil, err
 	}

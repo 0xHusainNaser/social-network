@@ -37,36 +37,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, global.Login)
 		return
 	}
-	userEmail, err := queries.GetUserEmail(userId)
-	if err != nil {
-		responses.DBError(w, err, global.Login)
+	if !middleware.IsUserBanned(w, userId) {
 		return
-	}
-	isBanned, err := queries.IsBanned(userEmail)
-	if err != nil {
-		responses.DBError(w, err, global.Login)
-		return
-	}
-	if isBanned {
-		checkTimeOut, err := queries.GetBanExpiry(userEmail)
-		if err != nil {
-			responses.DBError(w, err, global.Login)
-			return
-		}
-
-		if checkTimeOut == nil {
-			responses.Forbidden(w, global.Login)
-			return
-		}
-		if time.Now().UTC().Before(*checkTimeOut) {
-			responses.Forbidden(w, global.Login)
-			return
-		}
-
-		if err := queries.UnBanUser(userEmail); err != nil {
-			responses.DBError(w, err, global.Login)
-			return
-		}
 	}
 	token := sessions.GenerateToken(32)
 	expiry := time.Now().UTC().Add(10 * time.Second)

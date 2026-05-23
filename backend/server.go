@@ -4,15 +4,11 @@
 //* check banned users before login
 //* add expiry for tokens
 
+//? add expiry for tokens
 //! when delete user need to remove any image in upload folder that related to there
 //! other users cannot see my blocks
 //! add administrative abilities on group
-//! add an api to get all users list in the following format:
-// {
-//   1: "username1",
-//   2: "username2",
-// }
-//! one can send random notifications to people that do not exist, fix it please
+//* add an api to get all users list in the following format:
 
 package main
 

@@ -66,7 +66,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-
 	if isBanned {
 		// unbanned
 		if err = queries.UnBanUser(targetUserEmail); err != nil {

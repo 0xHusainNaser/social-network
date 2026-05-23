@@ -276,7 +276,7 @@ func GetUserRole(userId int) (string, error) {
 
 func GetAllUsers() ([]global.UserInfo, error) {
 	query := `
-		SELECT user_id, username, role
+		SELECT user_id, username, role, gender, date_of_birth
 		FROM users
 	`
 	users := make([]global.UserInfo, 0)
@@ -289,7 +289,7 @@ func GetAllUsers() ([]global.UserInfo, error) {
 
 	for rows.Next() {
 		var user global.UserInfo
-		err := rows.Scan(&user.ID, &user.Username, &user.Role)
+		err := rows.Scan(&user.ID, &user.Username, &user.Role,&user.Gender,&user.DateOfBirth)
 		if err != nil {
 			return nil, err
 		}
@@ -353,28 +353,31 @@ func UnBanUser(email string) error {
 	return err
 }
 
-// func GetBannedUsers() ([]string, error) {
-// 	query := `
-// 		SELECT banned
-// 		FROM users;
-// 	`
-// 	rows, err := global.DB.Query(query)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	defer rows.Close()
+func GetBannedUsers() ([]global.BannedUsers, error) {
+	query := `
+		SELECT u.user_id, u.username, u.role , COALESCE(strftime('%Y-%m-%d %H:%M:%S', b.expiry), 'Forever') AS expiry
+		FROM bans as b
+		JOIN users as u ON b.email = u.email
+	`
+	users := make([]global.BannedUsers, 0)
 
-// 	var bannedEmails []string
+	rows, err := global.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-// 	for rows.Next() {
-// 		var email string
-// 		if err := rows.Scan(&email); err != nil {
-// 			return nil, err
-// 		}
-// 		bannedEmails = append(bannedEmails, email)
-// 	}
-// 	return bannedEmails, err
-// }
+	for rows.Next() {
+		var user global.BannedUsers
+		err := rows.Scan(&user.ID, &user.Username, &user.Role, &user.Expiry)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+	return users, err
+
+}
 
 func IsBanned(email string) (bool, error) {
 	query := `

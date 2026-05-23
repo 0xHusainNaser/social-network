@@ -10,6 +10,7 @@ import Reactions from "./Reactions";
 import { ImageFromBytes } from "./ImageFromBytes";
 import { data, Link, useNavigate } from "react-router-dom";
 import defaultPfp from "../assets/images/default_pfp.jpg";
+import AddReport from "./AddReport";
 
 const enrichComments = async (comments, setComments) => {
   if (!comments) return;
@@ -35,10 +36,19 @@ export const userInfo = async (comments) => {
   return temp;
 };
 
-const Comments = ({ postId, comments, setComments }) => {
+const Comments = ({
+  postId,
+  comments,
+  setComments,
+  reportedComment = null,
+}) => {
   if (!postId) return;
   // const [comments, setComments] = useState([]);
   const navigate = useNavigate();
+  const [showReportModel, setShowReportModal] = useState({
+    open: false,
+    id: null,
+  });
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/comments", "PUT", { postId })).Comments;
@@ -48,14 +58,20 @@ const Comments = ({ postId, comments, setComments }) => {
     };
     asyncEffect();
   }, []);
-  console.log(comments);
+
   return (
     <>
       <div className="post-comments">
         {comments?.map((comment) => {
           return (
-            <div key={comment.ID}>
-              <Link className="comment-userInfo" to={`/profile/${comment.UserID}`}>
+            <div
+              key={comment.ID}
+              className={reportedComment === comment.ID ? "red-box" : ""}
+            >
+              <Link
+                className="comment-userInfo"
+                to={`/profile/${comment.UserID}`}
+              >
                 {comment?.user?.hasAvatar ? (
                   <ImageFromBytes
                     bytes={comment.user.avatar}
@@ -70,7 +86,16 @@ const Comments = ({ postId, comments, setComments }) => {
                   />
                 )}
                 <p>{comment?.user?.username}</p>
+                <p>{comment?.ID}</p>
               </Link>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowReportModal({ open: true, id: comment.ID });
+                }}
+              >
+                Report
+              </button>
               <p>{comment.Body}</p>
               {comment.image && (
                 <ImageFromBytes bytes={comment.image} cName="comment-img" />
@@ -80,6 +105,13 @@ const Comments = ({ postId, comments, setComments }) => {
             </div>
           );
         })}
+        {showReportModel.open && (
+          <AddReport
+            objectId={showReportModel.id}
+            objectType={"post_comments"}
+            onCancel={() => setShowReportModal(false, null)}
+          />
+        )}
       </div>
     </>
   );
