@@ -7,6 +7,7 @@ import (
 	"slices"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"time"
 )
 
 func AuthMW(r *http.Request) (global.SessionToken, error) {
@@ -25,6 +26,13 @@ func AuthMW(r *http.Request) (global.SessionToken, error) {
 			log.Println(err)
 		}
 		return global.SessionToken{}, errors.New("Invalid Token Information")
+	}
+	if IsExpired(session) {
+		err := queries.DeleteSessionByToken(session.Token)
+		if err != nil {
+			log.Printf("error %s:{ DeletionToK } - %v", path, err)
+		}
+		return global.SessionToken{}, errors.New("Token Expired")
 	}
 	return session, nil
 }
@@ -64,4 +72,29 @@ func IsOwner(userID int) bool {
 		return false
 	}
 	return global.OwnerRole == role
+}
+
+func ParseDateTime(date string) (time.Time, error) {
+	return time.Parse("2006-01-02 15:04:05", date)
+}
+
+func ParseDateTimeUTC(date string) (time.Time, error) {
+	zone, err := time.LoadLocation("UTC")
+	if err != nil {
+		return time.Time{}, err
+	}
+	return time.ParseInLocation("2006-01-02 15:04:05", date, zone)
+}
+
+func FormatDateTime(date time.Time) string {
+	return date.Format("2006-01-02 15:04:05")
+}
+
+func IsExpired(session global.SessionToken) bool {
+	expiresTime, err := ParseDateTimeUTC(session.Expires)
+	if err != nil {
+		log.Printf("error %s:{ UNAbleTime } - %v", path, err)
+		return true
+	}
+	return time.Now().UTC().After(expiresTime)
 }

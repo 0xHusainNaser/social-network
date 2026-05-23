@@ -5,7 +5,8 @@ package global
 import "time"
 
 const (
-	UploadDir = "./uploads"
+	UploadDir    = "./uploads"
+	TimeToExpire = 14 * 24 // hours
 )
 
 // editable in the config route

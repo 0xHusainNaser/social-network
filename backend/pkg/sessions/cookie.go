@@ -15,3 +15,12 @@ func SetCookie(w http.ResponseWriter, token string, expiry time.Time) {
 		Secure: false,
 	})
 }
+
+func ClearCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{
+		Name:   "session",
+		Value:  "",
+		Path:   "/",
+		Secure: false,
+	})
+}

@@ -68,7 +68,7 @@ type Profile struct {
 type SessionToken struct {
 	UserID int    `json:"userId"`
 	Token  string `json:"token"`
-	// Expires string `json:"expiresAt"` // ! deprecated
+	Expires string `json:"expiresAt"`
 	Browser   string `json:"browser"`
 	TimeStamp string `json:"timestamp"`
 	Role      string ``

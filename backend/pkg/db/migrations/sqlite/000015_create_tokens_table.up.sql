@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS tokens (
     user_id INTEGER NOT NULL,
     token TEXT NOT NULL,
     browser TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
 
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
