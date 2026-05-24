@@ -4,15 +4,19 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
+import Middleware from "./components/Middleware.jsx";
 
-// add expiry for tokens
+//!groups
 //
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <Global>
-        <App />
-      </Global>
+      <Middleware>
+        <Global>
+          <App />
+        </Global>
+      </Middleware>
     </BrowserRouter>
   </StrictMode>,
 );

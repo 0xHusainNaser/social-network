@@ -22,14 +22,14 @@ const ProfileFollows = ({ id }) => {
 
   return (
     <>
-      <div className="profile-follows">
+      <div className="profile-follows blue-box">
         <div className="profile-follow-box">
           <div className="profile-follow-head">
             Followers:{followers.length}
           </div>
           {followers.map(([key, value]) => (
             <Link key={key} to={`/profile/${key}`}>
-              <div>{value}</div>
+              <div className="red-box">{value}</div>
             </Link>
           ))}
         </div>
@@ -40,7 +40,7 @@ const ProfileFollows = ({ id }) => {
           </div>
           {following.map(([key, value]) => (
             <Link key={key} to={`/profile/${key}`}>
-              <div>{value}</div>
+              <div className="red-box">{value}</div>
             </Link>
           ))}
         </div>

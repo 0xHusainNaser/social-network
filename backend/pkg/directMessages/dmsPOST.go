@@ -61,7 +61,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	file, fh, err := r.FormFile("image")
-	log.Println(err == http.ErrMissingFile)
 	if err == nil {
 		image, err := images.HandleImage(file, fh)
 		if err != nil {
@@ -81,8 +80,8 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	channel, exists := wssec.Connections[newMessage.Receiver.ID]
+	id, err := res.LastInsertId()
 	if exists {
-		id, err := res.LastInsertId()
 		if err == nil {
 			select {
 			case channel.Chan <- wssec.Notification{Category: "direct", Action: "new", ObjectID: strconv.Itoa(int(id))}:
@@ -90,5 +89,5 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	responses.SuccussCreated(w, path)
+	responses.SuccussFetch(w,id, path)
 }

@@ -1,0 +1,31 @@
+.comment-section{
+    width: 20%;
+}
+.comment-img {
+    max-height: 200px;
+    max-width: 150px;
+}
+
+.comment-userInfo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+}
+.comment-pfp{
+    width: 35px;
+    height: 35px;
+}
+.comment-userInfo p {
+    font-size: 16px;
+}
+.post-comments{
+    overflow: scroll;
+    overflow-x: hidden;
+    height: 85%;
+    border-left: 1px solid grey;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}

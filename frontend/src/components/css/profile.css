@@ -92,7 +92,8 @@
 
 
 .follow-btn,
-.unfollow-btn {
+.unfollow-btn, 
+.dm-btn {
   padding: 8px 16px;
   border-radius: 6px;
   font-size: 14px;
@@ -123,12 +124,22 @@
   color: #1877f2;
   border: 1px solid #1877f2;
 }
+.dm-btn {
+  background-color: transparent;
+  color: var(--warning);
+  border: 1px solid var(--warning);
+}
+
+.dm-btn:hover {
+  background-color: rgba(242, 206, 24, 0.1);
+}
 
 .unfollow-btn:hover {
   background-color: rgba(24, 119, 242, 0.1);
 }
 
-.unfollow-btn:active {
+.unfollow-btn:active,
+.dm-btn:active {
   transform: scale(0.97);
 }
 

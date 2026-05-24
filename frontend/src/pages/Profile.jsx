@@ -21,18 +21,13 @@ const Profile = ({me}) => {
   //   };
   //   asyncEffect();
   // }, [id, myId]);
-  const [follows, setFollows] = useState({ followers: [], following: [] });
     useEffect(() => {
       const asyncEffect = async () => {
         const userId = (await API("/profile", "PUT")).Profile.ID;
         const userPrivacy = await GetUserPrivacy(id)        
         if (userPrivacy ==1) return
-        const follows = (await API("/follows", "PUT", { userId:id })).Follows;
         setMyId(userId);
-        setFollows({
-          followers: follows.followers,
-          following: follows.following,
-        });
+       
         
       };
       asyncEffect();
@@ -42,7 +37,7 @@ const Profile = ({me}) => {
     <>
       <div className="profile-container">
         <div className="profile-left">
-          <ProfileDetails id={id} follows={follows} setFollows={setFollows} me={me} />
+          <ProfileDetails id={id}  me={me} />
         </div>
         <div className="profile-right">
           {(!id || id === myId) && (

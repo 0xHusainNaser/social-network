@@ -59,10 +59,16 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = queries.InsertNewComment(session.UserID, postId, body, comment.Image.Name); err != nil {
+	res, err := queries.InsertNewComment(session.UserID, postId, body, comment.Image.Name)
+	if err != nil {
 		log.Printf("error %s:{ QIN } - %v", path, err)
 		responses.DBError(w, err, path)
 		return
 	}
-	responses.SuccussCreated(w, path)
+	id, err := res.LastInsertId()
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	responses.SuccussFetch(w, id, path)
 }

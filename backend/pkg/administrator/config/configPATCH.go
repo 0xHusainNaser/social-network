@@ -20,17 +20,21 @@ var defaults = map[string]int{
 }
 
 const (
-	minFileSize = 1024 * 2         // 2kb
+	minFileSize = 1024 * 2         // 2KB
 	maxFileSize = 1024 * 1024 * 50 // 50MB
 
+	minTimeToCleanLogs = 5       // minutes
 	maxTimeToCleanLogs = 60 * 24 // 1 day
 
 	maxTimeToDeleteMessage = 60 * 24 * 30 // 1 month
 
+	minLogsLifeSpan = 1           // hour
 	maxLogsLifeSpan = 24 * 30 * 6 // 6 months
 
 	minNumberOfMaxLogs = 20
 	maxNumberOfMaxLogs = 500_000
+
+	zeroCode = -2
 )
 
 // to change the server's original config
@@ -78,7 +82,11 @@ func handelPatch(w http.ResponseWriter, r *http.Request) {
 
 	if request.TimeToDeleteMessage != 0 {
 		if request.TimeToDeleteMessage < 0 {
-			request.TimeToDeleteMessage = defaults["TimeToDeleteMessage"]
+			if request.TimeToDeleteMessage == zeroCode {
+				request.TimeToDeleteMessage = 0
+			} else {
+				request.TimeToDeleteMessage = defaults["TimeToDeleteMessage"]
+			}
 		} else if request.TimeToDeleteMessage > maxTimeToDeleteMessage {
 			responses.InvalidRequest(w, path)
 			return

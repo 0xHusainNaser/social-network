@@ -163,7 +163,8 @@ type CreateComment struct {
 }
 
 type GetCommentsRequest struct {
-	PostID int `json:"postId"`
+	PostID    int `json:"postId"`
+	CommentID int `json:"commentId"`
 }
 
 type DeleteCommentRequest struct {
@@ -272,6 +273,15 @@ type UserInfo struct {
 	ID       int
 	Username string
 	Role     string
+	Gender string
+	DateOfBirth string
+}
+
+type BannedUsers struct {
+	ID int
+	Username string
+	Role     string
+	Expiry   string
 }
 
 type NotificationAction struct {

@@ -169,6 +169,38 @@ export const GetUserPrivacy = async (userId) => {
 
 export const GetFollowRequest = async (userId) => {
   const notifications = (await API("/notifications")).Notifications.sent;
-  return notifications.some((notification) =>    notification.object === "follow" && notification.receiverId === userId
+
+  const notification = notifications.find(
+    (notification) =>
+      notification.object === "follow" && notification.receiverId === userId,
   );
+
+  return notification
+    ? { exists: true, notificationId: notification.notificationId }
+    : { exists: false, notificationId: "" };
+};
+
+export const enrichDirectMessage = async (message) => {
+  if (!message.hasImage || message.image) {
+    return message;
+  }
+  message.image = await ImageAPI("/dms/images", {
+    messageId: message.messageId,
+  });
+  return message;
+};
+
+export const enrichComment = async (comment) => {
+  if (!comment.HasImage || comment.image) {
+    return comment;
+  }
+  comment.image = await ImageAPI("/comments/images", {
+    commentId: comment.ID,
+  });
+  return comment;
+};
+
+export const LimitLength = (text, length) => {
+  if (length < 4) return;
+  return text.length > length ? text.slice(0, length - 3) + "..." : text;
 };

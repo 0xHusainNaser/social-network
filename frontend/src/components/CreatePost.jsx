@@ -105,7 +105,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         action=""
       >
         {user.HasAvatar ? (
-          <ImageFromBytes bytes={user.avatar} className="main-pfp" />
+          <ImageFromBytes bytes={user.avatar} cName="main-pfp" />
         ) : (
           <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
         )}
@@ -134,7 +134,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
           {image && (
             <div className="image-preview">
               <div className="image-box">
-                <img loading="lazy"  src={image.url} alt="preview" />
+                <img className='img-post-preview' loading="lazy"  src={image.url} alt="preview" />
 
                 <button type="button" onClick={removeImage}>
                   ✕
