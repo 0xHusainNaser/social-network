@@ -34,7 +34,7 @@ const UserList = ({ users, setter, isBanned = false, type, updateList, setUpdate
     <div className={`user-list-container`} ref={setNodeRef}>
       {users && (
         <>
-          {isBanned ? <p>Banned</p> : <p>Users</p>}
+          {isBanned ? <p>Banned Users</p> : <p>Active Users</p>}
           {users.map((user) => (
             // <div key={user.ID} className="red-box">
             //   {myProfile?.ID === user.ID && <img src={meIcon} alt="" />}
