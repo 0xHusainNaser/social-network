@@ -125,7 +125,7 @@ export const Sidebar = ({ user, setUser }) => {
               e.stopPropagation()
               setOpenMenu(!openMenu)
             }}
-            className={`sidebar-user`}
+            className={`sidebar-user ${isExpanded ? '' : 'collapsed'}`}
           >
             <div
               className={`sidebar-user-info ${isExpanded ? '' : 'collapsed'}`}

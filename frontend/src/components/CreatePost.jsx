@@ -19,10 +19,12 @@ export const CreatePost = ({ user, posts, setPosts }) => {
     image: ''
   })
 
+  const isOverLimit = data.body.length > 250
+
   const handleInput = () => {
     const el = textareaRef.current
-    el.style.height = 'auto' // reset height
-    el.style.height = el.scrollHeight + 'px' // set new height
+    el.style.height = 'auto'
+    el.style.height = el.scrollHeight + 'px'
   }
   const handleImageChange = (e) => {
     const file = e.target.files[0]
@@ -36,20 +38,21 @@ export const CreatePost = ({ user, posts, setPosts }) => {
   }
   const removeImage = () => {
     setImage(null)
+    setData((prevData) => ({
+      ...prevData,
+      image: null
+    }))
   }
   const handleSubmit = async (e) => {
     e.preventDefault()
     setImage(null)
-    // if (!validateInput()) {
-    //   return
-    // }
     const formData = new FormData()
     Object.keys(data).forEach((key) => {
       formData.append(key, data[key])
     })
 
     try {
-      const res = await FormAPI("/posts",formData)      
+      const res = await FormAPI('/posts', formData)
       setData({
         header: 'header is here',
         body: '',
@@ -58,8 +61,12 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         selected_users: '',
         image: ''
       })
-      
-      const get = await API("/posts","PUT",{ postId: res.Posts})
+      const el = textareaRef.current
+      if (el) {
+        el.style.height = 'auto' // reset shrink first
+      }
+
+      const get = await API('/posts', 'PUT', { postId: res.Posts })
       const newPost = [get.Posts, ...posts]
       const enriched = await enrichPosts(newPost)
       setPosts(enriched)
@@ -80,7 +87,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
     if (!data.body.trim()) {
       setErrMsg('Post content cannot be empty.')
       return false
-    } 
+    }
     if (!data.header.trim()) {
       setErrMsg('Post header cannot be empty.')
       return false
@@ -89,17 +96,11 @@ export const CreatePost = ({ user, posts, setPosts }) => {
       setErrMsg('Invalid privacy setting.')
       return false
     }
-    // header: 'header is here',
-    // body: '',
-    // privacy: 'public',
-    // groupId: '',
-    // selected_users: '',
-    // image: ''
   }
   return (
-    <div className='create-post-container'>
+    <div className="create-post-container">
       <form
-        className="create-post-card"
+        className={`create-post-card ${isOverLimit ? 'error-border' : ''}`}
         method="POST"
         onSubmit={handleSubmit}
         action=""
@@ -111,40 +112,42 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         )}
         <div>
           <select
-            onInput={handleInputsChange}
+            className="privacy-select"
+            onChange={handleInputsChange}
             defaultValue="public"
             name="privacy"
-            id=""
           >
             <option value="public">Public</option>
             <option value="private">Private</option>
           </select>
-          <textarea
-            ref={textareaRef}
-            className="content"
-            placeholder="Write Here"
-            name="body"
-            id=""
-            value={data.body}
-            onInput={(e) => {
-              handleInput(e)
-              handleInputsChange(e)
-            }}
-          />
+          <div className="textarea-container">
+            <textarea
+              ref={textareaRef}
+              className={`content ${isOverLimit ? 'overLimit' : ''}`}
+              placeholder="Write Here"
+              name="body"
+              value={data.body}
+              onInput={(e) => {
+                handleInput(e)
+                handleInputsChange(e)
+              }}
+            />
+            <p className={`char-counter ${isOverLimit ? 'overLimit' : ''}`}>
+              {data.body.length} / 250
+            </p>
+          </div>
           {image && (
-            <div className="image-preview">
-              <div className="image-box">
-                <img className='img-post-preview' loading="lazy"  src={image.url} alt="preview" />
+            <div className="image-box">
+              <img className="img-post-preview" src={image.url} alt="preview" />
 
-                <button type="button" onClick={removeImage}>
-                  ✕
-                </button>
-              </div>
+              <button type="button" onClick={() => removeImage()}>
+                ✕
+              </button>
             </div>
           )}
           <div className="submit-post-div">
             <label htmlFor="imgUp" className="upload-icon">
-              <img loading="lazy"  src={imgUp} alt="upload" />
+              <img loading="lazy" src={imgUp} alt="upload" />
             </label>
             <input
               type="file"
