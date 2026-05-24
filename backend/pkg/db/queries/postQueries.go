@@ -3,11 +3,13 @@ package queries
 import (
 	"database/sql"
 	"log"
+	"math"
 	"social-network/pkg/global"
+	"strconv"
 	"strings"
 )
 
-func InsertPost(post global.CreatePost) (sql.Result,error) {
+func InsertPost(post global.CreatePost) (sql.Result, error) {
 
 	groupValue := sql.NullInt64{Valid: false}
 	if post.GroupID != 0 {
@@ -28,18 +30,18 @@ func InsertPost(post global.CreatePost) (sql.Result,error) {
 		post.Privacy,
 	)
 	if err != nil {
-		return nil,err
+		return nil, err
 	}
 	if len(post.SelectedUsersID) != 0 {
 		postId, err := res.LastInsertId()
 		if err != nil {
-			return nil,err
+			return nil, err
 		}
 		if err = InsertAllowedUsers(int(postId), post.SelectedUsersID); err != nil {
-			return nil,err
+			return nil, err
 		}
 	}
-	return res,nil
+	return res, nil
 }
 
 func InsertAllowedUsers(postId int, usersIds []int) error {
@@ -108,14 +110,21 @@ func DeletePost(postId int) error {
 	return err
 }
 
-func GetAllPublicPosts(requesterId int) ([]global.Post, error) {
+func GetAllPublicPosts(requesterId, targetID, steps int) ([]global.Post, error) {
+	order := "ASC"
+	opperation := ">"
+	if steps < 0 {
+		opperation = "<"
+		order = "DESC"
+	}
+	steps = int(math.Abs(float64(steps)))
 	query := `
 		SELECT p.post_id, p.user_id, COALESCE(p.group_id, 0) AS group_id,
 		       p.header, p.body, COALESCE(p.image, '') AS image,
 		       p.privacy_level, p.created_at
 		FROM posts p
 		WHERE
-			p.user_id = ?
+			(p.user_id = ?
 			OR (
 				(p.privacy_level = 0 AND p.group_id IS NULL)
 				OR (p.privacy_level = 2 AND EXISTS (
@@ -128,11 +137,12 @@ func GetAllPublicPosts(requesterId int) ([]global.Post, error) {
 					FROM follows f
 					WHERE f.followed_id = p.user_id AND f.follower_id = ?
 				))
-			)
-		ORDER BY p.created_at DESC
-	`
+			)) AND
+			 p.post_id ` + opperation + " ? " +
+		"ORDER BY p.post_id " + order +
+		" LIMIT ?"
 
-	rows, err := global.DB.Query(query, requesterId, requesterId, requesterId)
+	rows, err := global.DB.Query(query, requesterId, requesterId, requesterId, targetID, strconv.Itoa(steps))
 	if err != nil {
 		return nil, err
 	}
@@ -153,7 +163,7 @@ func GetAllPublicPosts(requesterId int) ([]global.Post, error) {
 
 		posts = append(posts, post)
 	}
-
+	
 	return posts, rows.Err()
 }
 

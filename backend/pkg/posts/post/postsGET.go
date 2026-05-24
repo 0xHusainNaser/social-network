@@ -15,21 +15,27 @@ import (
 
 // get All Public Posts
 //
-//	{
-//	// nil
-//	}
+//		{
+//		// nil
+//	 	"targetId":0,
+//		"steps": -32
+//		}
 //
 // get group Posts
 //
-//	must be in the group
-//	{
-//		"groupId":1
-//	}
+//		must be in the group
+//		{
+//			"groupId":1,
+//	 		"targetId":0,
+//			"steps": -32
+//		}
 //
 // get user posts
 //
 //	{
-//		"userId":1
+//		"userId":1,
+//		"targetId":0,
+//		"steps": -32
 //	}
 //
 // get specific post
@@ -49,8 +55,8 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	if request.PostID == 0 && request.UserID == 0 && request.GroupID == 0 { // fetch all public posts
-		if err := getAllPublicPost(w, session.UserID); err != nil {
+	if request.PostID == 0 && request.UserID == 0 && request.GroupID == 0 && request.Steps != 0 { // fetch all public posts
+		if err := getAllPublicPost(w, session.UserID, request.TargetID, request.Steps); err != nil {
 			return
 		}
 	} else if request.PostID == 0 && request.UserID != 0 && request.GroupID == 0 { // fetch all user posts
@@ -95,8 +101,8 @@ func getUserPosts(w http.ResponseWriter, r *http.Request, userId int) error {
 	return nil
 }
 
-func getAllPublicPost(w http.ResponseWriter, userId int) error {
-	publicPosts, err := queries.GetAllPublicPosts(userId)
+func getAllPublicPost(w http.ResponseWriter, userId, targetId, steps int) error {
+	publicPosts, err := queries.GetAllPublicPosts(userId, targetId, steps)
 	publicPosts = getReactions(publicPosts)
 
 	if err != nil {
