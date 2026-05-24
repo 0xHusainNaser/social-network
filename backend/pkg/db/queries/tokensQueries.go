@@ -86,7 +86,7 @@ func GetSessionByToken(token string) (global.SessionToken, error) {
 	)
 
 	if err != nil {
-		log.Println("GetSessionByToken()", "- userID:", token, "- ERROR:", err)
+		// log.Println("GetSessionByToken()", "- userID:", token, "- ERROR:", err)
 		return global.SessionToken{}, err
 	}
 

@@ -41,7 +41,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token := sessions.GenerateToken(32)
-	expiry := time.Now().UTC().Add(10 * time.Second)
+	expiry := time.Now().UTC().Add(global.TimeToExpire * time.Hour)
 
 	sessions.SetCookie(w, token, expiry)
 
