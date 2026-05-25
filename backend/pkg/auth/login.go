@@ -41,11 +41,11 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token := sessions.GenerateToken(32)
-	expiry := time.Now().Add(14 * 24 * time.Hour) // ! should be no expire session (remove it after logout only)
+	expiry := time.Now().UTC().Add(global.TimeToExpire * time.Hour)
 
 	sessions.SetCookie(w, token, expiry)
 
-	err = queries.SetSession(userId, token, r.UserAgent())
+	err = queries.SetSession(userId, token, middleware.FormatDateTime(expiry), r.UserAgent())
 	if err != nil {
 		responses.DBError(w, err, global.Login)
 		return
