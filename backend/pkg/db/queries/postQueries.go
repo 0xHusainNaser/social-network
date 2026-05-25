@@ -2,10 +2,11 @@ package queries
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
 	"math"
+	"slices"
 	"social-network/pkg/global"
-	"strconv"
 	"strings"
 )
 
@@ -86,14 +87,14 @@ func UpdatePost(value global.UpdatePostRequest, privacy int) error {
 	if privacy != 2 {
 		users, err := GetSelectedUsers(value.PostID)
 		if len(users) > 0 && err == nil {
-			err = deleteAllowdUsers(value.PostID)
+			err = deleteAllowedUsers(value.PostID)
 			if err != nil {
 				return err
 			}
 		}
 	}
 	if len(value.SelectedUsersID) != 0 {
-		err = deleteAllowdUsers(value.PostID)
+		err = deleteAllowedUsers(value.PostID)
 		if err != nil {
 			return err
 		}
@@ -110,12 +111,14 @@ func DeletePost(postId int) error {
 	return err
 }
 
-func GetAllPublicPosts(requesterId, targetID, steps int) ([]global.Post, error) {
+func GetAllPublicPosts(requesterId, targetId, steps int) ([]global.Post, error) {
 	order := "ASC"
-	opperation := ">"
+	operation := ">"
 	if steps < 0 {
-		opperation = "<"
 		order = "DESC"
+		if targetId != 0 {
+			operation = "<"
+		}
 	}
 	steps = int(math.Abs(float64(steps)))
 	query := `
@@ -137,12 +140,12 @@ func GetAllPublicPosts(requesterId, targetID, steps int) ([]global.Post, error) 
 					FROM follows f
 					WHERE f.followed_id = p.user_id AND f.follower_id = ?
 				))
-			)) AND
-			 p.post_id ` + opperation + " ? " +
-		"ORDER BY p.post_id " + order +
-		" LIMIT ?"
+			))` + fmt.Sprintf(` AND
+			 p.post_id %s  ? 
+		ORDER BY p.post_id %s
+		 LIMIT ?`, operation, order)
 
-	rows, err := global.DB.Query(query, requesterId, requesterId, requesterId, targetID, strconv.Itoa(steps))
+	rows, err := global.DB.Query(query, requesterId, requesterId, requesterId, targetId, steps)
 	if err != nil {
 		return nil, err
 	}
@@ -163,18 +166,29 @@ func GetAllPublicPosts(requesterId, targetID, steps int) ([]global.Post, error) 
 
 		posts = append(posts, post)
 	}
-	
+	if order == "ASC" {
+		slices.Reverse(posts)
+	}
 	return posts, rows.Err()
 }
 
-func GetUserPosts(userId int) ([]global.Post, error) {
+func GetUserPosts(userId, targetId, steps int) ([]global.Post, error) {
+	order := "ASC"
+	operation := ">"
+	if steps < 0 {
+		order = "DESC"
+		if targetId != 0 {
+			operation = "<"
+		}
+	}
 	query := `
 		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
 		FROM posts
-		WHERE user_id = ?
-		ORDER BY created_at DESC
-	`
-	rows, err := global.DB.Query(query, userId)
+		WHERE user_id = ?` + fmt.Sprintf(` AND
+			 post_id %s  ? 
+		ORDER BY post_id %s
+		 LIMIT ?`, operation, order)
+	rows, err := global.DB.Query(query, userId, targetId, steps)
 	if err != nil {
 		return nil, err
 	}
@@ -192,10 +206,21 @@ func GetUserPosts(userId int) ([]global.Post, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-
+	if order == "ASC" {
+		slices.Reverse(posts)
+	}
 	return posts, nil
 }
-func GetUserPublicPosts(reciverId, requesterId int) ([]global.Post, error) {
+func GetUserPublicPosts(receiverId, requesterId, targetId, steps int) ([]global.Post, error) {
+	order := "ASC"
+	operation := ">"
+	if steps < 0 {
+		order = "DESC"
+		if targetId != 0 {
+			operation = "<"
+		}
+	}
+	steps = int(math.Abs(float64(steps)))
 	query := `
 		SELECT p.post_id, p.user_id, COALESCE(p.group_id, 0) AS group_id, p.header, p.body, COALESCE(p.image, '') AS image, p.privacy_level, p.created_at
 		FROM posts p
@@ -205,10 +230,11 @@ func GetUserPublicPosts(reciverId, requesterId int) ([]global.Post, error) {
 			p.privacy_level = 0
 			OR (p.privacy_level = 2 AND au.user_id = ?)
 			OR (p.privacy_level = 1 AND f.follower_id = ?)
-		)
-		ORDER BY p.created_at DESC
-	`
-	rows, err := global.DB.Query(query, requesterId, reciverId, reciverId)
+		)` + fmt.Sprintf(` AND
+			 p.post_id %s  ? 
+		ORDER BY p.post_id %s
+		 LIMIT ?`, operation, order)
+	rows, err := global.DB.Query(query, requesterId, receiverId, receiverId, targetId, steps)
 	if err != nil {
 		return nil, err
 	}
@@ -231,7 +257,9 @@ func GetUserPublicPosts(reciverId, requesterId int) ([]global.Post, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-
+	if order == "ASC" {
+		slices.Reverse(posts)
+	}
 	return posts, nil
 }
 
@@ -249,14 +277,24 @@ func GetPost(postId int) (global.Post, error) {
 	return post, err
 }
 
-func GetGroupPosts(groupId int) ([]global.Post, error) {
+func GetGroupPosts(groupId, targetId, steps int) ([]global.Post, error) {
+	order := "ASC"
+	operation := ">"
+	if steps < 0 {
+		order = "DESC"
+		if targetId != 0 {
+			operation = "<"
+		}
+	}
+	steps = int(math.Abs(float64(steps)))
 	query := `
 		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
 		FROM posts
-		WHERE group_id = ?
-		ORDER BY created_at DESC
-	`
-	rows, err := global.DB.Query(query, groupId)
+		WHERE group_id = ?` + fmt.Sprintf(` AND
+			 post_id %s  ? 
+		ORDER BY post_id %s
+		 LIMIT ?`, operation, order)
+	rows, err := global.DB.Query(query, groupId, targetId, steps)
 	if err != nil {
 		return nil, err
 	}
@@ -274,7 +312,9 @@ func GetGroupPosts(groupId int) ([]global.Post, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-
+	if order == "ASC" {
+		slices.Reverse(posts)
+	}
 	return posts, nil
 }
 
@@ -303,7 +343,7 @@ func GetSelectedUsers(postId int) ([]int, error) {
 	return users, nil
 }
 
-func deleteAllowdUsers(postId int) error {
+func deleteAllowedUsers(postId int) error {
 	query := `
 		DELETE FROM post_allowed_users
 		WHERE post_id = ?

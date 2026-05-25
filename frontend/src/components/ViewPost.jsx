@@ -15,6 +15,7 @@ import AddReport from "./AddReport";
 
 export const ViewPost = ({ user, posts, setPosts }) => {
   const navigate = useNavigate();
+  const [pager, setPager] = useState({ trigger: false, steps: -2 });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
     id: null,
@@ -26,16 +27,18 @@ export const ViewPost = ({ user, posts, setPosts }) => {
 
   useEffect(() => {
     fetchPosts();
-  }, []);
+  }, [pager.trigger]);
   const fetchPosts = async () => {
-    const res = await API("/posts", "PUT");
-    // console.log(res.data.Posts)
-
+    
+    let targetId = 0;
+    if (posts.length != 0) targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
+    console.log("TARGET", targetId)
+    const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
-
-    // console.log("posts:",enrichPosts);
   };
+  console.log(pager);
+  console.log(posts)
   const deletePost = async (postId) => {
     try {
       const res = await API("/posts", "DELETE", { postId });
@@ -57,6 +60,8 @@ export const ViewPost = ({ user, posts, setPosts }) => {
       id: null,
     });
   };
+  const nextPage = () =>
+    setPager((prev) => ({ ...prev, trigger: !prev.trigger }));
   // if (!user) return;
   // console.log("user:", user);
   // console.log(posts);
@@ -134,6 +139,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
           />
         )}
       </div>
+      <button onClick={nextPage}>NEXT</button>
     </>
   );
 };
