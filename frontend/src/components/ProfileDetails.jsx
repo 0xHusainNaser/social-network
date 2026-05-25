@@ -129,7 +129,9 @@ const ProfileDetails = ({ id, me }) => {
 
         <div className="profile-information">
           <div className="profile-actions">
-            {id !== 0 && id !== me.ID && (
+            {id === 0 || id === me.ID ? (
+              <Link className="btn edit-btn">Edit Profile</Link>
+            ) : (
               <>
                 <button
                   onClick={(e) => {
