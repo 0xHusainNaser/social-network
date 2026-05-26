@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ImageFromBytes } from "./ImageFromBytes";
-import { formatTimeAgo, enrichPosts } from "../utils/helpers";
+import { formatTimeAgo, enrichPosts, scrollTop } from "../utils/helpers";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 import deleteIcon from "../assets/icons/trash.svg";
 import "./css/ViewPost.css";
@@ -10,12 +10,21 @@ import Reactions from "./Reactions";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import AddReport from "./AddReport";
+import { GlobalContext } from "./GlobalContext";
+import LoadingCircle from "./LoadingCircle";
+
+const postsPerPage = 5;
 
 //MAX BODY IS 250 char
 
 export const ViewPost = ({ user, posts, setPosts }) => {
+  const [loadingPosts, setLoadingPosts] = useState(true);
   const navigate = useNavigate();
-  const [pager, setPager] = useState({ trigger: false, steps: -2 });
+  const { postId } = useContext(GlobalContext);
+  const [pager, setPager] = useState({
+    trigger: false,
+    steps: -1 * postsPerPage,
+  });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
     id: null,
@@ -29,21 +38,26 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     fetchPosts();
   }, [pager.trigger]);
   const fetchPosts = async () => {
-    
     let targetId = 0;
-    if (posts.length != 0) targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
-    console.log("TARGET", targetId)
+    if (posts.length != 0)
+      targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
+    if (postId.current != 0) {
+      targetId = postId.current + 1;
+      pager.steps = -1 * postsPerPage;
+    }
     const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
     const enriched = await enrichPosts(res.Posts);
-    setPosts(enriched);
+    if (enriched.length != 0) {
+      setPosts(enriched);
+      scrollTop("posts-container");
+    }
+    setLoadingPosts(false);
+    postId.current = 0;
   };
-  console.log(pager);
-  console.log(posts)
   const deletePost = async (postId) => {
     try {
       const res = await API("/posts", "DELETE", { postId });
       setPosts(posts.filter((post) => post.ID !== postId));
-      console.log(res);
     } catch (error) {
       console.error(error);
     }
@@ -60,15 +74,21 @@ export const ViewPost = ({ user, posts, setPosts }) => {
       id: null,
     });
   };
-  const nextPage = () =>
-    setPager((prev) => ({ ...prev, trigger: !prev.trigger }));
+  const nextPage = () => {
+    setLoadingPosts(true);
+    setPager({ steps: -1 * postsPerPage, trigger: !pager.trigger });
+  };
+  const prevPage = () => {
+    setLoadingPosts(true);
+    setPager({ steps: postsPerPage, trigger: !pager.trigger });
+  };
   // if (!user) return;
   // console.log("user:", user);
   // console.log(posts);
 
   return (
     <>
-      <div className="posts-containers">
+      <div className="posts-containers" id="posts-container">
         {posts?.map((post) => (
           <div
             key={post.ID}
@@ -139,7 +159,11 @@ export const ViewPost = ({ user, posts, setPosts }) => {
           />
         )}
       </div>
-      <button onClick={nextPage}>NEXT</button>
+      <div>
+        <button onClick={prevPage}>PREV</button>
+        <button onClick={nextPage}>NEXT</button>
+      </div>
+      <LoadingCircle trigger={loadingPosts} />
     </>
   );
 };

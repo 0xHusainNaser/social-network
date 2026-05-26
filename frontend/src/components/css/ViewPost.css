@@ -7,6 +7,7 @@
   background: var(--posts-container);
   height: 100dvh;
   background: rgba(0, 0, 0, 0);
+  overflow-y: scroll;
 }
 
 /* post card */

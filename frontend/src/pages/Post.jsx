@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 import deleteIcon from "../assets/icons/trash.svg";
@@ -11,10 +11,12 @@ import commentIcon from "../assets/icons/comment.svg";
 import AddComments from "../components/AddComments";
 import "./css/post.css";
 import AddReport from "../components/AddReport";
+import { GlobalContext } from "../components/GlobalContext";
 const Post = () => {
   const id = Number(useParams().id) || useNavigate()("/error");
   const [post, setPost] = useState({});
   const [comments, setComments] = useState([]);
+  const { postId } = useContext(GlobalContext);
   const navigate = useNavigate();
   const [showReportModel, setShowReportModal] = useState({
     open: false,
@@ -25,6 +27,9 @@ const Post = () => {
 
   useEffect(() => {
     fetchPost();
+
+    // to know the last viewed post.
+    postId.current = id;
   }, []);
   const fetchPost = async () => {
     const res = await API("/posts", "PUT", { postId: id });

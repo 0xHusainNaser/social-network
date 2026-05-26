@@ -204,3 +204,21 @@ export const LimitLength = (text, length) => {
   if (length < 4) return;
   return text.length > length ? text.slice(0, length - 3) + "..." : text;
 };
+
+// used to easily scroll to the bottom of the given element's scroll bar
+export const scrollBottom = (elementID, bufferTime = 0) => {
+  const div = document.getElementById(elementID);
+  if (!div) return;
+  setTimeout(() => {
+    div.scrollTop = div.scrollHeight;
+  }, bufferTime);
+};
+
+// used to easily scroll to the top of the given element's scroll bar
+export const scrollTop = (elementID, bufferTime = 0) => {
+  const div = document.getElementById(elementID);
+  if (!div) return;
+  setTimeout(() => {
+    div.scrollTop = 0;
+  }, bufferTime);
+};
