@@ -8,6 +8,7 @@
 //! when delete user need to remove any image in upload folder that related to there
 //! other users cannot see my blocks
 //! add administrative abilities on group
+//! do pagination for chats
 
 package main
 
