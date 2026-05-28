@@ -42,7 +42,6 @@ const Comments = ({
   setComments,
   reportedComment = null,
 }) => {
-  if (!postId) return;
   // const [comments, setComments] = useState([]);
   const navigate = useNavigate();
   const [showReportModel, setShowReportModal] = useState({
@@ -51,6 +50,7 @@ const Comments = ({
   });
   useEffect(() => {
     const asyncEffect = async () => {
+      if (!postId) return
       const data = (await API("/comments", "PUT", { postId })).Comments;
       setComments(data);
       const info = await userInfo(data, setComments);
@@ -58,15 +58,16 @@ const Comments = ({
     };
     asyncEffect();
   }, []);
-
+  
+  
   return (
     <>
       <div className="post-comments">
         {comments?.map((comment) => {
           return (
             <div
-              key={comment.ID}
-              className={reportedComment === comment.ID ? "red-box" : ""}
+            key={comment.ID}
+            className={reportedComment === comment.ID ? "red-box" : ""}
             >
               <Link
                 className="comment-userInfo"
@@ -79,10 +80,10 @@ const Comments = ({
                   />
                 ) : (
                   <img
-                    loading="lazy"
-                    src={defaultPfp}
-                    alt="Default Avatar"
-                    className="main-pfp comment-pfp"
+                  loading="lazy"
+                  src={defaultPfp}
+                  alt="Default Avatar"
+                  className="main-pfp comment-pfp"
                   />
                 )}
                 <p>{comment?.user?.username}</p>
@@ -93,7 +94,7 @@ const Comments = ({
                   e.stopPropagation();
                   setShowReportModal({ open: true, id: comment.ID });
                 }}
-              >
+                >
                 Report
               </button>
               <p>{comment.Body}</p>

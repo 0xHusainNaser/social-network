@@ -46,21 +46,32 @@ const respond = (data, accept, killSwitch = (id) => {}) => {
 //      "object": "follow" or "request" or "invite",
 //      "createdAt": "2026-03-24 10:00:00"
 //  }
-const NotificationItem = ({ data, highlight, setter }) => {
-  const [message, setMessage] = useState("loading...");
+const NotificationItem = ({ data, highlight, setter, tracker, hidden }) => {
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const loadData = async () => {
       setMessage(await MessageSelector(data));
+      loadCompleted();
     };
     loadData();
   }, []);
+
+  const loadCompleted = () => {
+    tracker((prev) => {
+      const newSet = prev.loaded;
+      newSet.add(data.notificationId);
+      return { ...prev, loaded: newSet };
+    });
+  };
 
   // const selfDelete = () => {
   //   setter((notifications) => notifications.filter(item => item.notificationId != data.notificationId))
   // }
 
-  const classes = highlight ? "notify notify-highlight" : "notify"
+  let classes = highlight ? "notify notify-highlight" : "notify";
+  classes = hidden ? classes.concat(" hidden") : classes;
+  if (message == "") return null;
 
   return (
     <>

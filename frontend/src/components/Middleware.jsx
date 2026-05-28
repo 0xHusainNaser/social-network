@@ -8,7 +8,6 @@ const Middleware = ({ children }) => {
   const navigate = useNavigate();
   const [permit, setPermit] = useState(false);
   const path = window.location.pathname;
-  console.log();
   const Allowed = ["/login", "/login/intra", "/register"];
 
   useEffect(() => {

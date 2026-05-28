@@ -1,3 +1,15 @@
+.notification-container {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.notification-tray {
+  overflow-y: scroll;
+}
+
 .notify {
   border: 1px rgb(47, 47, 47) solid;
   border-radius: 3px;
@@ -88,4 +100,8 @@
 }
 .profile-post {
   border: 1px red solid;
+}
+
+.hidden {
+  visibility: hidden;
 }

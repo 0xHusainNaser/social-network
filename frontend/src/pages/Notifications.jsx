@@ -4,6 +4,7 @@ import NotificationItem from "../components/NotificationItem";
 import "./css/Notifications.css";
 import { API } from "../api/general";
 import { useParams } from "react-router-dom";
+import LoadingCircle from "../components/LoadingCircle";
 export const PopupContext = React.createContext();
 
 const selfDelete = (setter) => {
@@ -16,6 +17,8 @@ const selfDelete = (setter) => {
 
 const Notifications = () => {
   const id = useParams().id || "";
+  const [loading, setLoading] = useState(true);
+  const [loadingTracker, setLoadingTracker] = useState({ loaded: new Set() });
   const [highLightId, setHighlight] = useState("");
   const [sent, setSent] = useState([]);
   const [received, setReceived] = useState([]);
@@ -38,40 +41,52 @@ const Notifications = () => {
           ...pack,
         };
       });
+      loadingTracker.target = sentPacks.length + receivedPacks.length;
       setSent(sentPacks);
       setReceived(receivedPacks);
     };
     fetchData();
   }, [id]);
 
+  useEffect(() => {
+    loadingTracker.loaded.size == loadingTracker.target &&
+      loading &&
+      setLoading(false);
+  }, [loadingTracker.loaded.size]);
+
   return (
-    <>
+    <div className="notification-container">
       <div>Notifications</div>
-      <div>
+      <div className="notification-tray">
         <div>
-          {received.length != 0 && <h3>received</h3>}
+          {received.length != 0 && !loading && <h3>received</h3>}
           {received.map((pack) => (
             <NotificationItem
               key={pack.notificationId}
               data={pack}
               setter={selfDelete(setReceived)}
               highlight={pack.notificationId == highLightId}
+              tracker={setLoadingTracker}
+              hidden={loading}
             />
           ))}
         </div>
         <div>
-          {sent.length != 0 && <h3>sent</h3>}
+          {sent.length != 0 && !loading && <h3>sent</h3>}
           {sent.map((pack) => (
             <NotificationItem
               key={pack.notificationId}
               data={pack}
               setter={selfDelete(setSent)}
               highlight={pack.notificationId == highLightId}
+              tracker={setLoadingTracker}
+              hidden={loading}
             />
           ))}
         </div>
       </div>
-    </>
+      <LoadingCircle trigger={loading} />
+    </div>
   );
 };
 
