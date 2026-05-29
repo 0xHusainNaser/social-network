@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FormAPI } from "../api/general";
 import { ImageFromBytes } from "./ImageFromBytes";
 
-const EditProfile = ({ info, onClose }) => {
+const EditProfile = ({ info, onClose, onProfileUpdated }) => {
   const [newData, setNewData] = useState(info);
   const profileFormFields = {
     Username: "username",
@@ -34,6 +34,7 @@ const EditProfile = ({ info, onClose }) => {
     });
 
     await FormAPI("/profile", formData, "PATCH");
+    await onProfileUpdated();
   };
 
   return (

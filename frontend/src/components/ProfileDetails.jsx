@@ -13,7 +13,7 @@ import privateIcon from "../assets/icons/lock.svg";
 import publicIcon from "../assets/icons/unlock.svg";
 import EditProfile from "./EditProfile";
 
-const ProfileDetails = ({ id, me }) => {
+const ProfileDetails = ({ id, me, setUser }) => {
   const navigate = useNavigate();
   const [details, setDetails] = useState({});
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -107,6 +107,19 @@ const ProfileDetails = ({ id, me }) => {
       following: follows.following,
     });
   };
+
+  const updateProfileDetails = async () => {
+    const data = await getUserAndAvatar(id);
+
+    setDetails((prev) => ({
+      ...prev,
+      ...data,
+      follows: prev.follows,
+    }));
+    setUser(data);
+    setIsEditModal(false);
+  };
+
   if (!me || !details) return;
   const wanted = ["Username", "Nickname", "Bio"];
   const following = Object.entries(follows.following);
@@ -216,7 +229,11 @@ const ProfileDetails = ({ id, me }) => {
         />
       )}
       {isEditModal && (
-        <EditProfile info={details} onClose={() => setIsEditModal(false)} />
+        <EditProfile
+          info={details}
+          onClose={() => setIsEditModal(false)}
+          onProfileUpdated={updateProfileDetails}
+        />
       )}
     </div>
   );

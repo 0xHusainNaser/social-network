@@ -8,7 +8,7 @@ import { API } from "../api/general";
 import { GetUserPrivacy } from "../utils/helpers";
 import ProfileAboutme from "../components/ProfileAboutme";
 
-const Profile = ({ me }) => {
+const Profile = ({ me, setUser }) => {
   const [myId, setMyId] = useState();
   const id = Number(useParams().id) || 0;
   const [tab, setTab] = useState("");
@@ -61,7 +61,7 @@ const Profile = ({ me }) => {
     <>
       <div className="profile-container">
         <div className="profile-left">
-          <ProfileDetails id={id} me={me} />
+          <ProfileDetails id={id} me={me} setUser={setUser} />
         </div>
         {(userPr === 0 || id === myId || id === 0 || followings.includes(id)) && (
           <div className="profile-right">
