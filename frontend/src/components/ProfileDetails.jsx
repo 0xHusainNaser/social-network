@@ -11,6 +11,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import AddReport from "./AddReport";
 import privateIcon from "../assets/icons/lock.svg";
 import publicIcon from "../assets/icons/unlock.svg";
+import EditProfile from "./EditProfile";
 
 const ProfileDetails = ({ id, me }) => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const ProfileDetails = ({ id, me }) => {
     id: null,
   });
   const info = useRef([]);
+  const [isEditModal, setIsEditModal] = useState(false);
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await getUserAndAvatar(id);
@@ -130,7 +132,12 @@ const ProfileDetails = ({ id, me }) => {
         <div className="profile-information">
           <div className="profile-actions">
             {id === 0 || id === me.ID ? (
-              <Link className="btn edit-btn">Edit Profile</Link>
+              <button
+                onClick={() => setIsEditModal(!isEditModal)}
+                className="btn edit-btn"
+              >
+                Edit Profile
+              </button>
             ) : (
               <>
                 <button
@@ -208,6 +215,7 @@ const ProfileDetails = ({ id, me }) => {
           onCancel={() => setShowReportModal(false, null)}
         />
       )}
+      {isEditModal && (<EditProfile info={details}/>)}
     </div>
   );
 };

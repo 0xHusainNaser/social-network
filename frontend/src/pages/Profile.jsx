@@ -63,7 +63,7 @@ const Profile = ({ me }) => {
         <div className="profile-left">
           <ProfileDetails id={id} me={me} />
         </div>
-        {(userPr === 0 || id === myId || followings.includes(id)) && (
+        {(userPr === 0 || id === myId || id === 0 || followings.includes(id)) && (
           <div className="profile-right">
             {(!id || id === myId) && (
               <>
