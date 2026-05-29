@@ -133,7 +133,7 @@ const ProfileDetails = ({ id, me }) => {
           <div className="profile-actions">
             {id === 0 || id === me.ID ? (
               <button
-                onClick={() => setIsEditModal(!isEditModal)}
+                onClick={() => setIsEditModal(true)}
                 className="btn edit-btn"
               >
                 Edit Profile
@@ -215,7 +215,9 @@ const ProfileDetails = ({ id, me }) => {
           onCancel={() => setShowReportModal(false, null)}
         />
       )}
-      {isEditModal && (<EditProfile info={details}/>)}
+      {isEditModal && (
+        <EditProfile info={details} onClose={() => setIsEditModal(false)} />
+      )}
     </div>
   );
 };
