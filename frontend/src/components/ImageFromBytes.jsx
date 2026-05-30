@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const ImageFromBytes = ({ bytes, cName, alt = "Post Image", onLoad=()=>{} }) => {
+export const ImageFromBytes = ({ bytes, cName, alt = "Post Image", onload=()=>{} }) => {
   const [imageUrl, setImageUrl] = useState(null);
 
   useEffect(() => {

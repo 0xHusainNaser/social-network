@@ -1,7 +1,9 @@
 import React from "react";
 import styled from "styled-components";
 
-const LoadingCircle = ({ trigger = false }) => {
+const absoluteCss = "position: absolute;top: 0;bottom: 0;";
+
+const LoadingCircle = ({ trigger = false, inline = false }) => {
   if (!trigger) return null;
   return (
     <StyledWrapper>
@@ -13,11 +15,7 @@ const LoadingCircle = ({ trigger = false }) => {
 const StyledWrapper = styled.div`
   .loader {
     position: relative;
-    position: absolute;
-    // left: 0;
-    // right: 0;
-    top: 0;
-    bottom: 0;
+    // ${absoluteCss}
     margin: auto;
     width: 15px;
     aspect-ratio: 1;

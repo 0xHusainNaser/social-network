@@ -14,12 +14,12 @@ import Middleware from "./components/Middleware.jsx";
 //! do group events
 
 //! LOWER ORDER TASKS:
-//! apply pagination for chats
 //! do blocks
 //! do editable messages
 //! do deletable messages
 
 //? PREFERABLE/SUGGESTION TASKS:
+//? start the scroll at the bottom in dms
 //? improve dragging bans; make em stick.
 //? improve profile loading
 

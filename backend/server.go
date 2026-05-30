@@ -9,6 +9,7 @@
 //! other users cannot see my blocks
 //! add administrative abilities on group
 //! do pagination for chats
+//! handle WebSocket race conditions, 
 
 package main
 

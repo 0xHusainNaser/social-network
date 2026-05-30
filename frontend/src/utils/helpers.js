@@ -181,6 +181,7 @@ export const GetFollowRequest = async (userId) => {
 };
 
 export const enrichDirectMessage = async (message) => {
+  message = {...message}
   if (!message.hasImage || message.image) {
     return message;
   }
@@ -221,4 +222,10 @@ export const scrollTop = (elementID, bufferTime = 0) => {
   setTimeout(() => {
     div.scrollTop = 0;
   }, bufferTime);
+};
+
+export const Sleep = (milliseconds) => {
+  return new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
 };

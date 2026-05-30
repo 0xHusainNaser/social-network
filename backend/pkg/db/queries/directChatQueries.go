@@ -2,6 +2,9 @@ package queries
 
 import (
 	"database/sql"
+	"fmt"
+	"math"
+	"slices"
 	"social-network/pkg/global"
 )
 
@@ -25,7 +28,16 @@ func GetDirectMessage(messageID int) (global.DirectMessage, error) {
 	return message, err
 }
 
-func GetDirectChat(user1, user2 int) ([]global.DirectMessage, error) {
+func GetDirectChat(user1, user2, targetId, steps int) ([]global.DirectMessage, error) {
+	order := "ASC"
+	operation := ">"
+	if steps < 0 {
+		order = "DESC"
+		if targetId != 0 {
+			operation = "<"
+		}
+	}
+	steps = int(math.Abs(float64(steps)))
 	query := `
 		SELECT 
 		m.message_id,
@@ -35,11 +47,13 @@ func GetDirectChat(user1, user2 int) ([]global.DirectMessage, error) {
 		FROM direct_messages AS m
 		JOIN users AS s ON m.sender_id = s.user_id
 		JOIN users AS r ON m.receiver_id = r.user_id
-		WHERE (m.sender_id = ? AND m.receiver_id = ?)
-		   OR (m.sender_id = ? AND m.receiver_id = ?)
-		ORDER BY m.created_at DESC;
-	`
-	rows, err := global.DB.Query(query, user1, user2, user2, user1)
+		WHERE ((m.sender_id = ? AND m.receiver_id = ?)
+		   OR (m.sender_id = ? AND m.receiver_id = ?))` + fmt.Sprintf(` AND
+			 m.message_id %s  ? 
+			ORDER BY m.message_id %s
+		 	LIMIT ?`, operation, order)
+	// log.Printf("error %s:{ 4867 } - opp:%v, tar:%v, steps:%v, order:%v", "ContentCheck", operation, targetId, steps, order)
+	rows, err := global.DB.Query(query, user1, user2, user2, user1, targetId, steps)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +71,20 @@ func GetDirectChat(user1, user2 int) ([]global.DirectMessage, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+	if order == "ASC" {
+		slices.Reverse(chat)
+	}
+	// log.Printf("error %s:{ 89472 } - %#v", "ResponseCheck", GetIDs(chat))
 	return chat, nil
+}
+
+// used in logging and debugging.
+func GetIDs(chat []global.DirectMessage) []int {
+	var ids []int
+	for _, message := range chat {
+		ids = append(ids, message.ID)
+	}
+	return ids
 }
 
 func SetDirectMessage(senderID, receiverID int, body, image string) (sql.Result, error) {
