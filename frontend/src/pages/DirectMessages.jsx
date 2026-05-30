@@ -13,7 +13,7 @@ import {
 import { applyTheme, themes } from "../utils/themes";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 import "./css/DirectMessages.css";
-import LoadingCircle from "../components/LoadingCircle";
+import InlineLoadingCircle from "../components/InlineLoadingCircle";
 
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
@@ -237,7 +237,7 @@ const DirectMessages = ({ user }) => {
       </div>
 
       <div className="chat-dm" id="messages" ref={msgsRef}>
-        <LoadingCircle trigger={loading} inline={true} />
+        <InlineLoadingCircle trigger={loading} />
         {messages.map((message) => {
           const isMine = message.sender.userId == user?.ID;
           return (
