@@ -15,31 +15,48 @@ import { ImageFromBytes } from "../components/ImageFromBytes";
 import "./css/DirectMessages.css";
 import InlineLoadingCircle from "../components/InlineLoadingCircle";
 
+const cleanDuplicates = (m) => {
+  const seen = {};
+  const final = m.filter((item) => {
+    seen[item.messageId] = (seen[item.messageId] + 1) | 1;
+    return seen[item.messageId] <= 1;
+  });
+  return final;
+};
+
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
   const m = await Promise.all(
     messages.map(async (msg) => await enrichDirectMessage(msg)),
   );
-  setMessage(m);
+  setMessage(cleanDuplicates(m));
 
   // setMessage(await enrichDirectMessage(messages));
 };
 
 const enrichLiveMessages = async (currentChat, setCurrentChat) => {
   if (!currentChat.messages) return;
-  console.log("PART OF PROOF",currentChat.messages.map(m => ({...m})));
-  
+  // console.log(
+  //   "PART OF PROOF",
+  //   currentChat.messages.map((m) => ({ ...m })),
+  // );
+
   const enriched = await Promise.all(
     currentChat.messages.map(async (msg) => await enrichDirectMessage(msg)),
   );
   setCurrentChat((prev) => {
-    if (ObjEqual(prev.messages.map(m => ({...m})), enriched.map(m => ({...m})))) {
-      console.log("FOUND TO BE TRUE <<<<<<>>>>>>");
-      console.log("PROOF:", prev.messages, enriched);
+    // if (
+    //   ObjEqual(
+    //     prev.messages.map((m) => ({ ...m })),
+    //     enriched.map((m) => ({ ...m })),
+    //   )
+    // ) {
+    //   console.log("FOUND TO BE TRUE <<<<<<>>>>>>");
+    //   console.log("PROOF:", prev.messages, enriched);
 
-      return prev;
-    }
-    console.log(">>>>>><<<<<< FALSE!!!!");
+    //   return prev;
+    // }
+    // console.log(">>>>>><<<<<< FALSE!!!!");
 
     return { ...prev, messages: enriched };
   });
@@ -48,6 +65,7 @@ const enrichLiveMessages = async (currentChat, setCurrentChat) => {
 const scrollBottom = (timeout = 20) => {
   const div = document.getElementById("messages");
   if (!div) return;
+  div.scrollTop = div.scrollHeight;
   setTimeout(() => {
     div.scrollTop = div.scrollHeight;
   }, timeout);
@@ -63,10 +81,10 @@ const scrollToElement = (id, timeout = 0) => {
   }, timeout);
 };
 
-const messagesPerBatch = 10;
+const messagesPerBatch = 20;
 
 const DirectMessages = ({ user }) => {
-  // CurrentChat : .type{'direct' or 'group'} .id{userid or groupid} .messages{[] pending messages}
+  // CurrentChat : .type{'direct' or 'group'} .id{userid or groupId} .messages{[] pending messages}
   const { currentChat, setCurrentChat } = useContext(GlobalContext);
   const [messages, setMessages] = useState([]);
   const messagedId = Number(useParams().id) || 0;
@@ -95,18 +113,20 @@ const DirectMessages = ({ user }) => {
     asyncEffect();
   }, [messagedId]);
 
-  useEffect(() => {
-    scrollBottom();
-  }, [currentChat?.messages]);
+  // useEffect(() => {
+  // }, [currentChat?.messages]);
 
   useEffect(() => {
     const asyncEffect = async () => {
       await enrichMessages(messages, setMessages);
-      await enrichLiveMessages(currentChat, setCurrentChat);
       messagesRef.current = messages;
     };
     asyncEffect();
-  }, [messages.length, currentChat.messages?.length]);
+  }, [messages.length]);
+  useEffect(() => {
+    enrichLiveMessages(currentChat, setCurrentChat);
+    scrollBottom();
+  }, [currentChat.messages?.length]);
 
   useEffect(() => {
     setCurrentChat({ type: "direct", id: messagedId, messages: [] });
@@ -142,8 +162,8 @@ const DirectMessages = ({ user }) => {
     setLoading(true);
     const targetId =
       messagesRef.current.length != 0 ? messagesRef.current[0].messageId : 0;
-    console.log("UFIAWHD", targetId);
-    console.log("UFIAWHD", messagesRef.current);
+    console.log("{2313443}", targetId);
+    console.log("{2313443}", messagesRef.current);
     const data = {
       userId: messagedId,
       targetId,
@@ -153,7 +173,10 @@ const DirectMessages = ({ user }) => {
     console.log("==PREV==", data, prevChat.reverse());
 
     // await Sleep(1000)
-    setMessages((prev) => [...prevChat.reverse(), ...prev]);
+    setMessages((prev) => {
+      const m = [...prevChat.reverse(), ...prev];
+      return cleanDuplicates(m);
+    });
     setLoading(false);
     return targetId;
   };
@@ -178,8 +201,11 @@ const DirectMessages = ({ user }) => {
 
     const sent = (await API("/dms", "PUT", { messageId: id })).DirectMessages;
     setCurrentChat((prev) => ({ ...prev, messages: [...prev.messages, sent] }));
+    console.log("*************** SETTING NULL ************");
     setInput("");
     setImage(null);
+    const imageEle = document.getElementById("imgUp");
+    if (imageEle) imageEle.value = "";
   };
 
   const handleImageChange = (e) => {
