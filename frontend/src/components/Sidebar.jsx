@@ -41,6 +41,7 @@ export const Sidebar = ({ user, setUser }) => {
     { to: "/login", text: "login", icon: `${HomeIcon}` },
     { to: "/register", text: "register", icon: `${HomeIcon}` },
     { to: "/notifications", text: "notifications", icon: `${NotifyIcon}` },
+    { to: "/dms", text: "Direct Messages" },
     { to: "/groups", text: "Groups" },
     { to: "/profile", text: "Profile", icon: `${profileIcon}` },
     // Add more links here
