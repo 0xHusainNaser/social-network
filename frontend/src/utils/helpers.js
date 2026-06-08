@@ -185,7 +185,7 @@ export const enrichDirectMessage = async (message) => {
     return message;
   }
   message.image = await ImageAPI("/dms/images", {
-    messageId: message.messageId,
+    messageId: message.messageId || message.ID,
   });
   return message;
 };

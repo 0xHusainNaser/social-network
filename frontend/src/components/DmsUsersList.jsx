@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
-import { useNavigate } from "react-router-dom";
-import { ImageFromBytes } from "./ImageFromBytes";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const DmsUsersList = () => {
   const [username, setUsername] = useState("");
   const [users, setUsers] = useState(null);
   const navigate = useNavigate();
-  const [msg, setMsg] = useState(null);
+  const location = useLocation();
+  const [msg, setMsg] = useState([]);
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -16,6 +16,7 @@ const DmsUsersList = () => {
     };
     asyncEffect();
   }, []);
+
   const usersList = users
     ? [
         ...new Map([
@@ -24,33 +25,53 @@ const DmsUsersList = () => {
         ]).entries(),
       ]
     : [];
+
   useEffect(() => {
+    if (!usersList.length) return;
+
     const asyncEffect = async () => {
       const data = await Promise.all(
-        usersList.map(async ([id, username], i) => {
-          const data = (
-            await API("/dms", "PUT", {
-              userId: Number(id),
-            })
-          ).DirectMessages[0];
-          return [id, username, data.body, data.createdAt];
+        usersList.map(async ([id, username]) => {
+          try {
+            const response = (
+              await API("/dms", "PUT", {
+                userId: Number(id),
+              })
+            ).DirectMessages;
+
+            const lastMessage =
+              response && response.length > 0 ? response[0] : null;
+            return {
+              id: Number(id),
+              username,
+              body: lastMessage?.body || "No messages yet",
+              createdAt: lastMessage?.createdAt || new Date().toISOString(),
+            };
+          } catch (error) {
+            return {
+              id: Number(id),
+              username,
+              body: "Error loading chat",
+              createdAt: new Date().toISOString(),
+            };
+          }
         }),
       );
       setMsg(data);
-
-      //   setMsg(data);
     };
 
     asyncEffect();
-    console.log(usersList);
   }, [users]);
 
   const filteredUsers = msg
     ? msg
-        .filter(([id, user]) =>
-          user.toLowerCase().startsWith(username.toLowerCase()),
+        .filter((user) =>
+          user.username.toLowerCase().startsWith(username.toLowerCase()),
         )
-        .sort((a, b) => new Date(b[3]).getTime() - new Date(a[3]).getTime())
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )
     : [];
   const handleChange = (event) => {
     setUsername(event.target.value);
@@ -59,15 +80,15 @@ const DmsUsersList = () => {
   return (
     <div className="dm-UsersList">
       <input type="text" value={username} onChange={handleChange} />
-      {filteredUsers.map(([id, user, body, date]) => (
+      {filteredUsers.map((user) => (
         <div
-          onClick={() => navigate(`/dms/${id}`)}
-          key={id}
-          id={location.pathname === `/dms/${id}` ? "active-dm-user" : ""}
+          onClick={() => navigate(`/dms/${user.id}`)}
+          key={user.id}
+          id={location.pathname === `/dms/${user.id}` ? "active-dm-user" : ""}
         >
-          <p>@{user}</p>
-          <p>{body}</p>
-          <p>{date}</p>
+          <p>@{user.username}</p>
+          <p>{user.body}</p>
+          <p>{user.createdAt}</p>
         </div>
       ))}
     </div>

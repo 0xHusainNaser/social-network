@@ -1,13 +1,9 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { GlobalContext } from "../components/GlobalContext";
 import imgUp from "../assets/icons/img-upload2.svg";
 import { API, FormAPI } from "../api/general";
 import { Link, useParams } from "react-router-dom";
-import {
-  enrichDirectMessage,
-  formatTimeAgo,
-  getUserAndAvatar,
-} from "../utils/helpers";
+import { enrichDirectMessage, getUserAndAvatar } from "../utils/helpers";
 import { applyTheme, themes } from "../utils/themes";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 import "./css/DirectMessages.css";
@@ -46,7 +42,6 @@ const DirectMessages = ({ user }) => {
   const messagedId = Number(useParams().id) || 0;
   const [inputted, setInput] = useState("");
   const [image, setImage] = useState(null);
-  const listing = useRef(false);
   const [receivedUser, setReceivedUser] = useState(null);
   const [selectedTheme, setSelectedTheme] = useState("defaultBlue");
 
@@ -84,22 +79,11 @@ const DirectMessages = ({ user }) => {
 
       setMessages(prevChat.reverse());
     };
-    if (!listing.current) {
-      window.addEventListener("keypress", (e) => {
-        const imageFile =
-          document.getElementById("imgUp")?.files[0] || undefined;
-        const message = document.getElementById("myMessage").value;
-        if (e.key === "Enter") {
-          sendMessage(undefined, message, imageFile);
-        }
-      });
-      listing.current = true;
-    }
     asyncEffect();
     return () => {
       setCurrentChat({});
     };
-  }, [receivedUser]);
+  }, [messagedId]);
 
   const sendMessage = async (
     e,
@@ -109,16 +93,19 @@ const DirectMessages = ({ user }) => {
     console.log(typeof text, typeof inputted);
     if (!text) return;
     const formData = new FormData();
-    formData.append("userId", messagedId);
+    formData.append("userId", messagedId.toString());
     formData.append("body", inputted || text || "");
     if (imageFile) {
       formData.append("image", imageFile);
     }
     console.log("image:", imageFile);
-    const id = (await FormAPI("/dms", formData)).DirectMessages;
+    const messageId = (await FormAPI("/dms", formData)).DirectMessages;
 
-    const sent = (await API("/dms", "PUT", { messageId: id })).DirectMessages;
-    setCurrentChat((prev) => ({ ...prev, messages: [...prev.messages, sent] }));
+    const sent = (await API("/dms", "PUT", { messageId })).DirectMessages;
+    setCurrentChat((prev) => ({
+      ...prev,
+      messages: [...(prev.messages || []), sent],
+    }));
     setInput("");
     setImage(null);
   };
@@ -191,7 +178,7 @@ const DirectMessages = ({ user }) => {
                 >
                   <div className="message-content">
                     {message.body && <p>{message.body}</p>}
-                    {message.image && (
+                    {message.hasImage && (
                       <ImageFromBytes
                         cName="img-dm"
                         bytes={message.image}
@@ -199,14 +186,14 @@ const DirectMessages = ({ user }) => {
                       />
                     )}
                     <span className="dm-time">
-                      {message.createdAt.slice(0, 16)}
+                      {message.createdAt?.slice(0, 16)}
                     </span>
                   </div>
                 </div>
               );
             })}
             {currentChat.messages?.map((message) => {
-              const isMine = message.sender.userId === user?.ID;
+              const isMine = message.sender?.userId === user?.ID;
               return (
                 <div
                   className={isMine ? "sent-dm" : "received-dm"}
@@ -214,7 +201,7 @@ const DirectMessages = ({ user }) => {
                 >
                   <div className="message-content">
                     {message.body && <p>{message.body}</p>}
-                    {message.image && (
+                    {message.hasImage && (
                       <ImageFromBytes
                         cName="img-dm"
                         bytes={message.image}
@@ -222,7 +209,7 @@ const DirectMessages = ({ user }) => {
                       />
                     )}
                     <span className="dm-time">
-                      {message.createdAt.slice(0, 16)}
+                      {message.createdAt?.slice(0, 16)}
                     </span>
                   </div>
                 </div>
@@ -275,6 +262,11 @@ const DirectMessages = ({ user }) => {
               value={inputted}
               onChange={(e) => {
                 setInput(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  sendMessage();
+                }
               }}
             />
 
