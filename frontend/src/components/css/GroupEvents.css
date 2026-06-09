@@ -1,0 +1,116 @@
+/* MAIN WRAPPER */
+.group-events-page {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+
+  position: relative;
+}
+
+/* FLEX LAYOUT: calendar + sidebar */
+.group-events-layout {
+  display: flex;
+  gap: 20px;
+
+  align-items: flex-start;
+}
+
+/* LEFT: CALENDAR */
+.calendar-wrapper {
+  flex: 3;
+
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 15px;
+
+  min-height: 700px;
+}
+
+/* RIGHT: UPCOMING EVENTS */
+.upComing-events-list {
+  flex: 1;
+
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 15px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  max-height: 700px;
+  overflow-y: auto;
+}
+
+/* EVENT ITEM */
+.upComing-events-list > div {
+  padding: 10px;
+
+  background: #252525;
+  border-radius: 10px;
+
+  color: white;
+
+  transition: 0.2s;
+}
+
+.upComing-events-list > div:hover {
+  background: #2f2f2f;
+}
+
+/* BLUE FLOATING CREATE BUTTON */
+.create-event-btn {
+  position: absolute;
+
+  bottom: 25px;
+  right: 25px;
+
+  width: 55px;
+  height: 55px;
+
+  border-radius: 50%;
+
+  background: #3b82f6; /* blue */
+  color: white;
+
+  font-size: 28px;
+  font-weight: bold;
+
+  border: none;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+
+  transition: 0.2s;
+}
+
+.create-event-btn:hover {
+  transform: scale(1.05);
+  background: #2563eb;
+}
+
+.create-event-btn:active {
+  transform: scale(0.95);
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .group-events-layout {
+    flex-direction: column;
+  }
+
+  .calendar-wrapper,
+  .upComing-events-list {
+    width: 100%;
+    min-height: auto;
+  }
+}

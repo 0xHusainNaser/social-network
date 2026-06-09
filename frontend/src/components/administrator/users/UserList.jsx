@@ -36,43 +36,6 @@ const UserList = ({ users, setter, isBanned = false, type, updateList, setUpdate
         <>
           {isBanned ? <p>Banned Users</p> : <p>Active Users</p>}
           {users.map((user) => (
-            // <div key={user.ID} className="red-box">
-            //   {myProfile?.ID === user.ID && <img src={meIcon} alt="" />}
-            //   <p>ID:{user.ID}</p>
-            //   <p>Usernam:{user.Username}</p>
-            //   <p>Role:{user.Role}</p>
-            //   {isBanned && <p>Expiry:{user.Expiry}</p>}
-            //   {myProfile?.ID !== user.ID && (
-            //     <>
-            //       {myProfile?.Role !== user.Role &&
-            //         roles.includes(user.Role) && (
-            //           <>
-            //             <button
-            //               onClick={() => {
-            //                 setTab("promote");
-            //                 setSelectedUser(user.ID);
-            //               }}
-            //             >
-            //               Edit Role
-            //             </button>
-            //             <button
-            //               onClick={() => {
-            //                 setTab("ban");
-            //                 setSelectedUser(user.ID);
-            //                 setToBan(!isBanned);
-            //               }}
-            //             >
-            //               {isBanned ? "Unban" : "Ban"}
-            //             </button>
-            //             <button onClick={() => DeleteUser(user.ID)}>
-            //               Delete
-            //             </button>
-            //           </>
-            //         )}
-            //     </>
-            //   )}
-            //   {selectedUser === user.ID && <div>{currentTab()}</div>}
-            // </div>
             <UserItem
               key={user.ID}
               user={user}

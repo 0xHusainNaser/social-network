@@ -1,169 +1,165 @@
+/* ===========================
+   PAGE
+=========================== */
+
 .control-users-page {
   width: 100%;
-}
-.control-user {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-  height: 100%;
-}
-.user-list-container {
-  width: 40%;
-  border: 1px solid gold;
-  padding: 15px;
+  padding: 30px;
+  box-sizing: border-box;
+  overflow-x: none;
 }
 
-/* --------    USER ITEM   --------- */
+.control-users-page h1 {
+  margin-bottom: 25px;
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.control-user {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* ===========================
+   USER LIST
+=========================== */
+
+.user-list-container {
+  flex: 1;
+  min-height: 600px;
+
+  padding: 20px;
+
+  border-radius: 18px;
+
+  background: #1b1b1b;
+  border: 1px solid rgba(255,255,255,0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  box-sizing: border-box;
+}
+
+.user-list-container > p {
+  margin: 0 0 10px 0;
+
+  font-size: 22px;
+  font-weight: 700;
+
+  color: white;
+}
+
+/* ===========================
+   USER ITEM
+=========================== */
+
 .user-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
 
-  padding: 16px 18px;
-  margin: 12px 0;
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 18px;
 
   border-radius: 16px;
 
-  background: rgba(31, 31, 31, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-
-  color: white;
-
-  backdrop-filter: blur(10px);
-
-  user-select: none;
+  background: #252525;
+  border: 1px solid rgba(255,255,255,.06);
 
   transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    background .2s,
+    border-color .2s,
+    transform .2s,
+    box-shadow .2s;
 
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.25);
-
-  width: 100%;
+  box-shadow: 0 6px 15px rgba(0,0,0,.25);
 }
 
 .user-item:hover {
-  background: rgba(38, 38, 38, 0.98);
-
-  border-color: rgba(255, 255, 255, 0.12);
-
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.35);
+  background: #2d2d2d;
+  border-color: rgba(255,255,255,.12);
+  transform: translateY(-2px);
 }
 
 .user-item-info {
+  flex: 1;
+
   display: flex;
   flex-direction: column;
-
-  justify-content: center;
-
-  gap: 5px;
-
-  flex: 1;
+  gap: 10px;
 }
 
-.user-item-info > div:first-child {
+/* ===========================
+   USER META
+=========================== */
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.username {
   display: flex;
   align-items: center;
-  gap: 12px;
-  align-items: center;
-  
-}
+  gap: 8px;
 
-.user-item-info p:first-child {
-  font-size: 15px;
-  font-weight: 600;
   margin: 0;
+
+  font-size: 17px;
+  font-weight: 600;
+
+  color: white;
 }
 
-.user-item-info p:last-child {
+.role {
+  margin: 0;
+
+  font-size: 14px;
+
+  color: #a5a5a5;
+}
+
+.expiry {
+  margin: 0;
+
   font-size: 13px;
+
   color: #9ca3af;
-  margin: 2px 0 0;
-}
-.item-buttons {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  
-
 }
 
-.meIconDiv {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  
-  width: 32px;
-  height: 32px;
-  
-  border-radius: 10px;
-  
-  background: rgba(255, 255, 255, 0.06);
-  
-  flex-shrink: 0;
+.expiry span {
+  color: white;
+  font-weight: 500;
 }
+
+/* ===========================
+   ME ICON
+=========================== */
 
 .meIcon {
   width: 18px;
   height: 18px;
-  
+
   filter: brightness(0) invert(1);
 }
-.username{
+
+/* ===========================
+   BUTTONS
+=========================== */
+
+.item-buttons {
   display: flex;
-  align-items: center;
-  gap: 6px;
-}
+  flex-wrap: wrap;
+  gap: 10px;
 
-.grab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  
-  width: 30px;
-  height: 48px;
-  
-  border-radius: 12px;
-  
-  background: rgba(255, 255, 255, 0.05);
-  
-  color: #bdbdbd;
-  
-  cursor: grab;
-  
-  transition:
-  background 0.2s ease,
-  transform 0.15s ease,
-  color 0.2s ease;
-}
-
-.grab:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-}
-
-.grab:active {
-  cursor: grabbing;
-  transform: scale(0.95);
-}
-
-.grab img {
-  width: 16px;
-  height: 16px;
-  
-  filter: brightness(0.7);
-  
-  transition: filter 0.2s ease;
-}
-
-.grab:hover img {
-  filter: brightness(1.4);
+  margin-top: 6px;
 }
 
 .user-item button {
@@ -171,59 +167,97 @@
 
   border: none;
   border-radius: 10px;
-  
-  background: #2d2d2d;
+
+  background: #353535;
+
   color: white;
-  
+
   font-size: 13px;
   font-weight: 500;
-  
+
   cursor: pointer;
-  
+
   transition:
-  background 0.2s ease,
-  transform 0.15s ease;
+    background .2s,
+    transform .15s;
 }
 
 .user-item button:hover {
-  background: #3a3a3a;
+  background: #454545;
 }
 
 .user-item button:active {
-  transform: scale(0.97);
-}
-.expiry {
-  font-size: 13px;
-  color: #9ca3af;
-  
-
+  transform: scale(.96);
 }
 
+/* ===========================
+   DRAG HANDLE
+=========================== */
 
-/* --------    PROMOTE SECTION   --------- */
-/* Container */
-.promote-container {
-   width: 100%;
-  box-sizing: border-box;
+.grab {
+  width: 42px;
+  height: 42px;
+
+  margin-left: 15px;
+
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  /* gap: 50px; */
-  padding: 12px 14px;
-  margin-top: 10px;
+
+  border-radius: 10px;
+
+  background: rgba(255,255,255,.05);
+
+  cursor: grab;
+
+  transition:
+    background .2s,
+    transform .15s;
+}
+
+.grab:hover {
+  background: rgba(255,255,255,.1);
+}
+
+.grab:active {
+  cursor: grabbing;
+  transform: scale(.95);
+}
+
+.grab img {
+  width: 16px;
+  height: 16px;
+
+  filter: brightness(.8);
+}
+
+/* ===========================
+   PROMOTE SECTION
+=========================== */
+
+.promote-container {
+  width: 100%;
+  box-sizing: border-box;
+
+  margin-top: 12px;
+  padding: 14px 16px;
 
   border-radius: 12px;
 
-  background: #242424;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #202020;
+  border: 1px solid rgba(255,255,255,.06);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
 }
 
 .promote-container > div {
   display: flex;
-  align-items: center;
   gap: 12px;
-
-  /* flex-wrap: wrap; */
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .promote-container label {
@@ -231,65 +265,42 @@
   align-items: center;
   gap: 6px;
 
-  padding: 6px 10px;
+  padding: 8px 12px;
 
   border-radius: 8px;
 
-  background: rgba(255, 255, 255, 0.04);
-
-  font-size: 14px;
-  color: #f1f1f1;
+  background: rgba(255,255,255,.05);
 
   cursor: pointer;
 
-  transition:
-    background 0.2s ease,
-    transform 0.15s ease;
+  transition: background .2s;
 }
 
 .promote-container label:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,.09);
 }
 
-.promote-container input[type='radio'] {
+.promote-container input[type="radio"] {
   accent-color: #7c5cff;
-
-  cursor: pointer;
 }
 
 .promote-container button {
-  padding: 8px 14px;
-
-  border: none;
-  border-radius: 10px;
-
   background: #7c5cff;
-  color: white;
-
-  font-size: 14px;
-  font-weight: 500;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.15s ease,
-    opacity 0.2s ease;
 }
 
 .promote-container button:hover {
-  opacity: 0.92;
+  background: #6b4cf2;
 }
 
-.promote-container button:active {
-  transform: scale(0.97);
-}
-
-/* --------    BAN SECTION   --------- */
+/* ===========================
+   BAN MODAL
+=========================== */
 
 .ban-modal-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+
+  background: rgba(0,0,0,.65);
 
   display: flex;
   justify-content: center;
@@ -299,17 +310,21 @@
 }
 
 .ban-modal {
-  background: #1f1f1f;
-  color: white;
+  width: 420px;
+  max-width: 95%;
 
   padding: 24px;
-  border-radius: 12px;
 
-  width: 400px;
+  border-radius: 16px;
+
+  background: #1f1f1f;
+  border: 1px solid rgba(255,255,255,.08);
+
+  color: white;
 
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .ban-section {
@@ -323,3 +338,28 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media (max-width: 900px) {
+
+  .control-user {
+    flex-direction: column;
+  }
+
+  .user-list-container {
+    width: 100%;
+  }
+
+  .promote-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .item-buttons {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+} 
