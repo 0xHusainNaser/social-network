@@ -8,15 +8,21 @@ const GroupEvents = ({ groupId, onCancel }) => {
   const [showEventModal, setShowEventModal] = useState(false)
   const [events, setEvents] = useState([])
   const upComingEvents = events?.filter(
-    (event) => new Date(event.time) > new Date()
+    (event) => new Date(event.start) > new Date()
   )
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API('/events', 'PUT', { groupId })).Events
+      console.log(data)
+
       const formatted = data.map((event) => ({
         ...event,
-        start: new Date(event.time).toISOString().split('T')[0],
-        title: event.description
+        time: new Date(event.start).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }),
+        start: event.start.replace(' ', 'T')
       }))
       setEvents(formatted)
     }
@@ -25,6 +31,12 @@ const GroupEvents = ({ groupId, onCancel }) => {
   return (
     <>
       <div className="group-events-page">
+        <button
+          className="create-event-btn"
+          onClick={() => setShowEventModal(true)}
+        >
+          Add Event
+        </button>
         <div className="group-events-layout">
           <div className="calendar-wrapper">
             <EventsCalendar events={events} />
@@ -33,25 +45,18 @@ const GroupEvents = ({ groupId, onCancel }) => {
           <div className="upComing-events-list">
             {upComingEvents?.map((event) => (
               <div key={event.ID}>
-                <p>
-                  {event.description} - {event.time}
-                </p>
+                  <p>{event.title}</p>
+                  <span>{event.time}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <button
-          className="create-event-btn"
-          onClick={() => setShowEventModal(true)}
-        >
-          +
-        </button>
-
         {showEventModal && (
           <GroupEventModal
             groupId={groupId}
             onCancel={() => setShowEventModal(false)}
+            setEvents={setEvents}
           />
         )}
       </div>
@@ -60,21 +65,33 @@ const GroupEvents = ({ groupId, onCancel }) => {
 }
 export default GroupEvents
 
-export const GroupEventModal = ({ groupId, onCancel }) => {
-  const [description, setDescription] = useState('')
-  const [time, setTime] = useState('')
+export const GroupEventModal = ({ groupId, onCancel, setEvents }) => {
+  const [title, setTitle] = useState('')
+  const [start, setStart] = useState('')
 
   const formatDateTime = (value) => {
     return value.replace('T', ' ') + ':00'
   }
 
   const handleCreate = async () => {
-    const formattedDate = formatDateTime(time)
-    const res = await API('/events', 'POST', {
-      groupId,
-      description,
-      time: formattedDate
-    })
+    const eventId = (
+      await API('/events', 'POST', {
+        groupId,
+        title,
+        start: formatDateTime(start)
+      })
+    ).Events
+    console.log(eventId)
+
+    const get = (await API('/events', 'PUT', { eventId })).Events
+
+    const eventInfo = {
+      ...get,
+      start: new Date(get.start).toISOString().split('T')[0]
+    }
+
+    setEvents((prev) => [...prev, eventInfo])
+
     onCancel()
   }
 
@@ -85,14 +102,14 @@ export const GroupEventModal = ({ groupId, onCancel }) => {
 
         <input
           placeholder="Event description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
         />
 
         <input
           type="datetime-local"
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
+          value={start}
+          onChange={(e) => setStart(e.target.value)}
         />
 
         <div className="confirm-actions">

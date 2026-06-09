@@ -30,10 +30,10 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	var err error
 	session, _ := middleware.AuthMW(r)
 	request.UserID = session.UserID
-	request.Description = strings.TrimSpace(request.Description)
-	request.Time, err = GetUTCTime(request.Time)
+	request.Title = strings.TrimSpace(request.Title)
+	request.Start, err = GetUTCTime(request.Start)
 
-	if err != nil || !groupchats.IsValidBody(request.Description) || request.GroupID == 0 {
+	if err != nil || !groupchats.IsValidBody(request.Title) || request.GroupID == 0 {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -49,7 +49,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := queries.SetEvent(session.UserID, request.GroupID, request.Description, request.Time)
+	res, err := queries.SetEvent(session.UserID, request.GroupID, request.Title, request.Start)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
@@ -82,5 +82,5 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.SuccussCreated(w, path)
+	responses.SuccussFetch(w,id, path)
 }

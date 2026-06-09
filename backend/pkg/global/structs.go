@@ -293,8 +293,8 @@ type Event struct {
 	ID          int    `json:"eventId"`
 	UserID      int    `json:"userId"`
 	GroupID     int    `json:"groupId"`
-	Description string `json:"description"`
-	Time        string `json:"time"`
+	Title string `json:"title"`
+	Start        string `json:"start"`
 	TimeStamp   string `json:"createdAt"`
 }
 

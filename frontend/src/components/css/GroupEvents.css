@@ -1,21 +1,27 @@
-/* MAIN WRAPPER */
+/* ==========================================================
+   MAIN WRAPPER
+========================================================== */
+
 .group-events-page {
   width: 100%;
-  padding: 20px;
   box-sizing: border-box;
-
   position: relative;
 }
 
-/* FLEX LAYOUT: calendar + sidebar */
+/* ==========================================================
+   FLEX LAYOUT (Calendar + Sidebar)
+========================================================== */
+
 .group-events-layout {
   display: flex;
   gap: 20px;
-
-  align-items: flex-start;
+  align-items: stretch; 
 }
 
-/* LEFT: CALENDAR */
+/* ==========================================================
+   LEFT: CALENDAR
+========================================================== */
+
 .calendar-wrapper {
   flex: 3;
 
@@ -26,13 +32,20 @@
   padding: 15px;
 
   min-height: 700px;
+
+  display: flex;
+  flex-direction: column;
 }
 
-/* RIGHT: UPCOMING EVENTS */
+/* ==========================================================
+   RIGHT: UPCOMING EVENTS
+========================================================== */
+
 .upComing-events-list {
   flex: 1;
 
-  background: #1b1b1b;
+  background: #181818;
+
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
 
@@ -42,67 +55,137 @@
   flex-direction: column;
   gap: 10px;
 
-  max-height: 700px;
+  min-height: 700px;
+
   overflow-y: auto;
+
 }
 
-/* EVENT ITEM */
+/* ==========================================================
+   SECTION TITLE (replace ::before if you prefer JSX title)
+========================================================== */
+
+.upComing-events-list::before {
+  content: 'Upcoming Events';
+  display: block;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  color: #9ca3af;
+
+  margin-bottom: 10px;
+}
+
+/* ==========================================================
+   EVENT CARD
+========================================================== */
+
 .upComing-events-list > div {
-  padding: 10px;
+  padding: 12px;
 
-  background: #252525;
-  border-radius: 10px;
+  background: rgba(37, 37, 37, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
 
   color: white;
-
-  transition: 0.2s;
-}
-
-.upComing-events-list > div:hover {
-  background: #2f2f2f;
-}
-
-/* BLUE FLOATING CREATE BUTTON */
-.create-event-btn {
-  position: absolute;
-
-  bottom: 25px;
-  right: 25px;
-
-  width: 55px;
-  height: 55px;
-
-  border-radius: 50%;
-
-  background: #3b82f6; /* blue */
-  color: white;
-
-  font-size: 28px;
-  font-weight: bold;
-
-  border: none;
 
   cursor: pointer;
 
+  transition: 0.2s ease;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.upComing-events-list > div:hover {
+  background: rgba(55, 55, 55, 0.9);
+  transform: translateY(-1px);
+
+  border-color: rgba(124, 92, 255, 0.3);
+}
+
+/* ==========================================================
+   TEXT INSIDE EVENTS
+========================================================== */
+
+.upComing-events-list p {
+  margin: 0;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  color: #e5e7eb;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* TIME BADGE */
+.upComing-events-list span {
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #a5b4fc;
+
+  background: rgba(124, 92, 255, 0.15);
+
+  padding: 3px 8px;
+
+  border-radius: 8px;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   CREATE EVENT BUTTON (modern floating style)
+========================================================== */
+
+.create-event-btn {
+  justify-self: flex-end;
+  background: #3b82f6;
+  color: white;
+  padding: 5px 10px;
+  font-size: 0.875rem;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
-
-  transition: 0.2s;
+  margin-bottom: 15px;
+  border-radius: 8px;
 }
-
 .create-event-btn:hover {
-  transform: scale(1.05);
   background: #2563eb;
 }
 
-.create-event-btn:active {
-  transform: scale(0.95);
+/* ==========================================================
+   SCROLLBAR
+========================================================== */
+
+.upComing-events-list::-webkit-scrollbar {
+  width: 8px;
 }
 
-/* RESPONSIVE */
+.upComing-events-list::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 10px;
+}
+
+.upComing-events-list::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
 @media (max-width: 900px) {
   .group-events-layout {
     flex-direction: column;
@@ -113,4 +196,324 @@
     width: 100%;
     min-height: auto;
   }
+}
+
+/* -------- Calendar ----------- */
+
+/* ==========================================================
+   FULLCALENDAR - DARK MODERN THEME
+========================================================== */
+
+.fc {
+  --fc-border-color: rgba(255, 255, 255, 0.08);
+  --fc-page-bg-color: #181818;
+  --fc-neutral-bg-color: #202020;
+  --fc-list-event-hover-bg-color: #2b2b2b;
+  --fc-today-bg-color: rgba(59, 130, 246, 0.12);
+
+  background: #181818;
+  color: #f5f5f5;
+
+  border-radius: 16px;
+
+  padding: 15px;
+
+  font-family: inherit;
+}
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.fc-header-toolbar {
+  margin-bottom: 20px !important;
+}
+
+.fc-toolbar-title {
+  font-size: 28px !important;
+  font-weight: 700;
+  color: white;
+}
+
+/* ==========================================================
+   BUTTONS
+========================================================== */
+
+.fc-button {
+  background: #3b82f6 !important;
+  border: none !important;
+
+  border-radius: 10px !important;
+
+  padding: 8px 14px !important;
+
+  font-size: 14px !important;
+  font-weight: 600 !important;
+
+  transition: 0.2s !important;
+
+  box-shadow: none !important;
+}
+
+.fc-button:hover {
+  background: #2563eb !important;
+}
+
+.fc-button:active {
+  transform: scale(0.97);
+}
+
+.fc-button-primary:not(:disabled).fc-button-active {
+  background: #1d4ed8 !important;
+}
+
+/* ==========================================================
+   TABLE
+========================================================== */
+
+.fc-scrollgrid {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================
+   DAY HEADERS
+========================================================== */
+
+.fc-col-header-cell {
+  background: #222;
+}
+
+.fc-col-header-cell-cushion {
+  color: white;
+  text-decoration: none;
+
+  padding: 10px 0;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   DAYS
+========================================================== */
+
+.fc-daygrid-day {
+  background: #1b1b1b;
+
+  transition: 0.2s;
+}
+
+.fc-daygrid-day:hover {
+  background: #232323;
+}
+
+.fc-day-today {
+  background: rgba(59, 130, 246, 0.12) !important;
+}
+
+/* increase day height */
+
+.fc-daygrid-day-frame {
+  min-height: 110px;
+}
+
+/* ==========================================================
+   DAY NUMBER
+========================================================== */
+
+.fc-daygrid-day-number {
+  color: white;
+  text-decoration: none;
+
+  font-weight: 600;
+
+  padding: 8px;
+}
+
+/* ==========================================================
+   EVENTS
+========================================================== */
+
+.fc-event {
+  background: #243795 !important;
+
+  border: none !important;
+
+  border-radius: 8px !important;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.fc-event:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.fc-event-title {
+  font-size: 12px;
+  font-weight: 600;
+
+  color: white;
+}
+
+.fc-event-time {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ==========================================================
+   + MORE LINK
+========================================================== */
+
+.fc-daygrid-more-link {
+  color: #60a5fa;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+}
+
+.fc-daygrid-more-link:hover {
+  color: white;
+}
+
+/* ==========================================================
+   LIST VIEW
+========================================================== */
+
+.fc-list {
+  background: #1b1b1b;
+}
+
+.fc-list-day-cushion {
+  background: #222 !important;
+
+  color: white;
+
+  font-weight: 700;
+}
+
+.fc-list-event td {
+  background: #1b1b1b;
+
+  color: white;
+
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.fc-list-event:hover td {
+  background: #2b2b2b !important;
+}
+
+/* ==========================================================
+   POPUP (+ MORE)
+========================================================== */
+
+.fc-popover {
+  background: #222;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  border-radius: 12px;
+
+  color: white;
+}
+
+.fc-popover-header {
+  background: #2c2c2c;
+
+  color: white;
+
+  font-weight: 600;
+
+  padding: 8px 12px;
+}
+
+.fc-popover-body {
+  padding: 10px;
+}
+
+/* ==========================================================
+   SCROLLBAR
+========================================================== */
+
+.fc-scroller::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.fc-scroller::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 10px;
+}
+
+.fc-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+  .fc-toolbar {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fc-toolbar-title {
+    font-size: 22px !important;
+  }
+
+  .fc-button {
+    font-size: 13px !important;
+    padding: 6px 10px !important;
+  }
+
+  .fc-daygrid-day-frame {
+    min-height: 80px;
+  }
+
+  .fc-event-title {
+    font-size: 11px;
+  }
+}
+
+.event-item {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+  padding: 3px 5px;
+}
+/* TITLE */
+.event-title {
+  font-weight: 600;
+  color: #f5f5f5;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  max-width: 70%;
+}
+
+/* TIME */
+.event-time {
+  font-size: 10px;
+  font-weight: 500;
+
+  color: #a5b4fc; /* soft blue-purple */
+
+  flex-shrink: 0;
 }
