@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 import { useParams } from "react-router-dom";
 import GroupMembers from "../components/GroupMembers";
+import GroupPosts from "../components/GroupPosts";
 
 const Group = () => {
   const [group, setGroup] = useState({});
@@ -22,6 +23,7 @@ const Group = () => {
       case "chat":
         break;
       case "posts":
+        return <GroupPosts groupId={groupId} />;
         break;
       case "events":
         break;

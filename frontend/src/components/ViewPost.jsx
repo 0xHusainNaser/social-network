@@ -29,16 +29,16 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     fetchPosts();
   }, [pager.trigger]);
   const fetchPosts = async () => {
-    
     let targetId = 0;
-    if (posts.length != 0) targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
-    console.log("TARGET", targetId)
+    if (posts.length != 0)
+      targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
+    console.log("TARGET", targetId);
     const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
   };
   console.log(pager);
-  console.log(posts)
+  console.log(posts);
   const deletePost = async (postId) => {
     try {
       const res = await API("/posts", "DELETE", { postId });
