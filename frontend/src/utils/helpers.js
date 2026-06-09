@@ -204,3 +204,15 @@ export const LimitLength = (text, length) => {
   if (length < 4) return;
   return text.length > length ? text.slice(0, length - 3) + "..." : text;
 };
+
+export const CapitalizeFirstAlpha = (str) => {
+  const index = str.search(/[a-z]/i);
+
+  if (index === -1) return str; // no letters found
+
+  return (
+    str.slice(0, index) +
+    str[index].toUpperCase() +
+    str.slice(index + 1).toLowerCase()
+  );
+};

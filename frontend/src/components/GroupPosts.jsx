@@ -8,6 +8,7 @@ import deleteIcon from "../assets/icons/trash.svg";
 import ConfirmModal from "./ConfirmModal";
 import AddReport from "./AddReport";
 import Reactions from "./Reactions";
+import { CreatePost } from "./CreatePost";
 
 const GroupPosts = ({ groupId }) => {
   const [user, setUser] = useState(null);
@@ -22,6 +23,15 @@ const GroupPosts = ({ groupId }) => {
     open: false,
     id: null,
   });
+  const deletePost = async (postId) => {
+    try {
+      const res = await API("/posts", "DELETE", { postId });
+      setPosts(posts.filter((post) => post.ID !== postId));
+      console.log(res);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   const showDeleteModal = async (postId) => {
     setDeleteModal({
       open: true,
@@ -63,6 +73,17 @@ const GroupPosts = ({ groupId }) => {
 
   return (
     <>
+      <div className="group-create-post">
+        {user && (
+          <CreatePost
+            user={user}
+            posts={posts}
+            setPosts={setPosts}
+            groupId={groupId}
+            location={"group"}
+          />
+        )}
+      </div>
       <div className="group-posts-containers">
         {posts?.map((post) => (
           <div
