@@ -32,16 +32,19 @@ const WSocket = ({ children }) => {
         }
 
         if (currentChat.type == "group") {
-          const message = (
+          console.log("GroupWS:", messages);
+
+          const GroupMessage = (
             await API("/chats", "PUT", {
               messageId: Number(wsMessage.objectId),
             })
-          ).DirectMessages;
-          if (message.userId == currentChat.id) {
-            setCurrentChat((prev) => {
-              prev.messages.push(message);
-              return prev;
-            });
+          ).GroupChats;
+          console.log("GroupWSMsg:", GroupMessage);
+          if (GroupMessage.groupId == currentChat.id) {
+            setCurrentChat((prev) => ({
+              ...prev,
+              messages: [...prev.messages, GroupMessage],
+            }));
             return;
           }
         }

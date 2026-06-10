@@ -3,6 +3,7 @@ import { API } from "../api/general";
 import { useParams } from "react-router-dom";
 import GroupMembers from "../components/GroupMembers";
 import GroupPosts from "../components/GroupPosts";
+import GroupChats from "../components/GroupChats";
 
 const Group = () => {
   const [group, setGroup] = useState({});
@@ -12,7 +13,6 @@ const Group = () => {
     const asyncEffect = async () => {
       const data = (await API("/groups", "PUT", { groupId })).Groups;
       setGroup(data);
-      //   console.log(data);
     };
     asyncEffect();
   }, []);
@@ -21,6 +21,7 @@ const Group = () => {
     switch (tab) {
       default:
       case "chat":
+        return <GroupChats groupId={groupId} />;
         break;
       case "posts":
         return <GroupPosts groupId={groupId} />;

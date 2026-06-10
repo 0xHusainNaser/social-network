@@ -145,6 +145,18 @@ export const FetchMessageData = async (data) => {
     };
   }
   if (category == "group") {
+    const message = (
+      await API("/chats", "PUT", { messageId: Number(data.objectId) })
+    ).GroupChats;
+    console.log("test:", message.userId);
+
+    const username = (await API("/profile", "PUT", { userId: message.userId }))
+      .Profile.Username;
+    return {
+      username: username,
+      message: message.body,
+      url: `/group/${message.groupId}`,
+    };
   }
 
   const notification = (
@@ -185,6 +197,16 @@ export const enrichDirectMessage = async (message) => {
     return message;
   }
   message.image = await ImageAPI("/dms/images", {
+    messageId: message.messageId || message.ID,
+  });
+  return message;
+};
+
+export const enrichGroupMessage = async (message) => {
+  if (!message.hasImage || message.image) {
+    return message;
+  }
+  message.image = await ImageAPI("/chats/images", {
     messageId: message.messageId || message.ID,
   });
   return message;
