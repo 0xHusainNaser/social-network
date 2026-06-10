@@ -19,8 +19,8 @@ import './css/ViewPost.css'
 import dots from '../assets/icons/dots.svg'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import deleteIcon from '../assets/icons/trash.svg'
+import PostSkeleton from './PostSkeleton'
 
-//MAX BODY IS 250 char
 
 export const ViewPost = ({ user, posts, setPosts }) => {
   const navigate = useNavigate()
@@ -35,10 +35,16 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     id: null
   })
 
+
   useEffect(() => {
+    const fetchPosts = async () => {
+      const res = await API('/posts', 'PUT')
+      const enriched = await enrichPosts(res.Posts)
+      setPosts(enriched)
+    }
     fetchPosts()
   }, [])
-
+  
   // useEffect(() => {
   //   function handleClickOutside() {
   //     setOpenMenu(null)
@@ -53,11 +59,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   //   }
   // }, [openMenu])
 
-  const fetchPosts = async () => {
-    const res = await API('/posts', 'PUT')
-    const enriched = await enrichPosts(res.Posts)
-    setPosts(enriched)
-  }
   const deletePost = async (postId) => {
     try {
       const res = await API('/posts', 'DELETE', { postId })
@@ -88,89 +89,94 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   return (
     <>
       <div className="posts-containers">
-        {posts?.map((post) => (
-          <div
-            key={post.ID}
-            className="post-card"
-            onClick={(e) => handlePostClick(post.ID)}
-          >
-            <div className="post-userInfo">
-              <Link to={`/profile/${post.UserID}`}>
-                {post.userImage ? (
-                  <ImageFromBytes bytes={post.userImage} cName="main-pfp" />
-                ) : (
-                  <img
-                    onClick={(e) => e.stopPropagation()}
-                    loading="lazy"
-                    src={defaultPfp}
-                    alt="Default Avatar"
-                    className="main-pfp"
-                  />
-                )}
-              </Link>
-              <div className="post-middle">
-                <p className="post-username">{post?.user?.Profile?.Username}</p>
-                <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
-              </div>
-              <div className="post-menu-wrapper">
-                <button
-                  className="post-menu-btn"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setOpenMenu(openMenu === post.ID ? null : post.ID)
-                  }}
-                >
-                  <img src={dots} alt="Menu" />
-                </button>
-
-                {openMenu === post.ID && (
-                  <div className="post-menu">
-                    {user && post?.user?.Profile?.ID === user.ID && (
-                      <button
-                        className="menu-item delete"
-                        onClick={(e) => {
-                          showDeleteModal(post.ID)
-                          setOpenMenu(null)
-                          e.stopPropagation()
-                        }}
-                      >
-                        <img
-                          className="menu-img delete"
-                          loading="lazy"
-                          src={deleteIcon}
-                          alt="Delete Post"
-                        />
-                        Delete
-                      </button>
+        {posts.length === 0
+          ? (Array.from({ length: 2 }, (_, i) => <PostSkeleton key={i} />))
+          : posts?.map((post) => (
+              <div
+                key={post.ID}
+                className="post-card"
+                onClick={(e) => handlePostClick(post.ID)}
+              >
+                <div className="post-userInfo">
+                  <Link to={`/profile/${post.UserID}`}>
+                    {post.userImage ? (
+                      <ImageFromBytes bytes={post.userImage} cName="main-pfp" />
+                    ) : (
+                      <img
+                        onClick={(e) => e.stopPropagation()}
+                        loading="lazy"
+                        src={defaultPfp}
+                        alt="Default Avatar"
+                        className="main-pfp"
+                      />
                     )}
-
+                  </Link>
+                  <div className="post-middle">
+                    <p className="post-username">
+                      {post?.user?.Profile?.Username}
+                    </p>
+                    <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
+                  </div>
+                  <div className="post-menu-wrapper">
                     <button
-                      className="menu-item report"
+                      className="post-menu-btn"
                       onClick={(e) => {
-                        setOpenMenu(null)
-                        setShowReportModal({ open: true, id: post.ID })
+                        e.stopPropagation()
+                        setOpenMenu(openMenu === post.ID ? null : post.ID)
                       }}
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="24px"
-                        viewBox="0 -960 960 960"
-                        width="24px"
-                        fill="#e3e3e3"
-                      >
-                        <path d="M280-80q-33 0-56.5-23.5T200-160v-640q0-33 23.5-56.5T280-880h247q16 0 30.5 6t25.5 17l154 154q11 11 17 25.5t6 30.5v487q0 33-23.5 56.5T680-80H280Zm160-720H280v640h400v-400H560q-50 0-85-35t-35-85v-120Zm80 0v120q0 17 11.5 28.5T560-640h120v-7L527-800h-7ZM400-200q-17 0-28.5-11.5T360-240q0-17 11.5-28.5T400-280h80q17 0 28.5 11.5T520-240q0 17-11.5 28.5T480-200h-80Zm0-160q-17 0-28.5-11.5T360-400q0-17 11.5-28.5T400-440h160q17 0 28.5 11.5T600-400q0 17-11.5 28.5T560-360H400Z" />
-                      </svg>
-                      Report
+                      <img src={dots} alt="Menu" />
                     </button>
+
+                    {openMenu === post.ID && (
+                      <div className="post-menu">
+                        {user && post?.user?.Profile?.ID === user.ID && (
+                          <button
+                            className="menu-item delete"
+                            onClick={(e) => {
+                              showDeleteModal(post.ID)
+                              setOpenMenu(null)
+                              e.stopPropagation()
+                            }}
+                          >
+                            <img
+                              className="menu-img delete"
+                              loading="lazy"
+                              src={deleteIcon}
+                              alt="Delete Post"
+                            />
+                            Delete
+                          </button>
+                        )}
+
+                        <button
+                          className="menu-item report"
+                          onClick={(e) => {
+                            setOpenMenu(null)
+                            setShowReportModal({ open: true, id: post.ID })
+                          }}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="24px"
+                            viewBox="0 -960 960 960"
+                            width="24px"
+                            fill="#e3e3e3"
+                          >
+                            <path d="M280-80q-33 0-56.5-23.5T200-160v-640q0-33 23.5-56.5T280-880h247q16 0 30.5 6t25.5 17l154 154q11 11 17 25.5t6 30.5v487q0 33-23.5 56.5T680-80H280Zm160-720H280v640h400v-400H560q-50 0-85-35t-35-85v-120Zm80 0v120q0 17 11.5 28.5T560-640h120v-7L527-800h-7ZM400-200q-17 0-28.5-11.5T360-240q0-17 11.5-28.5T400-280h80q17 0 28.5 11.5T520-240q0 17-11.5 28.5T480-200h-80Zm0-160q-17 0-28.5-11.5T360-400q0-17 11.5-28.5T400-440h160q17 0 28.5 11.5T600-400q0 17-11.5 28.5T560-360H400Z" />
+                          </svg>
+                          Report
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
+                <pre className="post-body">{post.Body}</pre>
+                {post.image && <ImageFromBytes bytes={post.image} />}
+                <Reactions data={post.Reactions} />
               </div>
-            </div>
-            <pre className="post-body">{post.Body}</pre>
-            {post.image && <ImageFromBytes bytes={post.image} />}
-            <Reactions data={post.Reactions} />
-          </div>
-        ))}
+            ))}
+
         {deleteModal.open && (
           <ConfirmModal
             open={deleteModal.open}
