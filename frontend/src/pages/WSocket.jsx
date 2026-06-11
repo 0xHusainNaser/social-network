@@ -3,6 +3,7 @@ import Notify from "../components/notify";
 import "./css/WSocket.css";
 import { GlobalContext } from "../components/GlobalContext";
 import { API } from "../api/general";
+import { enrichGroupMessages, enrichDirectMessage } from "../utils/helpers";
 
 export const WSContext = React.createContext();
 
@@ -41,9 +42,10 @@ const WSocket = ({ children }) => {
           ).GroupChats;
           console.log("GroupWSMsg:", GroupMessage);
           if (GroupMessage.groupId == currentChat.id) {
+            const enriched = await enrichGroupMessages([GroupMessage]);
             setCurrentChat((prev) => ({
               ...prev,
-              messages: [...prev.messages, GroupMessage],
+              messages: [...prev.messages, enriched[0]],
             }));
             return;
           }

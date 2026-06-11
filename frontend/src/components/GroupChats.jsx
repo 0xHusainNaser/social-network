@@ -1,6 +1,9 @@
 import React, { useContext, useEffect, useState } from "react";
 import { GlobalContext } from "../components/GlobalContext";
 import { API, FormAPI } from "../api/general";
+import { enrichGroupMessages } from "../utils/helpers";
+import { ImageFromBytes } from "./ImageFromBytes";
+import defaultPfp from "../assets/images/default_pfp.jpg";
 
 const GroupChats = ({ groupId }) => {
   const { currentChat, setCurrentChat } = useContext(GlobalContext);
@@ -13,7 +16,8 @@ const GroupChats = ({ groupId }) => {
     if (!groupId) return;
     const asyncEffect = async () => {
       const prevChat = (await API("/chats", "PUT", { groupId })).GroupChats;
-      setMessages(prevChat);
+      const enriched = await enrichGroupMessages(prevChat);
+      setMessages(enriched);
     };
     asyncEffect();
     return () => {
@@ -33,30 +37,45 @@ const GroupChats = ({ groupId }) => {
     // console.log("msgID:", messageId);
 
     const sent = (await API("/chats", "PUT", { messageId })).GroupChats;
+    const enrichedSent = await enrichGroupMessages([sent]);
     setCurrentChat((prev) => ({
       ...prev,
-      messages: [...(prev.messages || []), sent],
+      messages: [...(prev.messages || []), enrichedSent[0]],
     }));
     setInput("");
     setImage(null);
   };
-  // console.log("msg:", messages);
-  // console.log("currentChat:", currentChat);
 
   return (
     <>
       <div>
         {messages.map((message) => {
+          const sender = message.user.username;
           return (
             <div key={message.messageId}>
-              <p>{message.body}</p>
+              {message.user.avatar ? (
+                <ImageFromBytes bytes={message.user.avatar} cName="main-pfp" />
+              ) : (
+                <img src={defaultPfp} className="main-pfp" />
+              )}
+              <p>
+                {sender}: {message.body}
+              </p>
             </div>
           );
         })}
         {currentChat.messages?.map((msg) => {
+          const sender = msg.user?.username;
           return (
             <div key={msg.messageId}>
-              <p>{msg.body}</p>
+              {msg.user?.avatar ? (
+                <ImageFromBytes bytes={msg.user.avatar} cName="main-pfp" />
+              ) : (
+                <img src={defaultPfp} className="main-pfp" />
+              )}
+              <p>
+                {sender}: {msg.body}
+              </p>
             </div>
           );
         })}

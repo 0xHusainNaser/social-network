@@ -212,6 +212,30 @@ export const enrichGroupMessage = async (message) => {
   return message;
 };
 
+export const enrichGroupMessages = async (messages) => {
+  if (!messages || messages.length === 0) return [];
+  return Promise.all(
+    messages.map(async (message) => {
+      const userPromise = message.userId
+        ? API("/profile", "PUT", { userId: message.userId })
+        : Promise.resolve(null);
+
+      const user = await userPromise;
+      const profile = user.Profile;
+
+      const avatar =
+        message.userId && profile?.HasAvatar
+          ? await ImageAPI("/profile", { userId: message.userId, avatar: true })
+          : null;
+
+      return {
+        ...message,
+        user: { username: profile.Username, avatar },
+      };
+    }),
+  );
+};
+
 export const enrichComment = async (comment) => {
   if (!comment.HasImage || comment.image) {
     return comment;
