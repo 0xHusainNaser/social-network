@@ -4,6 +4,8 @@ import { API } from '../api/general'
 import EventsCalendar from './EventsCalendar'
 import './css/GroupEvents.css'
 
+// ! Need to prevent users from creating events in the past and interacting in the past 
+
 const GroupEvents = ({ groupId, onCancel }) => {
   const [showEventModal, setShowEventModal] = useState(false)
   const [events, setEvents] = useState([])
