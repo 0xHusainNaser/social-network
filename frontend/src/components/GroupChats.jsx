@@ -4,6 +4,7 @@ import { API, FormAPI } from "../api/general";
 import { enrichGroupMessages } from "../utils/helpers";
 import { ImageFromBytes } from "./ImageFromBytes";
 import defaultPfp from "../assets/images/default_pfp.jpg";
+import imgUp from "../assets/icons/img-upload2.svg";
 
 const GroupChats = ({ groupId }) => {
   const { currentChat, setCurrentChat } = useContext(GlobalContext);
@@ -34,7 +35,6 @@ const GroupChats = ({ groupId }) => {
       formData.append("image", imageFile);
     }
     const messageId = (await FormAPI("/chats", formData)).GroupChats;
-    // console.log("msgID:", messageId);
 
     const sent = (await API("/chats", "PUT", { messageId })).GroupChats;
     const enrichedSent = await enrichGroupMessages([sent]);
@@ -45,6 +45,21 @@ const GroupChats = ({ groupId }) => {
     setInput("");
     setImage(null);
   };
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      setImage({
+        file,
+        url: URL.createObjectURL(file),
+      });
+    }
+  };
+  const removeImage = () => {
+    setImage(null);
+  };
+
+  console.log("msg:", messages);
 
   return (
     <>
@@ -61,6 +76,9 @@ const GroupChats = ({ groupId }) => {
               <p>
                 {sender}: {message.body}
               </p>
+              {message.hasImage && (
+                <ImageFromBytes cName="img-dm" bytes={message.image} />
+              )}
             </div>
           );
         })}
@@ -76,24 +94,62 @@ const GroupChats = ({ groupId }) => {
               <p>
                 {sender}: {msg.body}
               </p>
+              {msg.hasImage && (
+                <ImageFromBytes cName="img-dm" bytes={msg.image} />
+              )}
             </div>
           );
         })}
       </div>
-      <input
-        type="text"
-        placeholder="Type a message..."
-        value={inputted}
-        onChange={(e) => {
-          setInput(e.target.value);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            sendMessage();
-          }
-        }}
-      />
-      <button onClick={sendMessage}>Send</button>
+      {image && (
+        <div className="image-preview">
+          <div className="image-box">
+            <img
+              className="img-preview"
+              loading="lazy"
+              src={image.url}
+              alt="preview"
+            />
+
+            <button
+              type="button"
+              className="remove-image-btn"
+              onClick={removeImage}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+      <div>
+        <label htmlFor="imgUp" className="upload-icon-dm">
+          <img loading="lazy" src={imgUp} alt="upload" />
+        </label>
+        <input
+          type="file"
+          id="imgUp"
+          hidden
+          accept="image/*"
+          name="image"
+          onChange={(e) => {
+            handleImageChange(e);
+          }}
+        />
+        <input
+          type="text"
+          placeholder="Type a message..."
+          value={inputted}
+          onChange={(e) => {
+            setInput(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              sendMessage();
+            }
+          }}
+        />
+        <button onClick={sendMessage}>Send</button>
+      </div>
     </>
   );
 };

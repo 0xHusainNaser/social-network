@@ -202,16 +202,6 @@ export const enrichDirectMessage = async (message) => {
   return message;
 };
 
-export const enrichGroupMessage = async (message) => {
-  if (!message.hasImage || message.image) {
-    return message;
-  }
-  message.image = await ImageAPI("/chats/images", {
-    messageId: message.messageId || message.ID,
-  });
-  return message;
-};
-
 export const enrichGroupMessages = async (messages) => {
   if (!messages || messages.length === 0) return [];
   return Promise.all(
@@ -227,10 +217,15 @@ export const enrichGroupMessages = async (messages) => {
         message.userId && profile?.HasAvatar
           ? await ImageAPI("/profile", { userId: message.userId, avatar: true })
           : null;
-
+      const image = message.hasImage
+        ? await ImageAPI("/chats/images", {
+            messageId: message.messageId || message.ID,
+          })
+        : null;
       return {
         ...message,
         user: { username: profile.Username, avatar },
+        image
       };
     }),
   );
