@@ -13,21 +13,33 @@ const GroupEvents = ({ groupId, onCancel }) => {
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API('/events', 'PUT', { groupId })).Events
-      console.log(data)
 
-      const formatted = data.map((event) => ({
-        ...event,
-        time: new Date(event.start).toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true
-        }),
-        start: event.start.replace(' ', 'T')
-      }))
+      const formatted = await Promise.all(
+        data.map(async (event) => {
+          const inter = (
+            await API('/events/interactions', 'PUT', {
+              eventId: event.eventId
+            })
+          ).EventInteractions[0]
+
+          return {
+            ...event,
+            time: new Date(event.start).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: true
+            }),
+            start: event.start.replace(' ', 'T'),
+            interaction: inter || 'none'
+          }
+        })
+      )
+
       setEvents(formatted)
     }
+
     asyncEffect()
-  }, [])
+  }, [groupId])
   return (
     <>
       <div className="group-events-page">
@@ -45,15 +57,15 @@ const GroupEvents = ({ groupId, onCancel }) => {
           <div className="upComing-events-list">
             {upComingEvents?.map((event) => (
               <div key={event.ID}>
-                  <p>{event.title}</p>
-                  <span>{event.time}</span>
+                <p>{event.title}</p>
+                <span>{event.time}</span>
               </div>
             ))}
           </div>
         </div>
 
         {showEventModal && (
-          <GroupEventModal
+          <CreateGroupEventModal
             groupId={groupId}
             onCancel={() => setShowEventModal(false)}
             setEvents={setEvents}
@@ -65,7 +77,7 @@ const GroupEvents = ({ groupId, onCancel }) => {
 }
 export default GroupEvents
 
-export const GroupEventModal = ({ groupId, onCancel, setEvents }) => {
+export const CreateGroupEventModal = ({ groupId, onCancel, setEvents }) => {
   const [title, setTitle] = useState('')
   const [start, setStart] = useState('')
 
