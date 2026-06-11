@@ -11,8 +11,15 @@ const CreateGroup = ({ setGroups }) => {
     };
     setData(newData);
     const res = await API("/groups", "POST", newData);
-    const get = (await API("/groups")).Groups;
-    setGroups(get);
+    const memberships = (await API("/members", "PUT")).GroupMembers;
+    const temp = await Promise.all(
+      memberships.map(async (g) => {
+        const data = (await API("/groups", "PUT", { groupId: g.groupId }))
+          .Groups;
+        return { id: g.groupId, title: data.title, desc: data.description };
+      }),
+    );
+    setGroups(temp);
   };
   return (
     <div>
