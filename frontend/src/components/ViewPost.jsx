@@ -1,96 +1,89 @@
-import { useEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 // FUNCTIONS
-import { ImageFromBytes } from './ImageFromBytes'
-import { formatTimeAgo, enrichPosts } from '../utils/helpers'
-import { API } from '../api/general'
+import { ImageFromBytes } from "./ImageFromBytes";
+import { formatTimeAgo, enrichPosts } from "../utils/helpers";
+import { API } from "../api/general";
 
 // COMPONENTS
-import ConfirmModal from './ConfirmModal'
-import Reactions from './Reactions'
-import AddReport from './AddReport'
+import ConfirmModal from "./ConfirmModal";
+import Reactions from "./Reactions";
+import AddReport from "./AddReport";
 
 // CSS
-import './css/ViewPost.css'
+import "./css/ViewPost.css";
 
 // ICONS
-import dots from '../assets/icons/dots.svg'
-import defaultPfp from '../assets/images/default_pfp.jpg'
-import deleteIcon from '../assets/icons/trash.svg'
-import PostSkeleton from './PostSkeleton'
-
+import dots from "../assets/icons/dots.svg";
+import defaultPfp from "../assets/images/default_pfp.jpg";
+import deleteIcon from "../assets/icons/trash.svg";
+import PostSkeleton from "./PostSkeleton";
 
 export const ViewPost = ({ user, posts, setPosts }) => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-  const [openMenu, setOpenMenu] = useState(null)
+  const [openMenu, setOpenMenu] = useState(null);
+  const [pager, setPager] = useState({ trigger: false, steps: -2 });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
   const [showReportModel, setShowReportModal] = useState({
     open: false,
-    id: null
-  })
-
+    id: null,
+  });
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      const res = await API('/posts', 'PUT')
-      const enriched = await enrichPosts(res.Posts)
-      setPosts(enriched)
-    }
-    fetchPosts()
-  }, [])
-  
-  // useEffect(() => {
-  //   function handleClickOutside() {
-  //     setOpenMenu(null)
-  //   }
-
-  //   if (openMenu !== null) {
-  //     document.addEventListener('mousedown', handleClickOutside)
-  //   }
-
-  //   return () => {
-  //     document.removeEventListener('mousedown', handleClickOutside)
-  //   }
-  // }, [openMenu])
-
+    fetchPosts();
+  }, [pager.trigger]);
+  const fetchPosts = async () => {
+    let targetId = 0;
+    if (posts.length != 0)
+      targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
+    console.log("TARGET", targetId);
+    const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
+    const enriched = await enrichPosts(res.Posts);
+    setPosts(enriched);
+  };
+  console.log(pager);
+  console.log(posts);
   const deletePost = async (postId) => {
     try {
-      const res = await API('/posts', 'DELETE', { postId })
-      setPosts(posts.filter((post) => post.ID !== postId))
-      console.log(res)
+      const res = await API("/posts", "DELETE", { postId });
+      setPosts(posts.filter((post) => post.ID !== postId));
+      console.log(res);
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
+  };
   const showDeleteModal = async (postId) => {
     setDeleteModal({
       open: true,
-      id: postId
-    })
-  }
+      id: postId,
+    });
+  };
   const hideDeleteModal = () => {
     setDeleteModal({
       open: false,
-      id: null
-    })
-  }
+      id: null,
+    });
+  };
 
   const handlePostClick = (postId) => {
-    if (openMenu !== null) return
-    navigate(`/post/${postId}`)
-  }
+    if (openMenu !== null) return;
+    navigate(`/post/${postId}`);
+  };
+  const nextPage = () => {
+    setPager((prev) => ({ ...prev, trigger: !prev.trigger }));
+  };
 
   return (
     <>
       <div className="posts-containers">
         {posts.length === 0
-          ? (Array.from({ length: 2 }, (_, i) => <PostSkeleton key={i} />))
+          ? Array.from({ length: 2 }, (_, i) => <PostSkeleton key={i} />)
           : posts?.map((post) => (
               <div
                 key={post.ID}
@@ -121,8 +114,8 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                     <button
                       className="post-menu-btn"
                       onClick={(e) => {
-                        e.stopPropagation()
-                        setOpenMenu(openMenu === post.ID ? null : post.ID)
+                        e.stopPropagation();
+                        setOpenMenu(openMenu === post.ID ? null : post.ID);
                       }}
                     >
                       <img src={dots} alt="Menu" />
@@ -134,9 +127,9 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                           <button
                             className="menu-item delete"
                             onClick={(e) => {
-                              showDeleteModal(post.ID)
-                              setOpenMenu(null)
-                              e.stopPropagation()
+                              showDeleteModal(post.ID);
+                              setOpenMenu(null);
+                              e.stopPropagation();
                             }}
                           >
                             <img
@@ -152,8 +145,8 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                         <button
                           className="menu-item report"
                           onClick={(e) => {
-                            setOpenMenu(null)
-                            setShowReportModal({ open: true, id: post.ID })
+                            setOpenMenu(null);
+                            setShowReportModal({ open: true, id: post.ID });
                           }}
                         >
                           <svg
@@ -183,8 +176,8 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             title="Delete Post"
             message="Are you sure you want to delete this post?"
             onConfirm={() => {
-              deletePost(deleteModal.id)
-              hideDeleteModal()
+              deletePost(deleteModal.id);
+              hideDeleteModal();
             }}
             onCancel={hideDeleteModal}
           />
@@ -192,11 +185,12 @@ export const ViewPost = ({ user, posts, setPosts }) => {
         {showReportModel.open && (
           <AddReport
             objectId={showReportModel.id}
-            objectType={'posts'}
+            objectType={"posts"}
             onCancel={() => setShowReportModal(false, null)}
           />
         )}
       </div>
+      <button onClick={nextPage}>NEXT</button>
     </>
-  )
-}
+  );
+};

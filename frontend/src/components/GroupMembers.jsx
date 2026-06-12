@@ -13,19 +13,21 @@ const GroupMembers = ({ groupId }) => {
     const asyncEffect = async () => {
       const data = (await API("/members", "PUT", { groupId })).GroupMembers;
       setMembers(data);
-      // console.log("members", data);
     };
-
     asyncEffect();
   }, []);
+
+  const Toggle = () => setShowUsers(!showUsers);
+  const ToggleOn = () => setShowUsers(true);
+  const ToggleOff = () => setShowUsers(false);
 
   return (
     <>
       <div>GroupMembers</div>
       <div className="group-members blue-box">
         <div className="group-members-header">
-        <p>Total Members:{members.length}</p>
-        <button onClick={()=>setShowUsers(true)}>+</button>
+          <p>Total Members:{members.length}</p>
+          <button onClick={ToggleOn}>+</button>
         </div>
         <div className="member">
           {members?.map((member) => (
@@ -43,7 +45,7 @@ const GroupMembers = ({ groupId }) => {
           ))}
         </div>
       </div>
-      {showUsers && <InviteList groupId={groupId} groupMembers={members} />}
+      {showUsers && <InviteList groupId={groupId} offSwitch={ToggleOff} />}
     </>
   );
 };

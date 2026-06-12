@@ -6,7 +6,7 @@ import { enrichPosts } from '../utils/helpers'
 import { ImageFromBytes } from './ImageFromBytes'
 import { API, FormAPI } from '../api/general'
 
-export const CreatePost = ({ user, posts, setPosts }) => {
+export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
   const [image, setImage] = useState(null)
   const [errMsg, setErrMsg] = useState('')
   const textareaRef = useRef(null)
@@ -14,7 +14,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
     header: 'header is here',
     body: '',
     privacy: 'public',
-    groupId: '',
+    groupId:groupId ? groupId : "",
     selected_users: '',
     image: ''
   })
@@ -57,7 +57,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
         header: 'header is here',
         body: '',
         privacy: 'public',
-        groupId: '',
+        groupId:groupId ? groupId : "",
         selected_users: '',
         image: ''
       })
@@ -98,7 +98,7 @@ export const CreatePost = ({ user, posts, setPosts }) => {
     }
   }
   return (
-    <div className="create-post-container">
+    <div className={`create-post-container ${location}`}>
       <form
         className={`create-post-card ${isOverLimit ? 'error-border' : ''}`}
         method="POST"

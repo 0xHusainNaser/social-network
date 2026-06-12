@@ -50,13 +50,20 @@ function App() {
         <>
           <Route path="/" element={<Layout user={user} setUser={setUser} />}>
             <Route index element={<Home user={user} setUser={setUser} />} />
-            <Route path="/profile/:id" element={<Profile me={user} />} />
-            <Route path="/profile/" element={<Profile me={user} />} />
+            <Route
+              path="/profile/:id"
+              element={<Profile me={user} setUser={setUser} />}
+            />
+            <Route
+              path="/profile/"
+              element={<Profile me={user} setUser={setUser} />}
+            />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/groups" element={<Groups />} />
             <Route path="/group/:id" element={<Group />} />
             <Route path="/notifications/:id" element={<Notifications />} />
             <Route path="/post/:id" element={<Post />} />
+            <Route path="/dms/" element={<DirectMessages user={user} />} />
             <Route path="/dms/:id" element={<DirectMessages user={user} />} />
             <Route path="/admin" element={<Admin />} />
           </Route>

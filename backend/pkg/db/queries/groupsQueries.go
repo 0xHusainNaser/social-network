@@ -17,12 +17,12 @@ func SetNewGroup(ownerID int, title, description string) error {
 
 	id, err := res.LastInsertId()
 	if err != nil {
-	log.Println("1",err)
+		log.Println("1", err)
 		return err
 	}
 
 	err = SetGroupMember(int(id), ownerID, "owner")
-	log.Println("2",err)
+	log.Println("2", err)
 	return err
 }
 
@@ -45,6 +45,7 @@ func GetGroupByUser(ownerID int) ([]global.Group, error) {
 	SELECT group_id, owner_id, title, description, created_at 
 	FROM groups
 	WHERE owner_id = ? 
+	ORDER BY title
 	`
 	rows, err := global.DB.Query(query, ownerID)
 	if err != nil {
@@ -71,6 +72,7 @@ func GetAllGroups() ([]global.Group, error) {
 	query := `
 		SELECT group_id, owner_id, title, description, created_at
 		FROM groups
+		ORDER BY title
 	`
 	rows, err := global.DB.Query(query)
 	if err != nil {

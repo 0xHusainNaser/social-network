@@ -49,7 +49,7 @@ const EventsCalendar = ({ events }) => {
 
           return (
             <div
-              className={`event-item ${arg.event._def.extendedProps.interaction.action}`}
+              className={`event-item ${arg?.event?._def.extendedProps?.interaction?.action}`}
             >
               <span className="event-title">{arg.event.title}</span>
 

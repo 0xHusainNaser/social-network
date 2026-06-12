@@ -2,12 +2,12 @@
 //* when registering with the same username the backend accepts and does nothing in the DB, no errors shown
 //* handle when a non unique username or email is given. the back end should notify the front end and it should be handled there.
 //* check banned users before login
+//* add expiry for tokens
+//* add an api to get all users list in the following format:
 
-//? add expiry for tokens
 //! when delete user need to remove any image in upload folder that related to there
 //! other users cannot see my blocks
 //! add administrative abilities on group
-//* add an api to get all users list in the following format:
 
 package main
 
@@ -30,5 +30,4 @@ func main() {
 	middleware.StartLogsCleanup()
 	log.Println("Server start on http://localhost:9090")
 	log.Fatal(http.ListenAndServe(":9090", nil))
-
 }

@@ -64,6 +64,7 @@ export const Sidebar = ({ user, setUser }) => {
       outline: `${notifyOutlineIcon}`,
       filled: `${notifyFilledIcon}`
     },
+    { to: "/dms", text: "Direct Messages" },
     {
       to: '/groups',
       text: 'Groups',

@@ -10,9 +10,20 @@ const GroupCard = ({ data, onClick = () => {} }) => {
     <div className="card">
       <div className="card-details">
         <p className="text-title">{LimitLength(data.title, 10)}</p>
-        <p className="text-body">{LimitLength(data.description, 40)}</p>
+        <p className="text-body">
+          {data.description
+            ? LimitLength(data.description, 40)
+            : LimitLength(data.desc, 40)}
+        </p>
       </div>
-      <button className="card-button" onClick={()=>{navigate(`/group/${data.groupId}`)}}>
+      <button
+        className="card-button"
+        onClick={() => {
+          data.groupId
+            ? navigate(`/group/${data.groupId}`)
+            : navigate(`/group/${data.id}`);
+        }}
+      >
         More info
       </button>
     </div>

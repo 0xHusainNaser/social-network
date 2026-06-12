@@ -145,6 +145,18 @@ export const FetchMessageData = async (data) => {
     };
   }
   if (category == "group") {
+    const message = (
+      await API("/chats", "PUT", { messageId: Number(data.objectId) })
+    ).GroupChats;
+    console.log("test:", message.userId);
+
+    const username = (await API("/profile", "PUT", { userId: message.userId }))
+      .Profile.Username;
+    return {
+      username: username,
+      message: message.body,
+      url: `/group/${message.groupId}`,
+    };
   }
 
   const notification = (
@@ -185,9 +197,38 @@ export const enrichDirectMessage = async (message) => {
     return message;
   }
   message.image = await ImageAPI("/dms/images", {
-    messageId: message.messageId,
+    messageId: message.messageId || message.ID,
   });
   return message;
+};
+
+export const enrichGroupMessages = async (messages) => {
+  if (!messages || messages.length === 0) return [];
+  return Promise.all(
+    messages.map(async (message) => {
+      const userPromise = message.userId
+        ? API("/profile", "PUT", { userId: message.userId })
+        : Promise.resolve(null);
+
+      const user = await userPromise;
+      const profile = user.Profile;
+
+      const avatar =
+        message.userId && profile?.HasAvatar
+          ? await ImageAPI("/profile", { userId: message.userId, avatar: true })
+          : null;
+      const image = message.hasImage
+        ? await ImageAPI("/chats/images", {
+            messageId: message.messageId || message.ID,
+          })
+        : null;
+      return {
+        ...message,
+        user: { username: profile.Username, avatar },
+        image
+      };
+    }),
+  );
 };
 
 export const enrichComment = async (comment) => {
@@ -203,4 +244,16 @@ export const enrichComment = async (comment) => {
 export const LimitLength = (text, length) => {
   if (length < 4) return;
   return text.length > length ? text.slice(0, length - 3) + "..." : text;
+};
+
+export const CapitalizeFirstAlpha = (str) => {
+  const index = str.search(/[a-z]/i);
+
+  if (index === -1) return str; // no letters found
+
+  return (
+    str.slice(0, index) +
+    str[index].toUpperCase() +
+    str.slice(index + 1).toLowerCase()
+  );
 };
