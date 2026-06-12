@@ -2,16 +2,20 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./css/GroupCard.css";
 import { LimitLength } from "../utils/helpers";
+import { API } from "../api/general";
 
-const GroupCard = ({ data, onClick = () => {} }) => {
+const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
   const navigate = useNavigate();
-
+  // if (mine)
+  const joinRequest = async () => {
+    await API("/members", "POST", { groupId: data?.groupId, userId: 0 });
+  };
   return (
     <div className="card">
       <div className="card-details">
         <p className="text-title">{LimitLength(data.title, 10)}</p>
         <p className="text-body">
-          {data.description
+          {!mine
             ? LimitLength(data.description, 40)
             : LimitLength(data.desc, 40)}
         </p>
@@ -19,12 +23,12 @@ const GroupCard = ({ data, onClick = () => {} }) => {
       <button
         className="card-button"
         onClick={() => {
-          data.groupId
-            ? navigate(`/group/${data.groupId}`)
-            : navigate(`/group/${data.id}`);
+          {
+            mine ? navigate(`/group/${data.id}`) : joinRequest();
+          }
         }}
       >
-        More info
+        {mine ? "More info" : "Join Request"}
       </button>
     </div>
   );

@@ -49,7 +49,7 @@ const Groups = () => {
       <div className="groups-ribbon red-box">
         <p>My Groups</p>
         {myGroups.map((group) => (
-          <GroupCard data={group} key={group.id} />
+          <GroupCard data={group} key={group.id} mine={true} />
         ))}
       </div>
     </>
