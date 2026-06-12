@@ -12,9 +12,11 @@ export const API = async (route, method = "PUT", data = {}) => {
   if (res.ok) {
     return await res.json();
   } else {
-    console.log("re:", await res.json());
-
-    throw new Error("somthing bad");
+    const errorMsg = await res.json();
+    const path = Object.keys(errorMsg);
+    const err = Object.values(errorMsg);
+    console.log("err: ", errorMsg);
+    throw new Error(`${path}: ${err}`);
   }
 };
 
