@@ -40,6 +40,9 @@
 /* ==========================================================
    RIGHT: UPCOMING EVENTS
 ========================================================== */
+/* ==========================================================
+   MAIN CONTAINER
+========================================================== */
 
 .upComing-events-list {
   flex: 1;
@@ -61,7 +64,7 @@
 }
 
 /* ==========================================================
-   SECTION TITLE (replace ::before if you prefer JSX title)
+   TITLE
 ========================================================== */
 
 .upComing-events-list::before {
@@ -77,10 +80,49 @@
 }
 
 /* ==========================================================
-   EVENT CARD
+   FILTER BUTTONS
 ========================================================== */
 
-.upComing-events-list > div {
+.event-filters {
+  display: flex;
+  gap: 8px;
+
+  flex-wrap: wrap;
+
+  margin-bottom: 10px;
+}
+
+.event-filters button {
+  padding: 6px 10px;
+
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  background: #252525;
+  color: #d4d4d8;
+
+  font-size: 12px;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.event-filters button:hover {
+  background: #2f2f2f;
+}
+
+.event-filters button.active {
+  background: #6366f1;
+  color: white;
+  border-color: #6366f1;
+}
+
+/* ==========================================================
+   EVENT CARD (IMPORTANT FIX)
+   Only target event items, NOT filter divs
+========================================================== */
+
+.upComing-events-list > div:not(.event-filters) {
   padding: 12px;
 
   background: rgba(37, 37, 37, 0.7);
@@ -94,14 +136,12 @@
   transition: 0.2s ease;
 
   display: flex;
-  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-
   gap: 10px;
 }
 
-.upComing-events-list > div:hover {
+.upComing-events-list > div:not(.event-filters):hover {
   background: rgba(55, 55, 55, 0.9);
   transform: translateY(-1px);
 
@@ -109,7 +149,7 @@
 }
 
 /* ==========================================================
-   TEXT INSIDE EVENTS
+   TEXT
 ========================================================== */
 
 .upComing-events-list p {
@@ -667,15 +707,16 @@
 
 /* Primary button */
 .event-confirm-actions button:last-child {
-  background: #818cf8;
+  background: #6366f1; /* soft indigo */
   color: white;
 
-  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+
+  box-shadow: none;
 }
 
 .event-confirm-actions button:last-child:hover {
-  background: #6366f1;
-  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+  background: #4f46e5; /* slightly deeper */
 }
 
 .event-confirm-actions button:last-child:active {

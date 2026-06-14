@@ -3,11 +3,15 @@ import { createPortal } from 'react-dom'
 import { API } from '../api/general'
 import EventsCalendar from './EventsCalendar'
 import './css/GroupEvents.css'
+import { EventInteractionModal } from './EventsCalendar'
 
-// ! Need to prevent users from creating events in the past and interacting in the past 
+//! CSS FOR THE ADD EVENT MODAL
+
 
 const GroupEvents = ({ groupId, onCancel }) => {
   const [showEventModal, setShowEventModal] = useState(false)
+  const [showModal, setShowModal] = useState(false)
+  const [selectedEvent, setSelectedEvent] = useState(null)
   const [events, setEvents] = useState([])
   const upComingEvents = events?.filter(
     (event) => new Date(event.start) > new Date()
@@ -56,14 +60,30 @@ const GroupEvents = ({ groupId, onCancel }) => {
             <EventsCalendar events={events} />
           </div>
 
-          <div className="upComing-events-list">
+          {/* <div className="upComing-events-list">
             {upComingEvents?.map((event) => (
-              <div key={event.ID}>
+              <div
+                key={event.eventId}
+                onClick={() => {
+                  console.log(event)
+                  setSelectedEvent({
+                    id: event.eventId,
+                    title: event.title,
+                    start: new Date(event.start)
+                  })
+                  setShowModal(true)
+                }}
+              >
                 <p>{event.title}</p>
                 <span>{event.time}</span>
               </div>
             ))}
-          </div>
+          </div> */}
+          <UpComingEvent
+            events={upComingEvents}
+            setShowModal={setShowModal}
+            setSelectedEvent={setSelectedEvent}
+          />
         </div>
 
         {showEventModal && (
@@ -71,6 +91,12 @@ const GroupEvents = ({ groupId, onCancel }) => {
             groupId={groupId}
             onCancel={() => setShowEventModal(false)}
             setEvents={setEvents}
+          />
+        )}
+        {showModal && (
+          <EventInteractionModal
+            event={selectedEvent}
+            onCancel={() => setShowModal(false)}
           />
         )}
       </div>
@@ -133,5 +159,71 @@ export const CreateGroupEventModal = ({ groupId, onCancel, setEvents }) => {
       </div>
     </div>,
     document.getElementById('modal-root')
+  )
+}
+
+export const UpComingEvent = ({ events, setShowModal, setSelectedEvent }) => {
+  const [filter, setFilter] = useState('all')
+  console.log('events', events)
+
+  const filteredEvents = events?.filter((event) => {
+    if (filter === 'all') return true
+
+    if (filter === 'accepted') return event.interaction.action === 'going'
+    if (filter === 'interested') return event.interaction.action === 'interested'
+    if (filter === 'not_going') return event.interaction.action === 'not_going'
+
+    return true
+  })
+  return (
+    <>
+      <div className="upComing-events-list">
+        <div className="event-filters">
+          <button
+            className={filter === 'all' ? 'active' : ''}
+            onClick={() => setFilter('all')}
+          >
+            All
+          </button>
+
+          <button
+            className={filter === 'accepted' ? 'active' : ''}
+            onClick={() => setFilter('accepted')}
+          >
+            Going
+          </button>
+
+          <button
+            className={filter === 'interested' ? 'active' : ''}
+            onClick={() => setFilter('interested')}
+          >
+            Interested
+          </button>
+
+          <button
+            className={filter === 'not_going' ? 'active' : ''}
+            onClick={() => setFilter('not_going')}
+          >
+            Not Going
+          </button>
+        </div>
+        {filteredEvents?.map((event) => (
+          <div
+            key={event.eventId}
+            onClick={() => {
+              setSelectedEvent({
+                id: event.eventId,
+                title: event.title,
+                start: new Date(event.start)
+              })
+              setShowModal(true)
+            }}
+          >
+            <p>{event.title}</p>
+            <span>{event.time}</span>
+          </div>
+        ))}
+      </div>
+    </>
   )
 }

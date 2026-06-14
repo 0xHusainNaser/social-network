@@ -29,14 +29,18 @@ const EventsCalendar = ({ events }) => {
         timeZone="local"
         eventClick={(info) => {
           console.log(info.event)
+          const eventDate = new Date(info.event.start)
 
-          setSelectedEvent({
-            id: info.event.extendedProps.eventId,
-            title: info.event.title,
-            start: info.event.start
-          })
+          if (eventDate > new Date()) {
+            setSelectedEvent({
+              id: info.event.extendedProps.eventId,
+              title: info.event.title,
+              start: info.event.start
+            })
+  
+            setShowModal(true)
+          }
 
-          setShowModal(true)
         }}
         eventContent={(arg) => {
           const date = new Date('2026-06-11T20:42:00+03:00')
