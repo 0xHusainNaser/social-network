@@ -18,7 +18,7 @@ export const API = async (route, method = "PUT", data = {}) => {
     console.log("err: ", errorMsg);
     throw new Error(`${path}: ${err}`);
   }
-};
+}; // i
 
 export const ImageAPI = async (route, data) => {
   const res = await fetch(`${API_URL}${route}`, {

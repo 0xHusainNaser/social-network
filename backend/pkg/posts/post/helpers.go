@@ -105,7 +105,7 @@ func getAllowedUsers(selectedUsers string) ([]int, error) {
 	if selectedUsers == "" {
 		return []int{}, errors.New("No users selected")
 	}
-	var users []int
+	var users []int 
 	selectedUsersArray := strings.Split(selectedUsers, ",")
 	for _, ids := range selectedUsersArray {
 		id, err := strconv.Atoi(ids)

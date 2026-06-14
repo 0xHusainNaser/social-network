@@ -3,6 +3,7 @@ import { API } from "../../api/general";
 import ShowLogs from "./logs/ShowLogs";
 import ShowMaintenance from "./maintenance/ShowMaintenance";
 import ShowConfig from "./config/ShowConfig";
+import UsersSVGs from "./users/UsersSVGs";
 
 const Dashboard = () => {
   const [users, setUsers] = useState([]);
@@ -26,7 +27,10 @@ const Dashboard = () => {
     <>
       <div>Dashboard</div>
       <div>
-        <div>Users ((total users & Gender) & Previlege & Age)</div>
+        <div>
+          Users ((total users & Gender) & Previlege & Age)
+          <UsersSVGs />
+        </div>
         <div>
           <ShowLogs />
         </div>
