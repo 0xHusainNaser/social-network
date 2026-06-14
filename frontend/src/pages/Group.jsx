@@ -7,7 +7,7 @@ import './css/Group.css'
 import GroupPosts from "../components/GroupPosts";
 import GroupChats from "../components/GroupChats";
 
-const Group = () => {
+const Group = ({user}) => {
   const [group, setGroup] = useState({})
   const [members, setMembers] = useState({})
   const [tab, setTab] = useState('chat')
@@ -24,7 +24,7 @@ const Group = () => {
     switch (tab) {
       default:
       case 'chat':
-        return <GroupChats groupId={groupId} />;
+        return <GroupChats groupId={groupId} user={user} />;
         break
       case 'posts':
         return <GroupPosts groupId={groupId} />;

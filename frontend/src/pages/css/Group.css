@@ -120,10 +120,10 @@
 ========================== */
 
 .group-content {
-  padding: 25px;
 
   min-height: 500px;
-
+  width: 100%;
+  
   background: #1818183e;
   backdrop-filter: blur(2px);
 

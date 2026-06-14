@@ -60,7 +60,7 @@ function App() {
             />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/groups" element={<Groups />} />
-            <Route path="/group/:id" element={<Group />} />
+            <Route path="/group/:id" element={<Group user={user} />} />
             <Route path="/notifications/:id" element={<Notifications />} />
             <Route path="/post/:id" element={<Post />} />
             <Route path="/dms/" element={<DirectMessages user={user} />} />

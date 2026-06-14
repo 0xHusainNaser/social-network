@@ -5,12 +5,14 @@ import { enrichGroupMessages } from "../utils/helpers";
 import { ImageFromBytes } from "./ImageFromBytes";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 import imgUp from "../assets/icons/img-upload2.svg";
+import "./css/GroupChat.css"
 
-const GroupChats = ({ groupId }) => {
+const GroupChats = ({ groupId, user }) => {
   const { currentChat, setCurrentChat } = useContext(GlobalContext);
   const [messages, setMessages] = useState([]);
   const [inputted, setInput] = useState("");
   const [image, setImage] = useState(null);
+  const [sending, setSending] = useState(false)
 
   useEffect(() => {
     setCurrentChat({ type: "group", id: groupId, messages: [] });
@@ -27,24 +29,40 @@ const GroupChats = ({ groupId }) => {
   }, [groupId]);
 
   const sendMessage = async (imageFile = image?.file || undefined) => {
-    if (!inputted) return;
-    const formData = new FormData();
-    formData.append("groupId", groupId.toString());
-    formData.append("body", inputted || "");
-    if (imageFile) {
-      formData.append("image", imageFile);
-    }
-    const messageId = (await FormAPI("/chats", formData)).GroupChats;
+  if (sending) return
 
-    const sent = (await API("/chats", "PUT", { messageId })).GroupChats;
-    const enrichedSent = await enrichGroupMessages([sent]);
+  if (!inputted && !imageFile) return // prevent empty send early
+
+  setSending(true)
+
+  try {
+    const formData = new FormData()
+    formData.append('groupId', groupId.toString())
+    formData.append('body', inputted || '')
+
+    if (imageFile) {
+      formData.append('image', imageFile)
+    }
+
+    const messageId = (await FormAPI('/chats', formData)).GroupChats
+    const sent = (await API('/chats', 'PUT', { messageId })).GroupChats
+
+    const enrichedSent = await enrichGroupMessages([sent])
+
     setCurrentChat((prev) => ({
       ...prev,
-      messages: [...(prev.messages || []), enrichedSent[0]],
-    }));
-    setInput("");
-    setImage(null);
-  };
+      messages: [...(prev.messages || []), enrichedSent[0]]
+    }))
+
+    setInput('')
+    setImage(null)
+
+  } catch (err) {
+    console.error(err)
+  } finally {
+    setSending(false)
+  }
+}
   const handleImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -59,22 +77,23 @@ const GroupChats = ({ groupId }) => {
     setImage(null);
   };
 
-  console.log("msg:", messages);
-
   return (
     <>
-      <div>
+      <div className="group-chat-container">
         {messages.map((message) => {
           const sender = message.user.username;
           return (
-            <div key={message.messageId}>
-              {message.user.avatar ? (
+            <div className={`group-chat-bubble ${message.userId === user.ID ? "sent" : "received"}`} key={message.messageId}>
+              {messages.userId !== user.ID && message.user.avatar ? (
                 <ImageFromBytes bytes={message.user.avatar} cName="main-pfp" />
               ) : (
                 <img src={defaultPfp} className="main-pfp" />
               )}
               <p>
                 {sender}: {message.body}
+              </p>
+              <p>
+                {message.timestamp}
               </p>
               {message.hasImage && (
                 <ImageFromBytes cName="img-dm" bytes={message.image} />
@@ -85,14 +104,17 @@ const GroupChats = ({ groupId }) => {
         {currentChat.messages?.map((msg) => {
           const sender = msg.user?.username;
           return (
-            <div key={msg.messageId}>
-              {msg.user?.avatar ? (
+            <div className={`group-chat-bubble ${msg.userId === user.ID ? "sent" : "received"}`} key={msg.messageId}>
+              {msg.user?.avatar && msg.userId !== user.ID ? (
                 <ImageFromBytes bytes={msg.user.avatar} cName="main-pfp" />
               ) : (
                 <img src={defaultPfp} className="main-pfp" />
               )}
               <p>
                 {sender}: {msg.body}
+              </p>
+              <p>
+                {msg.timestamp}
               </p>
               {msg.hasImage && (
                 <ImageFromBytes cName="img-dm" bytes={msg.image} />
