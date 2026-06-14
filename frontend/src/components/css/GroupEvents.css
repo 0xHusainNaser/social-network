@@ -58,7 +58,7 @@
   flex-direction: column;
   gap: 10px;
 
-  min-height: 700px;
+  max-height: 100%;
 
   overflow-y: auto;
 }
@@ -280,7 +280,7 @@
   background: #818cf8 !important;
   color: white !important;
 
-  border: none !important;
+  border: 1px solid black !important;
   border-radius: 10px !important;
 
   padding: 8px 14px !important;
@@ -470,6 +470,11 @@
 
 .fc-scroller::-webkit-scrollbar-track {
   background: transparent;
+}
+
+.fc-event{
+  background: transparent !important;
+  border: none !important;
 }
 
 /* ==========================================================
@@ -671,7 +676,7 @@
   margin-top: 20px;
 }
 
-/* Shared button style */
+
 .event-confirm-actions button {
   padding: 10px 18px;
 
@@ -689,7 +694,7 @@
     box-shadow 0.2s ease;
 }
 
-/* Cancel button */
+
 .event-confirm-actions button:first-child {
   background: #2b2b2b;
   color: #e5e7eb;
@@ -705,9 +710,9 @@
   transform: scale(0.97);
 }
 
-/* Primary button */
+
 .event-confirm-actions button:last-child {
-  background: #6366f1; /* soft indigo */
+  background: #6366f1; 
   color: white;
 
   border: 1px solid rgba(99, 102, 241, 0.3);
@@ -716,9 +721,195 @@
 }
 
 .event-confirm-actions button:last-child:hover {
-  background: #4f46e5; /* slightly deeper */
+  background: #4f46e5; 
 }
 
 .event-confirm-actions button:last-child:active {
   transform: scale(0.97);
+}
+
+
+
+/* ==========================================================
+   CREATE EVENT MODAL
+========================================================== */
+
+.create-event-modal {
+  width: 430px;
+  max-width: 90vw;
+
+  background: #181818;
+  color: white;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  box-sizing: border-box;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================
+   TITLE
+========================================================== */
+
+.create-event-title {
+  margin: 0;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  color: #f8fafc;
+}
+
+/* ==========================================================
+   INPUTS
+========================================================== */
+
+.create-event-input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 12px 14px;
+
+  background: #242424;
+  color: white;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.create-event-input::placeholder {
+  color: #9ca3af;
+}
+
+.create-event-input:focus {
+  background: #2b2b2b;
+  border-color: #6366f1;
+}
+
+.create-event-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.create-event-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 8px;
+}
+
+.create-event-actions button {
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    transform 0.15s;
+}
+
+/* Cancel */
+
+.create-event-cancel-btn {
+  background: #2b2b2b;
+  color: #e5e7eb;
+}
+
+.create-event-cancel-btn:hover {
+  background: #3a3a3a;
+}
+
+/* Create */
+
+.create-event-create-btn {
+  background: #6366f1;
+  color: white;
+}
+
+.create-event-create-btn:hover {
+  background: #4f46e5;
+}
+
+.create-event-actions button:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 600px) {
+  .create-event-modal {
+    padding: 18px;
+  }
+
+  .create-event-actions {
+    flex-direction: column-reverse;
+  }
+
+  .create-event-actions button {
+    width: 100%;
+  }
+}
+
+.errMsg {
+  margin-top: 10px;
+
+  padding: 10px 12px;
+
+  background: rgba(239, 68, 68, 0.1); /* soft red */
+  border: 1px solid rgba(239, 68, 68, 0.25);
+
+  color: #fca5a5;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+/* optional small icon support */
+.errMsg::before {
+  content: "⚠";
+  font-size: 14px;
+}
+
+/* subtle entrance animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

@@ -36,7 +36,7 @@ export const Sidebar = ({ user, setUser }) => {
   }
   const [openMenu, setOpenMenu] = useState(false)
   const menuRef = useRef(null)
-  const [isExpanded, setIsExpanded] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(localStorage.getItem("sidebar") === "true" || false)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -190,6 +190,7 @@ import React from 'react'
 import styled from 'styled-components'
 
 const Switch = ({ set, value }) => {
+  localStorage.setItem("sidebar", value) 
   return (
     <StyledWrapper>
       <div className="sidebar-burger">
