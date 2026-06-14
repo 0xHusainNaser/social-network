@@ -15,11 +15,10 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
   const groupId = data?.groupId ?? data?.id;
 
   const getGroupRequestNotification = async () => {
-    const sentNotifications = (await API("/notifications")).Notifications.sent;
+    const sentNotifications = (await API("/notifications", "PUT", { groupId }))
+      .Notifications.sent;
     return sentNotifications.find(
-      (notification) =>
-        notification.object === "group" &&
-        Number(notification.objectId) === Number(groupId),
+      (notification) => notification.action == "request",
     );
   };
 
