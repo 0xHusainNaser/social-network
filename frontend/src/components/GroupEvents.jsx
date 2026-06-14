@@ -6,6 +6,7 @@ import './css/GroupEvents.css'
 import { EventInteractionModal } from './EventsCalendar'
 
 //! CSS FOR THE ADD EVENT MODAL
+//! Prevent adding event before now date and time
 
 
 const GroupEvents = ({ groupId, onCancel }) => {
