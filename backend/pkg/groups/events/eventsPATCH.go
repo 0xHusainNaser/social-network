@@ -31,16 +31,16 @@ func handelPatch(w http.ResponseWriter, r *http.Request) {
 	var err error
 	session, _ := middleware.AuthMW(r)
 	request.UserID = session.UserID
-	request.Description = strings.TrimSpace(request.Description)
-	if request.Time != "" {
-		request.Time, err = GetUTCTime(request.Time)
+	request.Title = strings.TrimSpace(request.Title)
+	if request.Start != "" {
+		request.Start, err = GetUTCTime(request.Start)
 		if err != nil {
 			log.Println(err)
 			responses.InvalidRequest(w, path)
 			return
 		}
 	}
-	if request.Description != "" && !groupchats.IsValidBody(request.Description) {
+	if request.Title != "" && !groupchats.IsValidBody(request.Title) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -56,14 +56,14 @@ func handelPatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if request.Description != "" {
-		if err := queries.SetEventDescription(request.ID, request.Description); err != nil {
+	if request.Title != "" {
+		if err := queries.SetEventDescription(request.ID, request.Title); err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
 	}
-	if request.Time != "" {
-		if err := queries.SetEventTime(request.ID, request.Time); err != nil {
+	if request.Start != "" {
+		if err := queries.SetEventTime(request.ID, request.Start); err != nil {
 			responses.DBError(w, err, path)
 			return
 		}

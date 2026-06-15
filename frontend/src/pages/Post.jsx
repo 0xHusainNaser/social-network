@@ -69,8 +69,8 @@ const Post = () => {
           >
             Report
           </button>
-          <p className="post-body">{post.Body}</p>
-          {post.image && <ImageFromBytes bytes={post.image} cName="" />}
+          <pre className="post-body">{post.Body}</pre>
+          {post.image && <ImageFromBytes bytes={post.image} cName="full-post-image" />}
         </div>
         <div className="post-reactions">
           <Reactions data={post.Reactions} />

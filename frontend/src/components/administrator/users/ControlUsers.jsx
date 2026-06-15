@@ -17,6 +17,8 @@ const ControlUsers = () => {
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API('/admin/users'))['Admin-Users']
+      console.log(data);
+      
 
       setUsers(data.users)
       setBannedUsers(data.bannedUsers)

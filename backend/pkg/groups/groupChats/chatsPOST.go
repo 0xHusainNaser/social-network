@@ -82,15 +82,15 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	lastRow, err := res.LastInsertId()
 	if err == nil {
 		for _, member := range membersFetch {
-			if session.UserID != member.UserID {
+			if session.UserID == member.UserID {
 				continue
 			}
-			
+
 			channel, exist := wssec.Connections[member.UserID]
 			if exist {
 				channel.Chan <- wssec.Notification{Category: "group", Action: "new", ObjectID: strconv.Itoa(int(lastRow))}
 			}
 		}
 	}
-	responses.SuccussCreated(w, path)
+	responses.SuccussFetch(w, lastRow, path)
 }

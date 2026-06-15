@@ -9,6 +9,7 @@ const Ban = ({
   setUpdateList,
   toBan,
   onClose,
+  menuRef
 }) => {
   const [isPermanent, setIsPermanent] = useState(true)
   const [expiry, setExpiry] = useState('')
@@ -61,7 +62,7 @@ const Ban = ({
   }
 
   return (
-    <div className="ban-modal-overlay">
+    <div className="ban-modal-overlay" ref={menuRef}>
       <div className="ban-modal">
         <h2>{toBan ? 'Ban User' : 'Unban User'}</h2>
 

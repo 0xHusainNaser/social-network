@@ -26,12 +26,14 @@ const cleanDuplicates = (m) => {
 
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
+  if (!messages) return;
   const m = await Promise.all(
     messages.map(async (msg) => await enrichDirectMessage(msg)),
   );
   setMessage(cleanDuplicates(m));
 
   // setMessage(await enrichDirectMessage(messages));
+};
 };
 
 const enrichLiveMessages = async (currentChat, setCurrentChat) => {
@@ -104,9 +106,18 @@ const DirectMessages = ({ user }) => {
     setSelectedTheme(saved);
     applyTheme(themes[saved]);
   }, []);
+    const saved = localStorage.getItem("dmTheme") || "defaultBlue";
+    setSelectedTheme(saved);
+    applyTheme(themes[saved]);
+  }, []);
 
   useEffect(() => {
     const asyncEffect = async () => {
+      const res = await getUserAndAvatar(messagedId);
+      setReceivedUser(res);
+    };
+    asyncEffect();
+  }, [messagedId]);
       const res = await getUserAndAvatar(messagedId);
       setReceivedUser(res);
     };
@@ -187,11 +198,12 @@ const DirectMessages = ({ user }) => {
     e,
     text = inputted,
     imageFile = image?.file || undefined,
+    imageFile = image?.file || undefined,
   ) => {
-    console.log(typeof text, typeof inputted);
+    // console.log(typeof text, typeof inputted);
     if (!text) return;
     const formData = new FormData();
-    formData.append("userId", messagedId);
+    formData.append("userId", messagedId.toString());
     formData.append("body", inputted || text || "");
     if (imageFile) {
       formData.append("image", imageFile);
@@ -228,39 +240,52 @@ const DirectMessages = ({ user }) => {
     localStorage.setItem("dmTheme", themeName);
   };
   return (
-    <div className="dm-container">
-      <div className="dm-header">
-        <div className="dm-received-info">
-          {receivedUser?.HasAvatar ? (
-            <ImageFromBytes cName="main-pfp" bytes={receivedUser?.avatar} />
+    <>
+      <div className="dm-page-layout">
+        <DmsUsersList />
+
+        <div className="dm-container">
+          {!messagedId ? (
+            <>
+              <p>Choose the user for the chat</p>
+            </>
           ) : (
-            <img
-              loading="lazy"
-              className="main-pfp"
-              src={user?.avatar}
-              alt=""
-            />
-          )}
-          <h2>
-            <Link to={`/profile/${receivedUser?.ID}`}>
-              {receivedUser?.Username}
-            </Link>
-          </h2>
-        </div>
-        <div className="theme-switcher hover-only">
-          <select
-            value={selectedTheme}
-            onChange={(e) => changeTheme(e.target.value)}
-            className="theme-select"
-          >
-            {Object.keys(themes).map((key) => (
-              <option key={key} value={key}>
-                {themes[key].name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+            <>
+              <div className="dm-header">
+                <div className="dm-received-info">
+                  {receivedUser?.HasAvatar ? (
+                    <ImageFromBytes
+                      cName="main-pfp"
+                      bytes={receivedUser?.avatar}
+                    />
+                  ) : (
+                    <img
+                      loading="lazy"
+                      className="main-pfp"
+                      src={user?.avatar}
+                      alt=""
+                    />
+                  )}
+                  <h2>
+                    <Link to={`/profile/${receivedUser?.ID}`}>
+                      {receivedUser?.Username}
+                    </Link>
+                  </h2>
+                </div>
+                <div className="theme-switcher hover-only">
+                  <select
+                    value={selectedTheme}
+                    onChange={(e) => changeTheme(e.target.value)}
+                    className="theme-select"
+                  >
+                    {Object.keys(themes).map((key) => (
+                      <option key={key} value={key}>
+                        {themes[key].name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
       <div className="chat-dm" id="messages" ref={msgsRef}>
         <InlineLoadingCircle trigger={loading} />
@@ -305,31 +330,31 @@ const DirectMessages = ({ user }) => {
         })}
       </div>
 
-      {image && (
-        <div className="image-preview">
-          <div className="image-box">
-            <img
-              className="img-preview"
-              loading="lazy"
-              src={image.url}
-              alt="preview"
-            />
+              {image && (
+                <div className="image-preview">
+                  <div className="image-box">
+                    <img
+                      className="img-preview"
+                      loading="lazy"
+                      src={image.url}
+                      alt="preview"
+                    />
 
-            <button
-              type="button"
-              className="remove-image-btn"
-              onClick={removeImage}
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
+                    <button
+                      type="button"
+                      className="remove-image-btn"
+                      onClick={removeImage}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              )}
 
-      <div className="dm-input-area">
-        <label htmlFor="imgUp" className="upload-icon-dm">
-          <img loading="lazy" src={imgUp} alt="upload" />
-        </label>
+              <div className="dm-input-area">
+                <label htmlFor="imgUp" className="upload-icon-dm">
+                  <img loading="lazy" src={imgUp} alt="upload" />
+                </label>
 
         <input
           type="file"
@@ -342,22 +367,31 @@ const DirectMessages = ({ user }) => {
           }}
         />
 
-        <input
-          type="text"
-          name="myMessage"
-          id="myMessage"
-          placeholder="Type a message..."
-          value={inputted}
-          onChange={(e) => {
-            setInput(e.target.value);
-          }}
-        />
+                <input
+                  type="text"
+                  name="myMessage"
+                  id="myMessage"
+                  placeholder="Type a message..."
+                  value={inputted}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      sendMessage();
+                    }
+                  }}
+                />
 
-        <button id="submit-btn" type="button" onClick={sendMessage}>
-          Send
-        </button>
+                <button id="submit-btn" type="button" onClick={sendMessage}>
+                  Send
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 export default DirectMessages;

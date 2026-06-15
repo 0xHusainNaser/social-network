@@ -34,9 +34,9 @@ export const ImageAPI = async (route, data) => {
   }
 };
 
-export const FormAPI = async (route, formData) => {
+export const FormAPI = async (route, formData, method = "POST") => {
   const res = await fetch(`${API_URL}${route}`, {
-    method: "POST",
+    method: method,
     credentials: "include",
     body: formData,
   });

@@ -13,7 +13,7 @@ func GetEvent(eventID int) (global.Event, error) {
 	`
 
 	var event global.Event
-	err := global.DB.QueryRow(query, eventID).Scan(&event.ID, &event.UserID, &event.GroupID, &event.Description, &event.Time, &event.TimeStamp)
+	err := global.DB.QueryRow(query, eventID).Scan(&event.ID, &event.UserID, &event.GroupID, &event.Title, &event.Start, &event.TimeStamp)
 	if err != nil {
 		return global.Event{}, err
 	}
@@ -34,7 +34,7 @@ func GetEventsByUser(userID int) ([]global.Event, error) {
 	events := make([]global.Event, 0)
 	for rows.Next() {
 		var event global.Event
-		err := rows.Scan(&event.ID, &event.UserID, &event.GroupID, &event.Description, &event.Time, &event.TimeStamp)
+		err := rows.Scan(&event.ID, &event.UserID, &event.GroupID, &event.Title, &event.Start, &event.TimeStamp)
 		if err != nil {
 			return nil, err
 		}
@@ -61,7 +61,7 @@ func GetEventsByGroup(groupID int) ([]global.Event, error) {
 	events := make([]global.Event, 0)
 	for rows.Next() {
 		var event global.Event
-		err := rows.Scan(&event.ID, &event.UserID, &event.GroupID, &event.Description, &event.Time, &event.TimeStamp)
+		err := rows.Scan(&event.ID, &event.UserID, &event.GroupID, &event.Title, &event.Start, &event.TimeStamp)
 		if err != nil {
 			return nil, err
 		}

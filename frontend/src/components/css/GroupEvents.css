@@ -1,0 +1,683 @@
+/* ==========================================================
+   MAIN WRAPPER
+========================================================== */
+
+.group-events-page {
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* ==========================================================
+   FLEX LAYOUT (Calendar + Sidebar)
+========================================================== */
+
+.group-events-layout {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ==========================================================
+   LEFT: CALENDAR
+========================================================== */
+
+.calendar-wrapper {
+  flex: 3;
+
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 15px;
+
+  min-height: 700px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   RIGHT: UPCOMING EVENTS
+========================================================== */
+
+.upComing-events-list {
+  flex: 1;
+
+  background: #181818;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 15px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  min-height: 700px;
+
+  overflow-y: auto;
+}
+
+/* ==========================================================
+   SECTION TITLE (replace ::before if you prefer JSX title)
+========================================================== */
+
+.upComing-events-list::before {
+  content: 'Upcoming Events';
+  display: block;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  color: #9ca3af;
+
+  margin-bottom: 10px;
+}
+
+/* ==========================================================
+   EVENT CARD
+========================================================== */
+
+.upComing-events-list > div {
+  padding: 12px;
+
+  background: rgba(37, 37, 37, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+
+  color: white;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.upComing-events-list > div:hover {
+  background: rgba(55, 55, 55, 0.9);
+  transform: translateY(-1px);
+
+  border-color: rgba(124, 92, 255, 0.3);
+}
+
+/* ==========================================================
+   TEXT INSIDE EVENTS
+========================================================== */
+
+.upComing-events-list p {
+  margin: 0;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  color: #e5e7eb;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* TIME BADGE */
+.upComing-events-list span {
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #a5b4fc;
+
+  background: rgba(124, 92, 255, 0.15);
+
+  padding: 3px 8px;
+
+  border-radius: 8px;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   CREATE EVENT BUTTON (modern floating style)
+========================================================== */
+
+.create-event-btn {
+  justify-self: flex-end;
+  background: #3b82f6;
+  color: white;
+  padding: 5px 10px;
+  font-size: 0.875rem;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+.create-event-btn:hover {
+  background: #2563eb;
+}
+
+/* ==========================================================
+   SCROLLBAR
+========================================================== */
+
+.upComing-events-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.upComing-events-list::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 10px;
+}
+
+.upComing-events-list::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+  .group-events-layout {
+    flex-direction: column;
+  }
+
+  .calendar-wrapper,
+  .upComing-events-list {
+    width: 100%;
+    min-height: auto;
+  }
+}
+
+/* -------- Calendar ----------- */
+/* ==========================================================
+   ROOT
+========================================================== */
+
+.fc {
+  --fc-border-color: rgba(255, 255, 255, 0.06);
+  --fc-page-bg-color: #18181b;
+  --fc-neutral-bg-color: #202024;
+  --fc-list-event-hover-bg-color: #2d2d33;
+  --fc-today-bg-color: rgba(129, 140, 248, 0.15);
+
+  background: #18181b;
+  color: #f4f4f5;
+
+  border-radius: 16px;
+  padding: 15px;
+
+  font-family: inherit;
+}
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.fc-header-toolbar {
+  margin-bottom: 20px !important;
+}
+
+.fc-toolbar-title {
+  font-size: 28px !important;
+  font-weight: 700;
+  color: #fafafa;
+}
+
+/* ==========================================================
+   BUTTONS
+========================================================== */
+
+.fc-button {
+  background: #818cf8 !important;
+  color: white !important;
+
+  border: none !important;
+  border-radius: 10px !important;
+
+  padding: 8px 14px !important;
+
+  font-size: 14px !important;
+  font-weight: 600 !important;
+
+  transition: all 0.2s ease !important;
+
+  box-shadow: none !important;
+}
+
+.fc-button:hover {
+  background: #6366f1 !important;
+  transform: translateY(-1px);
+}
+
+.fc-button:active {
+  transform: scale(0.97);
+}
+
+.fc-button-primary:not(:disabled).fc-button-active {
+  background: #4f46e5 !important;
+}
+
+/* ==========================================================
+   GRID
+========================================================== */
+
+.fc-scrollgrid {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ==========================================================
+   DAY HEADERS
+========================================================== */
+
+.fc-col-header-cell {
+  background: #222228;
+}
+
+.fc-col-header-cell-cushion {
+  color: #f4f4f5;
+  text-decoration: none;
+
+  padding: 10px 0;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   DAYS
+========================================================== */
+
+.fc-daygrid-day {
+  background: #1d1d21;
+  transition: 0.2s;
+}
+
+.fc-daygrid-day:hover {
+  background: #25252b;
+}
+
+.fc-day-today {
+  background: rgba(129, 140, 248, 0.15) !important;
+}
+
+/* Taller cells */
+
+.fc-daygrid-day-frame {
+  min-height: 110px;
+}
+
+/* ==========================================================
+   DAY NUMBER
+========================================================== */
+
+.fc-daygrid-day-number {
+  color: #fafafa;
+  text-decoration: none;
+
+  font-weight: 600;
+
+  padding: 8px;
+}
+
+/* ==========================================================
+   +MORE LINK
+========================================================== */
+
+.fc-daygrid-more-link {
+  color: #a5b4fc;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+}
+
+.fc-daygrid-more-link:hover {
+  color: white;
+}
+
+/* ==========================================================
+   LIST VIEW
+========================================================== */
+
+.fc-list {
+  background: #1d1d21;
+}
+
+.fc-list-day-cushion {
+  background: #25252b !important;
+
+  color: white;
+
+  font-weight: 700;
+}
+
+.fc-list-event td {
+  background: #1d1d21;
+
+  color: white;
+
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.fc-list-event:hover td {
+  background: #2d2d33 !important;
+}
+
+/* ==========================================================
+   POPUP
+========================================================== */
+
+.fc-popover {
+  background: #222228;
+
+  border: 1px solid rgba(255, 255, 255, 0.06);
+
+  border-radius: 12px;
+
+  color: white;
+
+  overflow: hidden;
+}
+
+.fc-popover-header {
+  background: #2d2d33;
+
+  color: white;
+
+  font-weight: 600;
+
+  padding: 8px 12px;
+}
+
+.fc-popover-body {
+  background: #1d1d21;
+  padding: 10px;
+}
+
+/* ==========================================================
+   SCROLLBAR
+========================================================== */
+
+.fc-scroller::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.fc-scroller::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 10px;
+}
+
+.fc-scroller::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+.fc-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+  .fc-toolbar {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fc-toolbar-title {
+    font-size: 22px !important;
+  }
+
+  .fc-button {
+    font-size: 13px !important;
+    padding: 6px 10px !important;
+  }
+
+  .fc-daygrid-day-frame {
+    min-height: 80px;
+  }
+}
+.event-item {
+  border: none !important;
+  border-radius: 8px !important;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  gap: 4px;
+  padding: 3px 6px;
+
+  background: #4f46e5 !important; /* Default */
+}
+
+.event-item.going {
+  background: #86efac !important;
+  color: #14532d;
+}
+
+.event-item.interested {
+  background: #fde68a !important;
+  color: #92400e;
+}
+
+.event-item.not_going {
+  background: #d4d4d8 !important;
+  color: #3f3f46;
+}
+
+.event-item.none {
+  background: #818cf8 !important;
+  color: white;
+}
+
+.event-item:hover {
+  transform: scale(1.002);
+  filter: brightness(1.05);
+}
+
+/* TITLE */
+.event-title {
+  font-weight: 600;
+  font-size: 12px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  max-width: 70%;
+}
+
+/* TIME */
+.event-time {
+  font-size: 10px;
+  font-weight: 600;
+
+  opacity: 0.8;
+
+  flex-shrink: 0;
+}
+/* ------------------------------------------ */
+
+.rsvp-event-info {
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  width: 100%;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.rsvp-event-title {
+  margin: 0 0 8px;
+
+  font-size: 20px;
+  font-weight: 700;
+
+  color: #f8fafc;
+
+  word-break: break-word;
+}
+
+.rsvp-event-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  color: #9ca3af;
+}
+
+.rsvp-subtitle {
+  margin: 0 0 16px;
+
+  color: #9ca3af;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+.rsvp-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+
+  margin-bottom: 18px;
+}
+
+.rsvp-options button {
+  width: 100%;
+  padding: 12px 16px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+
+  background: #252525;
+  color: white;
+
+  text-align: left;
+
+  font-size: 15px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+
+.rsvp-options button:hover {
+  background: #303030;
+  transform: translateY(-1px);
+}
+
+.rsvp-options button.active.going {
+  background: #86efac;
+  border-color: #4ade80;
+  color: #14532d;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.25);
+}
+
+.rsvp-options button.active.interested {
+  background: #fde68a;
+  border-color: #facc15;
+  color: #92400e;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+}
+
+.rsvp-options button.active.not-going {
+  background: #d4d4d8;
+  border-color: #a1a1aa;
+  color: #3f3f46;
+  box-shadow: 0 0 12px rgba(161, 161, 170, 0.2);
+}
+
+.event-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 20px;
+}
+
+/* Shared button style */
+.event-confirm-actions button {
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Cancel button */
+.event-confirm-actions button:first-child {
+  background: #2b2b2b;
+  color: #e5e7eb;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.event-confirm-actions button:first-child:hover {
+  background: #383838;
+}
+
+.event-confirm-actions button:first-child:active {
+  transform: scale(0.97);
+}
+
+/* Primary button */
+.event-confirm-actions button:last-child {
+  background: #818cf8;
+  color: white;
+
+  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+}
+
+.event-confirm-actions button:last-child:hover {
+  background: #6366f1;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+}
+
+.event-confirm-actions button:last-child:active {
+  transform: scale(0.97);
+}

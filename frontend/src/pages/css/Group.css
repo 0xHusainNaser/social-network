@@ -1,0 +1,184 @@
+/* ==========================
+   GROUP PAGE
+========================== */
+
+.group-page {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: center;
+}
+
+.group-container {
+  width: 100%;
+  background: #1b1b1b72;
+
+
+  overflow: hidden;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================
+   HEADER
+========================== */
+
+.group-header {
+  padding: 30px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(124, 92, 255, 0.15),
+    rgba(27, 27, 27, 0.8)
+  );
+  backdrop-filter: blur(2px);
+
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.group-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-info h2 {
+  margin: 0;
+
+  font-size: 32px;
+  font-weight: 700;
+
+  color: white;
+}
+
+.group-description {
+  margin: 0;
+
+  font-size: 16px;
+  line-height: 1.6;
+
+  color: #cfcfcf;
+
+  max-width: 900px;
+}
+
+.group-date {
+  font-size: 14px;
+
+  color: #9ca3af;
+}
+
+/* ==========================
+   TABS
+========================== */
+
+.group-tabs {
+  display: flex;
+  gap: 10px;
+
+  padding: 0 25px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(2px);
+
+  background: #2020202d;
+}
+
+.group-tabs button {
+  padding: 16px 18px;
+
+  background: transparent;
+  border: none;
+
+  color: #9ca3af;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+
+  border-bottom: 3px solid transparent;
+}
+
+.group-tabs button:hover {
+  color: white;
+}
+
+.group-tabs button.active {
+  color: white;
+
+  border-bottom-color: #7c5cff;
+}
+
+/* ==========================
+   CONTENT
+========================== */
+
+.group-content {
+  padding: 25px;
+
+  min-height: 500px;
+
+  background: #1818183e;
+  backdrop-filter: blur(2px);
+
+}
+
+/* ==========================
+   SCROLLBAR (optional)
+========================== */
+
+.group-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.group-content::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 10px;
+}
+
+.group-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
+
+@media (max-width: 768px) {
+  .group-page {
+    padding: 15px;
+  }
+
+  .group-header {
+    padding: 20px;
+  }
+
+  .group-info h2 {
+    font-size: 24px;
+  }
+
+  .group-description {
+    font-size: 14px;
+  }
+
+  .group-tabs {
+    overflow-x: auto;
+    gap: 0;
+    padding: 0 10px;
+  }
+
+  .group-tabs button {
+    flex-shrink: 0;
+    padding: 14px 16px;
+  }
+
+  .group-content {
+    padding: 18px;
+  }
+}

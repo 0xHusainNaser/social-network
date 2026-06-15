@@ -9,8 +9,11 @@ import {
 } from "../utils/helpers";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AddReport from "./AddReport";
+import privateIcon from "../assets/icons/lock.svg";
+import publicIcon from "../assets/icons/unlock.svg";
+import EditProfile from "./EditProfile";
 
-const ProfileDetails = ({ id, me }) => {
+const ProfileDetails = ({ id, me, setUser }) => {
   const navigate = useNavigate();
   const [details, setDetails] = useState({});
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -23,6 +26,7 @@ const ProfileDetails = ({ id, me }) => {
     id: null,
   });
   const info = useRef([]);
+  const [isEditModal, setIsEditModal] = useState(false);
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await getUserAndAvatar(id);
@@ -103,6 +107,19 @@ const ProfileDetails = ({ id, me }) => {
       following: follows.following,
     });
   };
+
+  const updateProfileDetails = async () => {
+    const data = await getUserAndAvatar(id);
+
+    setDetails((prev) => ({
+      ...prev,
+      ...data,
+      follows: prev.follows,
+    }));
+    setUser(data);
+    setIsEditModal(false);
+  };
+
   if (!me || !details) return;
   const wanted = ["Username", "Nickname", "Bio"];
   const following = Object.entries(follows.following);
@@ -128,7 +145,12 @@ const ProfileDetails = ({ id, me }) => {
         <div className="profile-information">
           <div className="profile-actions">
             {id === 0 || id === me.ID ? (
-              <Link className="btn edit-btn">Edit Profile</Link>
+              <button
+                onClick={() => setIsEditModal(true)}
+                className="btn edit-btn"
+              >
+                Edit Profile
+              </button>
             ) : (
               <>
                 <button
@@ -166,6 +188,12 @@ const ProfileDetails = ({ id, me }) => {
             )}
           </div>
           <div className="profile-header">
+            <div className="profile-privacy">
+              <img
+                src={details.Privacy === 0 ? publicIcon : privateIcon}
+                alt=""
+              />
+            </div>
             <div className="profile-name">
               {details.Nickname && (
                 <p className="username">{details.Nickname}</p>
@@ -198,6 +226,13 @@ const ProfileDetails = ({ id, me }) => {
           objectId={showReportModel.id}
           objectType={"users"}
           onCancel={() => setShowReportModal(false, null)}
+        />
+      )}
+      {isEditModal && (
+        <EditProfile
+          info={details}
+          onClose={() => setIsEditModal(false)}
+          onProfileUpdated={updateProfileDetails}
         />
       )}
     </div>
