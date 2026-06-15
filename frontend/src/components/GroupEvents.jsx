@@ -143,7 +143,7 @@ export const CreateGroupEventModal = ({ groupId, onCancel, setEvents }) => {
         minute: '2-digit',
         hour12: true
       }),
-      interaction : {action:""}
+      interaction: { action: '' }
     }
 
     setEvents((prev) => [...prev, eventInfo])
@@ -233,24 +233,26 @@ export const UpComingEvent = ({ events, setShowModal, setSelectedEvent }) => {
             Not Going
           </button>
         </div>
-        {filteredEvents?.map((event) => (
-          <div
-            key={event.eventId}
-            onClick={() => {
-              console.log(event)
+        <div className="upcoming-event">
+          {filteredEvents?.map((event) => (
+            <div
+              key={event.eventId}
+              onClick={() => {
+                console.log(event)
 
-              setSelectedEvent({
-                id: event.eventId,
-                title: event.title,
-                start: new Date(event.start)
-              })
-              setShowModal(true)
-            }}
-          >
-            <p>{event.title}</p>
-            <span>{event.time}</span>
-          </div>
-        ))}
+                setSelectedEvent({
+                  id: event.eventId,
+                  title: event.title,
+                  start: new Date(event.start)
+                })
+                setShowModal(true)
+              }}
+            >
+              <p>{event.title}</p>
+              <span>{event.time}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </>
   )

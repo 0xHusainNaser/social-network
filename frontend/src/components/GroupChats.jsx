@@ -82,42 +82,117 @@ const GroupChats = ({ groupId, user }) => {
   const removeImage = () => {
     setImage(null)
   }
+  const colors = [
+    '#5865f2',
+    '#f43f5e',
+    '#22c55e',
+    '#eab308',
+    '#06b6d4',
+    '#a855f7',
+    '#f97316'
+  ]
+  function getUserColor(userId) {
+    let hash = 0
+
+    for (let i = 0; i < userId.length; i++) {
+      hash = userId.charCodeAt(i) + ((hash << 5) - hash)
+    }
+
+    return colors[Math.abs(hash) % colors.length]
+  }
+
+  const allMessages = [...messages, ...(currentChat?.messages || [])].sort(
+    (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+  )
+
+  const getDateLabel = (dateString) => {
+    const date = new Date(dateString)
+    const today = new Date()
+    const yesterday = new Date()
+    yesterday.setDate(today.getDate() - 1)
+
+    if (date.toDateString() === today.toDateString()) {
+      return 'Today'
+    }
+
+    if (date.toDateString() === yesterday.toDateString()) {
+      return 'Yesterday'
+    }
+
+    return date.toLocaleDateString([], {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short'
+    })
+  }
 
   return (
     <div className="group-chat-page">
       <div className="group-chat-tab">
-        <div className="group-chat-container"  ref={chatRef}>
-          {[...messages, ...(currentChat?.messages || [])].map((message) => {
-            const sender = message.user.username
-            return (
-              <div
-                className={`group-chat-bubble ${message.userId === user.ID ? 'sent' : 'received'}`}
-                key={message.messageId}
-              >
-                {message.userId !== user.ID ? (
-                  <div className="group-chat-user-info">
-                    {message.user.avatar ? (
-                      <ImageFromBytes
-                        bytes={message.user.avatar}
-                        cName="main-pfp"
-                      />
-                    ) : (
-                      <img src={defaultPfp} className="main-pfp" />
-                    )}
-                    <p>{sender}</p>
-                  </div>
-                ) : null}
+        <div className="group-chat-container" ref={chatRef}>
+          {allMessages.map((message, index) => {
+            const prev = allMessages[index - 1]
 
-                <div className="message-content">
-                  {message.body && <p>{message.body}</p>}
-                  {message.hasImage && (
-                    <ImageFromBytes cName="img-dm" bytes={message.image} />
+            const showDate =
+              !prev ||
+              new Date(prev.timestamp).toDateString() !==
+                new Date(message.timestamp).toDateString()
+
+            const showUser =
+              message.userId !== user.ID &&
+              (!prev || prev.userId !== message.userId)
+
+            const time = new Date(message.timestamp).toLocaleTimeString([], {
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true
+            })
+
+            return (
+              <React.Fragment key={message.messageId}>
+                {showDate && (
+                  <div className="chat-date-divider">
+                    <span>{getDateLabel(message.timestamp)}</span>
+                  </div>
+                )}
+
+                <div
+                  className={`group-chat-bubble ${
+                    message.userId === user.ID ? 'sent' : 'received'
+                  }`}
+                >
+                  {showUser && (
+                    <div className="group-chat-user-info">
+                      {message.user.avatar ? (
+                        <ImageFromBytes
+                          bytes={message.user.avatar}
+                          cName="main-pfp"
+                        />
+                      ) : (
+                        <img src={defaultPfp} className="main-pfp" />
+                      )}
+
+                      <p
+                        style={{
+                          color: getUserColor(message.userId)
+                        }}
+                      >
+                        {message.user.username}
+                      </p>
+                    </div>
                   )}
-                  <span className="group-chat-time">
-                    {message.timestamp.slice(0, 16)}
-                  </span>
+
+                  <div className="message-content">
+                    {message.body && <p>{message.body}</p>}
+
+                    {message.hasImage && (
+                      <ImageFromBytes cName="img-dm" bytes={message.image} />
+                    )}
+
+                    <span className="group-chat-time">{time}</span>
+                  </div>
                 </div>
-              </div>
+              </React.Fragment>
             )
           })}
         </div>

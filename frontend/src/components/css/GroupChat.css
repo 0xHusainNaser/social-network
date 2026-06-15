@@ -220,3 +220,26 @@
 .message-input:focus {
   border-color: #5865f2;
 }
+
+.chat-date-divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin: 18px 0 10px;
+}
+
+.chat-date-divider span {
+  padding: 5px 12px;
+
+  background: #2b2d31;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+
+  color: #b5bac1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+
+  user-select: none;
+}
