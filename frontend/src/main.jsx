@@ -7,8 +7,7 @@ import Global from "./components/GlobalContext.jsx";
 import Middleware from "./components/Middleware.jsx";
 
 //! HIGHER ORDER TASKS:
-//! add a way to create a group
-//! do reports page
+// TODO add a way to create a group
 //! do group chats
 //! do group posts
 //! do group events
