@@ -72,7 +72,7 @@ const GroupPosts = ({ groupId }) => {
   console.log("Posts:", posts);
 
   return (
-    <>
+    <div className="group-post">
       <div className="group-create-post">
         {user && (
           <CreatePost
@@ -158,7 +158,7 @@ const GroupPosts = ({ groupId }) => {
         )}
       </div>
       <button onClick={nextPage}>Next</button>
-    </>
+    </div>
   );
 };
 
