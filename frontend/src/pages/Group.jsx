@@ -27,7 +27,7 @@ const Group = ({user}) => {
         return <GroupChats groupId={groupId} user={user} />;
         break
       case 'posts':
-        return <GroupPosts groupId={groupId} />;
+        return <GroupPosts groupId={groupId} user={user} />;
         break
       case 'events':
         return <GroupEvents groupId={groupId} />
@@ -38,7 +38,7 @@ const Group = ({user}) => {
   }
 
   return (
-    <div className="group-page">
+    <div className={`group-page ${tab}`}>
       <div className="group-container">
         <div className="group-header">
           <div className="group-info">

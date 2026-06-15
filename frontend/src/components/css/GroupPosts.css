@@ -1,0 +1,163 @@
+.group-post {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 16px;
+  align-items: center;  
+  height: fit-content;
+}
+
+.group-create-post {
+  width: 90%;
+
+}
+
+.group-posts-containers {
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =========================
+   POST CARD (same style as post-card)
+========================= */
+.group-post-card {
+  background: #33333350;
+  backdrop-filter: blur(2.5px);
+  border: 1px solid #3d3d3d;
+  border-radius: 16px;
+
+  padding: 16px;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: 0.2s ease;
+
+  cursor: pointer;
+}
+
+.group-post-card:hover {
+  transform: translateY(-2px);
+  border-color: #555;
+}
+
+/* =========================
+   USER INFO HEADER
+========================= */
+.group-post-userInfo {
+  display: grid;
+  grid-template-columns: 50px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 14px;
+}
+
+.group-post-middle {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.group-post-username {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.group-post-date {
+  margin: 0;
+  font-size: 12px;
+  color: #9b9b9b;
+}
+
+/* =========================
+   BUTTONS (delete/report)
+========================= */
+.group-post-userInfo button {
+  background: transparent;
+  border: none;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.group-post-userInfo button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.group-post-userInfo button img {
+  width: 18px;
+  height: 18px;
+  opacity: 0.9;
+}
+
+/* =========================
+   POST BODY
+========================= */
+.group-post-body {
+  font-size: 15px;
+  line-height: 1.6;
+
+  color: #f1f1f1;
+
+  margin: 0 0 14px 0;
+  word-break: break-word;
+}
+
+/* =========================
+   IMAGE
+========================= */
+.group-post-card img:not(.main-pfp):not(button img) {
+  width: 100%;
+  max-height: 450px;
+
+  object-fit: cover;
+
+  border-radius: 12px;
+
+  margin-top: 8px;
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 600px) {
+  .group-posts-containers {
+    padding: 10px;
+  }
+
+  .group-post-card {
+    padding: 14px;
+  }
+
+  .group-post-userInfo {
+    grid-template-columns: 45px 1fr auto auto;
+    gap: 10px;
+  }
+
+  .group-post-username {
+    font-size: 14px;
+  }
+
+  .group-post-date {
+    font-size: 11px;
+  }
+}
+
+.next-btn{
+  width: 40px;
+}

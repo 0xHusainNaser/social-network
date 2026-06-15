@@ -184,6 +184,13 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  height: 100%;
+  /* background: #9ca3af; */
+}
+.group-page.chat {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .group-container {
@@ -191,12 +198,14 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* height: fit-content; */
 }
 
 .group-content {
   flex: 1;
   display: flex;
   min-height: 0;
+  /* height: fit-content; */
 }
 
 
