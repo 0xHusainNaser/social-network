@@ -9,50 +9,69 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
   const navigate = useNavigate();
   const [deleteModal, setDeleteModal] = useState({ open: false });
   const [isRequested, setIsRequested] = useState(false);
+  const [isInvited, setIsInvited] = useState(false);
   const [notificationId, setNotificationId] = useState("");
+  const [inviteNotificationId, setInviteNotificationId] = useState("");
   const showDeleteModal = () => setDeleteModal({ open: true });
   const hideDeleteModal = () => setDeleteModal({ open: false });
   const groupId = data?.groupId ?? data?.id;
 
-  const getGroupRequestNotification = async () => {
-    const sentNotifications = (await API("/notifications", "PUT", { groupId }))
-      .Notifications.sent;
-    return sentNotifications.find(
+  const getGroupNotifications = async () => {
+    const notifications = (await API("/notifications", "PUT", { groupId }))
+      .Notifications;
+    const requestNotification = notifications.sent.find(
       (notification) => notification.action == "request",
     );
+    const inviteNotification = notifications.received.find(
+      (notification) => notification.action == "invite",
+    );
+    return { requestNotification, inviteNotification };
   };
 
   useEffect(() => {
     if (mine || !groupId) return;
     const asyncEffect = async () => {
-      const notification = await getGroupRequestNotification();
-      setIsRequested(Boolean(notification));
-      setNotificationId(notification?.notificationId ?? "");
+      const { requestNotification, inviteNotification } =
+        await getGroupNotifications();
+      setIsRequested(Boolean(requestNotification));
+      setNotificationId(requestNotification?.notificationId ?? "");
+      setIsInvited(Boolean(inviteNotification));
+      setInviteNotificationId(inviteNotification?.notificationId ?? "");
     };
     asyncEffect();
   }, [groupId, mine]);
 
   const request = async (toJoin = true) => {
-    if (toJoin) {
-      await API("/members", "POST", { groupId, userId: 0 });
-      const notification = await getGroupRequestNotification();
-      setIsRequested(true);
-      setNotificationId(notification?.notificationId ?? "");
+    if (isInvited) {
+      await API("/notifications", "POST", {
+        notificationId: inviteNotificationId,
+        action: "accept_invite",
+      });
+      setIsInvited(false);
+      setInviteNotificationId("");
       return;
     }
 
-    const notification = notificationId
-      ? { notificationId }
-      : await getGroupRequestNotification();
+    if (toJoin) {
+      await API("/members", "POST", { groupId, userId: 0 });
+      const { requestNotification } = await getGroupNotifications();
+      setIsRequested(true);
+      setNotificationId(requestNotification?.notificationId ?? "");
+      return;
+    }
 
-    if (!notification) {
+    const { requestNotification } = notificationId
+      ? { requestNotification: { notificationId } }
+      : await getGroupNotifications();
+
+    if (!requestNotification) {
       setIsRequested(false);
       setNotificationId("");
       return;
     }
 
     await API("/notifications", "DELETE", {
-      notificationId: notification.notificationId,
+      notificationId: requestNotification.notificationId,
     });
     setIsRequested(false);
     setNotificationId("");
@@ -75,19 +94,34 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
           }
         }}
       >
-        {mine ? "More Info" : isRequested ? "Cancel Request" : "Join Request"}
+        {mine
+          ? "More Info"
+          : isInvited
+            ? "Accept Invite"
+            : isRequested
+              ? "Cancel Request"
+              : "Join Request"}
       </button>
       {deleteModal.open && (
         <ConfirmModal
           open={deleteModal.open}
-          title={isRequested ? "Cancel Join Request" : "Request Join Group"}
+          title={
+            isInvited
+              ? "Accept Invite"
+              : isRequested
+                ? "Cancel Join Request"
+                : "Request Join Group"
+          }
           message={
-            isRequested
-              ? "You already sent a request to join this group. Do you want to remove it?"
-              : "Are you sure you want to request to join this group?"
+            isInvited
+              ? "You have been invited to join this group. Do you want to accept?"
+              : isRequested
+                ? "You already sent a request to join this group. Do you want to remove it?"
+                : "Are you sure you want to request to join this group?"
           }
           onConfirm={() => {
-            request(!isRequested);
+            if (isInvited) request();
+            else request(!isRequested);
             hideDeleteModal();
           }}
           onCancel={hideDeleteModal}
