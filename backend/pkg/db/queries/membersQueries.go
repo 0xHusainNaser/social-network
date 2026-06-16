@@ -35,7 +35,7 @@ func GetGroupMembers(groupID int) ([]global.Member, error) {
 
 func GetMember(groupID, userID int) (global.Member, error) {
 	query := `
-		SELECT m.group_id, m.user_id, u.username, role, joined_at
+		SELECT m.group_id, m.user_id, u.username, m.role, m.joined_at
 		FROM group_members AS m
 		JOIN users AS u
 		ON m.user_id = u.user_id
