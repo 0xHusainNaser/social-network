@@ -57,12 +57,8 @@ const Group = () => {
         break;
     }
   };
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-  if (!group) {
-    return null;
-  }
+  if (loading) return <div>Loading...</div>;
+  if (!group) return;
 
   return (
     <div className="group-page">
