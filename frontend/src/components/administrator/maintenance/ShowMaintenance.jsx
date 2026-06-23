@@ -16,16 +16,18 @@ const ShowMaintenance = ({ sync, syncValue, isOwner }) => {
     <>
       <div className="maintenance">
         <p>Maintenance Mode</p>
-        <button onClick={sync}>Sync</button>
-        <div
-          onClick={() => {
-            if (!isOwner) return;
-            ChangeMaintenance(!mode);
-            setMode(!mode);
-          }}
-          className={`maintenance-toggle ${mode ? "on" : "off"}  ${!isOwner ? "maintenance-disabled" : ""}`}
-        >
-          <div className="maintenance-toggle-circle" />
+        <div className="maintenance-controls">
+          <button onClick={sync}>Sync</button>
+          <div
+            onClick={() => {
+              if (!isOwner) return;
+              ChangeMaintenance(!mode);
+              setMode(!mode);
+            }}
+            className={`maintenance-toggle ${mode ? "on" : "off"}  ${!isOwner ? "maintenance-disabled" : ""}`}
+          >
+            <div className="maintenance-toggle-circle" />
+          </div>
         </div>
       </div>
     </>
