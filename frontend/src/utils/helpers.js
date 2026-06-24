@@ -5,7 +5,7 @@ import { MessageSelector } from "./notifications";
 export function formatTimeAgo(dateString) {
   const inputDate = new Date(dateString);
 
-  // add +3 hours
+  // Bahrain timezone adjustment (+3)
   inputDate.setHours(inputDate.getHours() + 3);
 
   const now = new Date();
@@ -16,34 +16,34 @@ export function formatTimeAgo(dateString) {
   const diffHour = Math.floor(diffMin / 60);
   const diffDay = Math.floor(diffHour / 24);
   const diffWeek = Math.floor(diffDay / 7);
-  const diffYear = Math.floor(diffDay / 365);
 
-  const plural = (value, unit) => `${value} ${unit}${value !== 1 ? "s" : ""}`;
+  const plural = (value, unit) =>
+    `${value} ${unit}${value !== 1 ? "s" : ""}`;
 
-  if (diffSec < 60) return plural(diffSec, "sec");
+  // Less than 1 minute
+  if (diffSec < 60) return "Just now";
+
+  // Less than 1 hour
   if (diffMin < 60) return plural(diffMin, "min");
+
+  // Less than 1 day
   if (diffHour < 24) return plural(diffHour, "hour");
+
+  // Less than 1 week
   if (diffDay < 7) return plural(diffDay, "day");
 
-  // 1–2 weeks shown as weeks
+  // 1–2 weeks
   if (diffWeek <= 2) return plural(diffWeek, "week");
 
-  // after 2 weeks → full formatted date
-  const pad = (n) => String(n).padStart(2, "0");
-
-  const day = pad(inputDate.getDate());
-  const month = pad(inputDate.getMonth() + 1);
-  const year = inputDate.getFullYear();
-
-  let hours = inputDate.getHours();
-  const minutes = pad(inputDate.getMinutes());
-  const ampm = hours >= 12 ? "pm" : "am";
-
-  hours = hours % 12 || 12;
-
-  const time = `${hours}:${minutes}${ampm}`;
-
-  return `${day}/${month}/${year} • ${time}`;
+  // Older than 2 weeks → exact date
+  return inputDate.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
 }
 
 export const enrichPosts = async (posts) => {
@@ -145,6 +145,18 @@ export const FetchMessageData = async (data) => {
     };
   }
   if (category == "group") {
+    const message = (
+      await API("/chats", "PUT", { messageId: Number(data.objectId) })
+    ).GroupChats;
+    console.log("test:", message.userId);
+
+    const username = (await API("/profile", "PUT", { userId: message.userId }))
+      .Profile.Username;
+    return {
+      username: username,
+      message: message.body,
+      url: `/group/${message.groupId}`,
+    };
   }
 
   const notification = (
@@ -185,9 +197,38 @@ export const enrichDirectMessage = async (message) => {
     return message;
   }
   message.image = await ImageAPI("/dms/images", {
-    messageId: message.messageId,
+    messageId: message.messageId || message.ID,
   });
   return message;
+};
+
+export const enrichGroupMessages = async (messages) => {
+  if (!messages || messages.length === 0) return [];
+  return Promise.all(
+    messages.map(async (message) => {
+      const userPromise = message.userId
+        ? API("/profile", "PUT", { userId: message.userId })
+        : Promise.resolve(null);
+
+      const user = await userPromise;
+      const profile = user.Profile;
+
+      const avatar =
+        message.userId && profile?.HasAvatar
+          ? await ImageAPI("/profile", { userId: message.userId, avatar: true })
+          : null;
+      const image = message.hasImage
+        ? await ImageAPI("/chats/images", {
+            messageId: message.messageId || message.ID,
+          })
+        : null;
+      return {
+        ...message,
+        user: { username: profile.Username, avatar },
+        image
+      };
+    }),
+  );
 };
 
 export const enrichComment = async (comment) => {
@@ -203,4 +244,16 @@ export const enrichComment = async (comment) => {
 export const LimitLength = (text, length) => {
   if (length < 4) return;
   return text.length > length ? text.slice(0, length - 3) + "..." : text;
+};
+
+export const CapitalizeFirstAlpha = (str) => {
+  const index = str.search(/[a-z]/i);
+
+  if (index === -1) return str; // no letters found
+
+  return (
+    str.slice(0, index) +
+    str[index].toUpperCase() +
+    str.slice(index + 1).toLowerCase()
+  );
 };

@@ -66,9 +66,9 @@ type Profile struct {
 }
 
 type SessionToken struct {
-	UserID int    `json:"userId"`
-	Token  string `json:"token"`
-	// Expires string `json:"expiresAt"` // ! deprecated
+	UserID    int    `json:"userId"`
+	Token     string `json:"token"`
+	Expires   string `json:"expiresAt"`
 	Browser   string `json:"browser"`
 	TimeStamp string `json:"timestamp"`
 	Role      string ``
@@ -130,9 +130,11 @@ type CreatePost struct {
 }
 
 type GetPostsRequest struct {
-	PostID  int `json:"postId"`
-	UserID  int `json:"userId"`
-	GroupID int `json:"groupId"`
+	PostID   int `json:"postId"`
+	UserID   int `json:"userId"`
+	GroupID  int `json:"groupId"`
+	TargetID int `json:"targetId"`
+	Steps    int `json:"steps"`
 }
 
 type UpdatePostRequest struct {
@@ -270,15 +272,15 @@ type User struct {
 }
 
 type UserInfo struct {
-	ID       int
-	Username string
-	Role     string
-	Gender string
+	ID          int
+	Username    string
+	Role        string
+	Gender      string
 	DateOfBirth string
 }
 
 type BannedUsers struct {
-	ID int
+	ID       int
 	Username string
 	Role     string
 	Expiry   string
@@ -293,8 +295,8 @@ type Event struct {
 	ID          int    `json:"eventId"`
 	UserID      int    `json:"userId"`
 	GroupID     int    `json:"groupId"`
-	Description string `json:"description"`
-	Time        string `json:"time"`
+	Title string `json:"title"`
+	Start        string `json:"start"`
 	TimeStamp   string `json:"createdAt"`
 }
 

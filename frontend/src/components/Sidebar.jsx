@@ -1,224 +1,178 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import HomeIcon from "../assets/icons/home.svg";
-import NotifyIcon from "../assets/icons/notifications.svg";
-import profileIcon from "../assets/icons/profile.svg";
-import "./css/Sidebar.css";
-import { ImageFromBytes } from "./ImageFromBytes";
-import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import logoutSVG from "../assets/icons/logout.svg";
-import dots from "../assets/icons/dots.svg";
-import { API } from "../api/general.js";
-import WSocket from "../pages/WSocket.jsx";
+import homeFilledIcon from '../assets/icons/sidebar/home-filled.png'
+import homeOutlineIcon from '../assets/icons/sidebar/home-outline.png'
 
-// ✅ Defined outside Sidebar so it's not recreated on every render
-function TreeItem({ node, depth = 0, selected, onSelect, expanded, onToggle }) {
-  const hasChildren = node.children && node.children.length > 0;
-  const isOpen = expanded.has(node.id);
-  const isSelected = selected === node.id;
+import adminFilledIcon from '../assets/icons/sidebar/admin-filled.png'
+import adminOutlineIcon from '../assets/icons/sidebar/admin-outline.png'
 
-  const handleClick = () => {
-    if (hasChildren) onToggle(node.id);
-    onSelect(node.id);
-  };
+import notifyFilledIcon from '../assets/icons/sidebar/notify-filled.png'
+import notifyOutlineIcon from '../assets/icons/sidebar/notify-outline.png'
 
-  return (
-    <li
-      className="sidebar-treeItem"
-      role="treeitem"
-      aria-expanded={hasChildren ? isOpen : undefined}
-    >
-      {/* Parent row — bold label + chevron on the right */}
-      {hasChildren ? (
-        <div className="sidebar-treeItem-boldTxt" onClick={handleClick}>
-          <span>{node.label}</span>
-          <span className={`sidebar-treeItem-icon ${isOpen ? "open" : ""}`}>
-            ⌄
-          </span>
-        </div>
-      ) : (
-        /* Leaf row — left connector line + label */
-        <div
-          className={`sidebar-treeLeft-connectorLine ${isSelected ? "selected" : ""}`}
-          onClick={handleClick}
-        >
-          {/* Left connector dash */}
-          <span className="sidebar-treeLeft-leftDash" />
-          {node.to ? (
-            <Link className="sidebar-treeLeft-link" to={node.to}>
-              {node.label}
-            </Link>
-          ) : (
-            <span>{node.label}</span>
-          )}
-        </div>
-      )}
+import groupFilledIcon from '../assets/icons/sidebar/group-filled.png'
+import groupOutlineIcon from '../assets/icons/sidebar/group-outline.png'
 
-      {/* Children */}
-      {hasChildren && isOpen && (
-        <ul className="sidebar-treeGroup" role="group">
-          {node.children.map((child) => (
-            <TreeItem
-              key={child.id}
-              node={child}
-              depth={depth + 1}
-              selected={selected}
-              onSelect={onSelect}
-              expanded={expanded}
-              onToggle={onToggle}
-            />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
+import './css/Sidebar.css'
+import { ImageFromBytes } from './ImageFromBytes'
+import { useEffect, useRef, useState } from 'react'
 
-// ✅ Also outside — no nested exports
-const adminTree = [
-  {
-    id: "admin",
-    label: "Admin Access",
-    children: [
-      { to: "/dashboard", id: "dashboard", label: "Dashboard" },
-      { to: "/maintenance", id: "maintenance", label: "Maintenance" },
-      { to: "/logs", id: "logs", label: "Logs" },
-      { to: "/reports", id: "reports", label: "Reports" },
-      {
-        to: "/user-privileges",
-        id: "user-privileges",
-        label: "User Privileges",
-      },
-    ],
-  },
-];
+import profileIcon from '../assets/icons/profile.svg'
+import logoutSVG from '../assets/icons/logout.svg'
+import dots from '../assets/icons/dots.svg'
+import { API } from '../api/general.js'
+import WSocket from '../pages/WSocket.jsx'
+
 export const Sidebar = ({ user, setUser }) => {
-  const navigate = useNavigate();
+  const location = useLocation()
+  const navigate = useNavigate()
   const logout = async () => {
     try {
-      const res = await API("/logout", "POST", { userId: user.ID });
-      setUser(null);
-      console.log(res);
+      const res = await API('/logout', 'POST', { userId: user.ID })
+      setUser(null)
+      console.log(res)
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
-  };
-  const [openMenu, setOpenMenu] = useState(false);
-  const menuRef = useRef(null);
-  
-  // ✅ Tree state lives here in Sidebar
-  const [treeSelected, setTreeSelected] = useState(null)
-  const [treeExpanded, setTreeExpanded] = useState(new Set())
-
-  const handleToggle = (id) => {
-    setTreeExpanded((prev) => {
-      const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
-      return next
-    })
   }
+  const [openMenu, setOpenMenu] = useState(false)
+  const menuRef = useRef(null)
+  const [isExpanded, setIsExpanded] = useState(true)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setOpenMenu(false);
+        setOpenMenu(false)
       }
-    };
+    }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   const links = [
-    { to: "/", text: "Home", icon: `${HomeIcon}` },
-    { to: "/login", text: "login", icon: `${HomeIcon}` },
-    { to: "/register", text: "register", icon: `${HomeIcon}` },
-    { to: "/notifications", text: "notifications", icon: `${NotifyIcon}` },
-    { to: "/groups", text: "Groups" },
-    { to: "/profile", text: "Profile", icon: `${profileIcon}` },
-    { to: "/post/1", text: "Post" },
-    { to: "/admin", text: "admin" },
-    // Add more links here
-  ];
+    {
+      to: '/',
+      text: 'Home',
+      outline: `${homeOutlineIcon}`,
+      filled: `${homeFilledIcon}`
+    },
+    { to: '/login', text: 'login', icon: `${homeOutlineIcon}` },
+    { to: '/register', text: 'register', icon: `${homeOutlineIcon}` },
+    {
+      to: '/notifications',
+      text: 'notifications',
+      outline: `${notifyOutlineIcon}`,
+      filled: `${notifyFilledIcon}`
+    },
+    { to: "/dms", text: "Direct Messages" },
+    {
+      to: '/groups',
+      text: 'Groups',
+      outline: `${groupOutlineIcon}`,
+      filled: `${groupFilledIcon}`
+    }
+  ]
+  if (user?.Role !== 'user')
+    links.push({
+      to: '/admin',
+      text: 'admin',
+      outline: `${adminOutlineIcon}`,
+      filled: `${adminFilledIcon}`
+    })
 
   const filteredLinks = user
-    ? links.filter((link) => link.to !== "/login" && link.to !== "/register")
-    : links;
+    ? links.filter((link) => link.to !== '/login' && link.to !== '/register')
+    : links
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isExpanded ? '' : 'collapsed'}`}>
       <nav className="sidebar-nav">
-        {filteredLinks.map((link) => (
-          <Link to={link.to} className="sidebar-link" key={link.to}>
-            {link.icon && (
+        <div className={isExpanded ? 'expanded' : 'collapsed'}>
+          <Switch set={setIsExpanded} value={isExpanded} />
+        </div>
+        {filteredLinks.map((link) => {
+          const isActive =
+            location.pathname === link.to ||
+            (location.pathname.startsWith(link.to) && link.to !== '/')
+          return (
+            <Link
+              to={link.to}
+              className={`sidebar-link ${isExpanded ? '' : 'collapsed'}  ${isActive ? 'active' : ''}`}
+              key={link.to}
+            >
               <img
                 loading="lazy"
-                src={link.icon}
+                src={isActive ? link.filled : link.outline}
                 alt={`${link.text} icon`}
                 className="sidebar-link-icon"
               />
-            )}
-            <span className="sidebar-link-text">{link.text}</span>
-          </Link>
-        ))}
-
-        {/* ✅ Admin tree — only shown when user is logged in */}
-        {user && (
-          <ul className="sidebar-adminTree" role="tree">
-            {adminTree.map((node) => (
-              <TreeItem
-                key={node.id}
-                node={node}
-                selected={treeSelected}
-                onSelect={setTreeSelected}
-                expanded={treeExpanded}
-                onToggle={handleToggle}
-              />
-            ))}
-          </ul>
-        )}
+              <span
+                className={`sidebar-link-text ${isExpanded ? '' : 'collapsed'}`}
+              >
+                {link.text}
+              </span>
+            </Link>
+          )
+        })}
       </nav>
 
       {user && (
-        <div className="sidebar-user-wrapper" ref={menuRef}>
-          <Link to="/profile" className="sidebar-user">
-            <div className="sidebar-user-info">
-              {user.HasAvatar ? (
-                <ImageFromBytes bytes={user.avatar} cName="main-pfp" />
-              ) : (
-                <img
-                  loading="lazy"
-                  className="main-pfp"
-                  src={user.avatar}
-                  alt=""
-                />
-              )}
-              <div className="main-info">
+        <div
+          className={`sidebar-user-wrapper ${isExpanded ? '' : 'collapsed'}`}
+          ref={menuRef}
+        >
+          <div
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              setOpenMenu(!openMenu)
+            }}
+            className={`sidebar-user ${isExpanded ? '' : 'collapsed'}`}
+          >
+            <div
+              className={`sidebar-user-info ${isExpanded ? '' : 'collapsed'}`}
+            >
+              <div className="pfp-wrapper">
+                {user.HasAvatar ? (
+                  <ImageFromBytes bytes={user.avatar} cName="main-pfp" />
+                ) : (
+                  <img
+                    loading="lazy"
+                    className="main-pfp"
+                    src={user.avatar}
+                    alt=""
+                  />
+                )}
+              </div>
+
+              <div className={`main-info ${isExpanded ? '' : 'collapsed'}`}>
                 <p>{user.Username}</p>
                 <p>{user.Nickname}</p>
               </div>
             </div>
-            <span
-              className="dots-container"
-              onClick={(e) => {
-                e.preventDefault(); // stops Link navigation
-                e.stopPropagation(); // stops bubbling
-                setOpenMenu(!openMenu);
-              }}
-            >
+            <span>
               <img
                 loading="lazy"
                 src={dots}
                 alt="Menu"
-                className="sidebar-user-dots"
+                className={`sidebar-user-dots ${isExpanded ? '' : 'collapsed'}`}
               />
             </span>
-          </Link>
-          <div className={`sidebar-user-menu ${openMenu ? "open" : ""}`}>
+          </div>
+          <div className={`sidebar-user-menu ${openMenu ? 'open' : ''}`}>
             <button
               onClick={() => {
-                logout();
-                navigate("/login");
+                navigate('/profile')
+              }}
+              className="profile-btn"
+            >
+              <img loading="lazy" src={profileIcon} alt="Logout" />
+              <span>Profile</span>
+            </button>
+            <button
+              onClick={() => {
+                logout()
+                navigate('/login')
               }}
               className="logout-btn"
             >
@@ -231,5 +185,102 @@ export const Sidebar = ({ user, setUser }) => {
 
       <WSocket />
     </aside>
-  );
-};
+  )
+}
+
+import React from 'react'
+import styled from 'styled-components'
+
+const Switch = ({ set, value }) => {
+  return (
+    <StyledWrapper>
+      <div className="sidebar-burger">
+        <input
+          type="checkbox"
+          className="check"
+          id="check"
+          checked={value}
+          onChange={() => set(!value)}
+        />
+        <label htmlFor="check" className="hamburger-button">
+          <div className="line1" />
+          <div className="line2" />
+          <div className="line3" />
+        </label>
+      </div>
+    </StyledWrapper>
+  )
+}
+
+const StyledWrapper = styled.div`
+  .check {
+    display: none;
+  }
+
+  .hamburger-button {
+    position: relative;
+    display: inline-block;
+    width: 70px;
+    height: 50px;
+    cursor: pointer;
+  }
+
+  .hamburger-button div {
+    width: 70px;
+    height: 10px;
+    background-color: darkgray;
+    border-radius: 3px;
+    position: absolute;
+    transition: 0.4s;
+  }
+
+  .line1 {
+    top: 0;
+  }
+
+  .line2 {
+    top: calc(40%);
+  }
+
+  .line3 {
+    top: calc(80%);
+  }
+
+  .hamburger-button:hover div {
+    width: 54.2857143%;
+  }
+
+  .hamburger-button:hover .line1 {
+    transform: translate(31.5px, 12px) rotate(35deg);
+    border-radius: 7px;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .hamburger-button:hover .line3 {
+    transform: translate(31.5px, -12px) rotate(-35deg);
+    border-radius: 7px;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .check:checked ~ .hamburger-button:hover .line1 {
+    transform: translate(0, 12px) rotate(-35deg);
+    border-radius: 7px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+  }
+
+  .check:checked ~ .hamburger-button:hover .line3 {
+    transform: translate(0, -12px) rotate(35deg);
+    border-radius: 7px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+  }
+
+  .check:checked ~ .hamburger-button:hover .line2 {
+    margin-left: 32px;
+  }
+`
+
+export default Switch

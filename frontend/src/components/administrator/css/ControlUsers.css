@@ -1,27 +1,306 @@
-.control-users-page{
+/* ===========================
+   PAGE
+=========================== */
+
+.control-users-page {
   width: 100%;
-}
-.control-user{
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    /* align-items: center; */
-    gap: 20px;
-    width: 100%;
-    height: 100%;
-}
-.user-list-container{
-    width: 30%;
-    height: 50%;
-    border: 1px solid gold;
+  padding: 30px;
+  box-sizing: border-box;
+  overflow-x: none;
 }
 
-/* --------    BAN SECTION   --------- */
+.control-users-page h1 {
+  margin-bottom: 25px;
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.control-user {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* ===========================
+   USER LIST
+=========================== */
+
+.user-list-container {
+  flex: 1;
+  min-height: 600px;
+
+  padding: 20px;
+
+  border-radius: 18px;
+
+  background: #1b1b1b;
+  border: 1px solid rgba(255,255,255,0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  box-sizing: border-box;
+}
+
+.user-list-container > p {
+  margin: 0 0 10px 0;
+
+  font-size: 22px;
+  font-weight: 700;
+
+  color: white;
+}
+
+/* ===========================
+   USER ITEM
+=========================== */
+
+.user-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 18px;
+
+  border-radius: 16px;
+
+  background: #252525;
+  border: 1px solid rgba(255,255,255,.06);
+
+  transition:
+    background .2s,
+    border-color .2s,
+    transform .2s,
+    box-shadow .2s;
+
+  box-shadow: 0 6px 15px rgba(0,0,0,.25);
+}
+
+.user-item:hover {
+  background: #2d2d2d;
+  border-color: rgba(255,255,255,.12);
+  transform: translateY(-2px);
+}
+
+.user-item-info {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ===========================
+   USER META
+=========================== */
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.username {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+
+  font-size: 17px;
+  font-weight: 600;
+
+  color: white;
+}
+
+.role {
+  margin: 0;
+
+  font-size: 14px;
+
+  color: #a5a5a5;
+}
+
+.expiry {
+  margin: 0;
+
+  font-size: 13px;
+
+  color: #9ca3af;
+}
+
+.expiry span {
+  color: white;
+  font-weight: 500;
+}
+
+/* ===========================
+   ME ICON
+=========================== */
+
+.meIcon {
+  width: 18px;
+  height: 18px;
+
+  filter: brightness(0) invert(1);
+}
+
+/* ===========================
+   BUTTONS
+=========================== */
+
+.item-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 6px;
+}
+
+.user-item button {
+  padding: 8px 14px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: #353535;
+
+  color: white;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background .2s,
+    transform .15s;
+}
+
+.user-item button:hover {
+  background: #454545;
+}
+
+.user-item button:active {
+  transform: scale(.96);
+}
+
+/* ===========================
+   DRAG HANDLE
+=========================== */
+
+.grab {
+  width: 42px;
+  height: 42px;
+
+  margin-left: 15px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 10px;
+
+  background: rgba(255,255,255,.05);
+
+  cursor: grab;
+
+  transition:
+    background .2s,
+    transform .15s;
+}
+
+.grab:hover {
+  background: rgba(255,255,255,.1);
+}
+
+.grab:active {
+  cursor: grabbing;
+  transform: scale(.95);
+}
+
+.grab img {
+  width: 16px;
+  height: 16px;
+
+  filter: brightness(.8);
+}
+
+/* ===========================
+   PROMOTE SECTION
+=========================== */
+
+.promote-container {
+  width: 100%;
+  box-sizing: border-box;
+
+  margin-top: 12px;
+  padding: 14px 16px;
+
+  border-radius: 12px;
+
+  background: #202020;
+  border: 1px solid rgba(255,255,255,.06);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.promote-container > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.promote-container label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 12px;
+
+  border-radius: 8px;
+
+  background: rgba(255,255,255,.05);
+
+  cursor: pointer;
+
+  transition: background .2s;
+}
+
+.promote-container label:hover {
+  background: rgba(255,255,255,.09);
+}
+
+.promote-container input[type="radio"] {
+  accent-color: #7c5cff;
+}
+
+.promote-container button {
+  background: #7c5cff;
+}
+
+.promote-container button:hover {
+  background: #6b4cf2;
+}
+
+/* ===========================
+   BAN MODAL
+=========================== */
 
 .ban-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+
+  background: rgba(0,0,0,.65);
 
   display: flex;
   justify-content: center;
@@ -31,17 +310,21 @@
 }
 
 .ban-modal {
-  background: #1f1f1f;
-  color: white;
+  width: 420px;
+  max-width: 95%;
 
   padding: 24px;
-  border-radius: 12px;
 
-  width: 400px;
+  border-radius: 16px;
+
+  background: #1f1f1f;
+  border: 1px solid rgba(255,255,255,.08);
+
+  color: white;
 
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .ban-section {
@@ -55,3 +338,28 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media (max-width: 900px) {
+
+  .control-user {
+    flex-direction: column;
+  }
+
+  .user-list-container {
+    width: 100%;
+  }
+
+  .promote-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .item-buttons {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+} 

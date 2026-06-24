@@ -8,6 +8,7 @@ import (
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
+	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
 	"social-network/pkg/sessions"
 	"social-network/pkg/wssec"
@@ -98,10 +99,9 @@ func IntraLoginHandler(w http.ResponseWriter, r *http.Request) {
 	userId := queries.CheckUserByEmail(result.Data.User[0].Attrs.Email)
 	if userId != 0 {
 		token := sessions.GenerateToken(32)
-		expiry := time.Now().Add(14 * 24 * time.Hour)
-
+		expiry := time.Now().UTC().Add(global.TimeToExpire * time.Hour)
 		sessions.SetCookie(w, token, expiry)
-		err = queries.SetSession(userId, token, r.UserAgent())
+		err = queries.SetSession(userId, token, middleware.FormatDateTime(expiry), r.UserAgent())
 		if err != nil {
 			responses.DBError(w, err, path)
 			return

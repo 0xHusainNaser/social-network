@@ -1,57 +1,164 @@
+/* =========================
+   CONTAINER
+========================= */
 .create-post-container {
-  /* background-color: var(--posts-container); */
-  
   display: flex;
   gap: 10px;
   width: 100%;
   padding: 0px 16px;
 }
 
+/* =========================
+   CARD
+========================= */
+.create-post-card.error-border {
+  border: 1px solid #ff4d4d;  
+  border-top: unset;
+
+}
 .create-post-card {
   display: flex;
-  gap: 10px;
+  gap: 14px;
+
   background: var(--post-card);
-    background-color: #33333350;
+  background-color: #33333350;
   backdrop-filter: blur(2.5px);
+
   width: 100%;
   padding: 16px;
-  /* border-bottom-left-radius: 10px ;
-  border-bottom-right-radius: 10px; */
+
   border-radius: 0 0 10px 10px;
   border: 1px solid #3d3d3d;
   border-top: unset;
+
+  transition: 0.2s ease;
 }
 
+
+/* .create-post-card:focus-within {
+  border-color: #4a4a4a;
+  box-shadow: 0 0 0 1px rgba(170, 59, 255, 0.15);
+} */
+
+/* inner wrapper */
 .create-post-card div {
   width: 100%;
 }
+
+/* =========================
+   TEXTAREA
+========================= */
+
+.textarea-container {
+  position: relative;
+  width: 100%;
+}
+
 .create-post-card div .content {
   border: unset;
-  padding: 5px 0 5px 0;
+
+  padding: 10px 0;
   width: 100%;
+
   background-color: transparent;
+
   resize: none;
   overflow: hidden;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: #e5e7eb;
+
+  outline: none;
+
+  min-height: 60px;
+
+  transition: height 0.15s ease;
 }
+
+.create-post-card div .content::placeholder {
+  color: #888;
+}
+
 .create-post-card div .content:focus {
   box-shadow: none;
 }
 
+.char-counter {
+  position: absolute;
+  bottom: -5px;
+  left: 2px;
+
+  font-size: 12px;
+  color: #777;
+
+  pointer-events: none;
+  user-select: none;
+
+  letter-spacing: 0.2px;
+
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.overLimit{
+  color: #ff4d4d;
+}
+/* =========================
+   PRIVACY SELECT
+========================= */
+.privacy-select {
+  background: transparent;
+
+  border: 1px solid #3d3d3d;
+  color: #e5e7eb;
+
+  padding: 6px 10px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+
+  outline: none;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.privacy-select:hover {
+  border-color: #666;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.privacy-select:focus {
+  border-color: #aa3bff;
+}
+
+/* =========================
+   SUBMIT SECTION
+========================= */
 .create-post-card div .submit-post-div {
-  /* background-color: antiquewhite; */
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 30px;
-  padding: 0 10px;
-  /* border-top: 1px solid black; */
+
+  gap: 18px;
+  padding: 8px 10px 0;
+
   border-radius: 10px;
 }
+
+/* =========================
+   UPLOAD BUTTON
+========================= */
 .upload-icon {
   width: 38px;
   height: 38px;
+
   border: none;
   border-radius: 50%;
+
   cursor: pointer;
 
   display: flex;
@@ -60,11 +167,13 @@
 
   transition: 0.2s ease;
 }
+
 .upload-icon img {
   width: 22px;
   height: 22px;
   transition: 0.2s ease;
 }
+
 .upload-icon:hover {
   background: #aa3bff28;
   transform: scale(1.06);
@@ -72,37 +181,17 @@
 
 .upload-icon:hover img {
   filter: invert(18%) sepia(92%) saturate(2600%) hue-rotate(255deg)
-  brightness(74%) contrast(114%);
-  /* filter: invert(18%) sepia(92%) saturate(2600%) hue-rotate(255deg)
-    brightness(62%) contrast(118%); */
-  /* filter: invert(34%) sepia(96%) saturate(2200%) hue-rotate(255deg)
-    brightness(103%) contrast(101%); */
+    brightness(74%) contrast(114%);
   transform: scale(1.08);
 }
 
 .upload-icon:active {
   transform: scale(0.94);
 }
-/* .create-post-card div .submit-post-div label {
-  margin: 0;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.create-post-card div .submit-post-div label:hover {
-  background-color: blue;
-}
 
-.create-post-card div .submit-post-div label img {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-} */
+/* =========================
+   POST BUTTON
+========================= */
 .create-post-card div .submit-post-div button {
   --color: var(--warning);
   background-color: var(--post-card);
@@ -156,22 +245,53 @@
   left: -30px;
 }
 
-/* IMAGE */
+/* =========================
+   IMAGE PREVIEW
+========================= */
 .image-box {
+  margin-top: 8px;
   position: relative;
-  display: inline-block; /* shrink-wraps to the image size */
+  display: inline-block;
 }
 
-.image-box img-post-preview {
+.image-box .img-post-preview {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* crops to fill without stretching */
+  object-fit: cover;
+
   display: block;
+
   border-radius: 8px;
 }
 
 .image-box button {
   position: absolute;
+
+  width: 28px;
+  height: 28px;
+
   top: 8px;
   right: 8px;
+
+  cursor: pointer;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s ease;
+}
+
+.image-box button:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.image-box button:active {
+  transform: scale(0.95);
 }

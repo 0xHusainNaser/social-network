@@ -34,7 +34,7 @@ const ProfileGroups = () => {
           {groups.map((group) => (
             <div className="profile-group" key={group.id} onClick={() => navigate(`/group/${group.id}`)}>
               <div className="profile-group-title">Title:{group.title}</div>
-              <div className="profile-group-desc">Description:{group.desc}</div>
+              {/* <div className="profile-group-desc">Description:{group.desc}</div> */}
               {/* {post.image && <ImageFromBytes bytes={post.image} />} */}
             </div>
           ))}
