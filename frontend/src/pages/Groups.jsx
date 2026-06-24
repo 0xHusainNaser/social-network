@@ -28,8 +28,6 @@ const Groups = () => {
     };
     asyncEffect();
   }, []);
-  // console.log("groups:", exploreGroups);
-  // console.log("my Groups:", myGroups);
 
   return (
     <>

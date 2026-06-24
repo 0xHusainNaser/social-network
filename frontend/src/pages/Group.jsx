@@ -1,64 +1,65 @@
-import React, { useEffect, useState } from "react";
-import { API } from "../api/general";
-import { useNavigate, useParams } from "react-router-dom";
-import GroupMembers from "../components/GroupMembers";
-import GroupEvents from "../components/GroupEvents";
-import "./css/Group.css";
-import GroupPosts from "../components/GroupPosts";
-import GroupChats from "../components/GroupChats";
+import React, { useEffect, useState } from 'react'
+import { API } from '../api/general'
+import { useNavigate, useParams } from 'react-router-dom'
+import GroupMembers from '../components/GroupMembers'
+import GroupEvents from '../components/GroupEvents'
+import './css/Group.css'
+import GroupPosts from '../components/GroupPosts'
+import GroupChats from '../components/GroupChats'
+import GroupSettings from '../components/GroupSettings'
 
-const Group = ({user}) => {
-  const [group, setGroup] = useState(null);
-  const [members, setMembers] = useState(null);
-  const [tab, setTab] = useState("chat");
-  const groupId = Number(useParams().id) || 0;
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+const Group = ({ user }) => {
+  const [group, setGroup] = useState(null)
+  const [members, setMembers] = useState(null)
+  const [tab, setTab] = useState('chat')
+  const groupId = Number(useParams().id) || 0
+  const navigate = useNavigate()
+  const [loading, setLoading] = useState(true)
   //"Forbidden Operation"
   useEffect(() => {
     const asyncEffect = async () => {
       try {
-        const data = (await API("/groups", "PUT", { groupId })).Groups;
-        setGroup(data);
-        const userId = (await API("/profile")).Profile.ID;
-        const memData = (await API("/members", "PUT", { groupId, userId }))
-          .GroupMembers;
-        setMembers(memData);
+        const data = (await API('/groups', 'PUT', { groupId })).Groups
+        setGroup(data)
+        const userId = (await API('/profile')).Profile.ID
+        const memData = (await API('/members', 'PUT', { groupId, userId }))
+          .GroupMembers
+        setMembers(memData)
       } catch (error) {
-        if (error.message.includes("Forbidden Operation"))
-          return setMembers(null);
-        setGroup(null);
+        if (error.message.includes('Forbidden Operation'))
+          return setMembers(null)
+        setGroup(null)
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
-    asyncEffect();
-  }, [groupId]);
+    }
+    asyncEffect()
+  }, [groupId])
 
   useEffect(() => {
     if (!loading && !group) {
-      navigate("/groups");
+      navigate('/groups')
     }
-  }, [loading, group, navigate]);
+  }, [loading, group, navigate])
 
   const currentTab = () => {
     switch (tab) {
       default:
       case 'chat':
-        return <GroupChats groupId={groupId} user={user} />;
+        return <GroupChats groupId={groupId} user={user} />
         break
       case 'posts':
-        return <GroupPosts groupId={groupId} user={user} />;
+        return <GroupPosts groupId={groupId} user={user} />
         break
       case 'events':
         return <GroupEvents groupId={groupId} />
       case 'members':
-        return <GroupMembers groupId={groupId} />
+        return <GroupMembers groupId={groupId} user={members} />
         break
     }
-  };
-  if (loading) return <div>Loading...</div>;
-  if (!group) return;
+  }
+  if (loading) return <div>Loading...</div>
+  if (!group) return
 
   return (
     <div className={`group-page ${tab}`}>
@@ -76,29 +77,29 @@ const Group = ({user}) => {
           <>
             <div className="group-tabs">
               <button
-                className={tab === "chat" ? "active" : ""}
-                onClick={() => setTab("chat")}
+                className={tab === 'chat' ? 'active' : ''}
+                onClick={() => setTab('chat')}
               >
                 Chat
               </button>
 
               <button
-                className={tab === "posts" ? "active" : ""}
-                onClick={() => setTab("posts")}
+                className={tab === 'posts' ? 'active' : ''}
+                onClick={() => setTab('posts')}
               >
                 Posts
               </button>
 
               <button
-                className={tab === "events" ? "active" : ""}
-                onClick={() => setTab("events")}
+                className={tab === 'events' ? 'active' : ''}
+                onClick={() => setTab('events')}
               >
                 Events
               </button>
 
               <button
-                className={tab === "members" ? "active" : ""}
-                onClick={() => setTab("members")}
+                className={tab === 'members' ? 'active' : ''}
+                onClick={() => setTab('members')}
               >
                 Members
               </button>
@@ -110,7 +111,7 @@ const Group = ({user}) => {
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Group;
+export default Group

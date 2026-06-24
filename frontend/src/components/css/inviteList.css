@@ -1,9 +1,143 @@
 .listPopup {
-    position:  absolute;
-    top: 20vh;
-    height: 60vh;
-    width: 60vh;
-    border: 1px red solid;
-    background-color: rgba(0, 0, 0, 0.753);
+  width: min(500px, 90vw);
+  max-height: 70vh;
 
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 18px;
+
+  background: #18181b;
+  border: 1px solid #2a2a30;
+  border-radius: 16px;
+
+  overflow-y: auto;
+}
+
+.listPopup-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.close-btn {
+  align-self: flex-end;
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #222226;
+  color: #e4e4e7;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.close-btn:hover {
+  background: #ef4444;
+  color: white;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+
+  left: 12px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 16px;
+  height: 16px;
+
+  color: #71717a;
+
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+
+  padding: 12px 14px 12px 40px;
+
+  background: #1f1f23;
+  color: #fff;
+
+  border: 1px solid #2a2a30;
+  border-radius: 10px;
+
+  outline: none;
+
+  transition: 0.2s;
+}
+
+.search-box input:focus {
+  border-color: #7c5cff;
+}
+
+.search-box input::placeholder {
+  color: #71717a;
+}
+
+.invite-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px;
+
+  background: #1f1f23;
+  border: 1px solid #2a2a30;
+  border-radius: 10px;
+
+  color: #e4e4e7;
+
+  transition: 0.2s;
+}
+
+.invite-user-row:hover {
+  background: #26262c;
+}
+
+.invite-user-row button {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #7c5cff;
+  color: white;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.invite-user-row button:hover {
+  background: #6d4eff;
+  transform: scale(1.05);
+}
+
+.invite-empty {
+  padding: 20px;
+
+  text-align: center;
+
+  color: #a1a1aa;
 }
