@@ -53,13 +53,13 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if session.UserID == request.UserID {
-		handleRequest(w, r, request)
+		handleRequest(w, request)
 	} else {
-		handleInvitation(w, r, request, session.UserID)
+		handleInvitation(w, request, session.UserID)
 	}
 }
 
-func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member) {
+func handleRequest(w http.ResponseWriter, request global.Member) {
 	groupFetch, err := queries.GetGroup(request.GroupID)
 	if err != nil {
 		responses.DBError(w, err, path)
@@ -78,15 +78,13 @@ func handleRequest(w http.ResponseWriter, r *http.Request, request global.Member
 
 	channel, exists := wssec.Connections[groupFetch.OwnerID]
 	if exists {
-		if err == nil {
-			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: id}
-		}
+		channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: id}
 	}
 
 	responses.SuccussOK(w, path)
 }
 
-func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Member, userID int) {
+func handleInvitation(w http.ResponseWriter, request global.Member, userID int) {
 	if responses.BlockCheck(w, path, userID, request.UserID) {
 		return
 	}
@@ -99,9 +97,7 @@ func handleInvitation(w http.ResponseWriter, r *http.Request, request global.Mem
 
 	channel, exists := wssec.Connections[request.UserID]
 	if exists {
-		if err == nil {
-			channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: id}
-		}
+		channel.Chan <- wssec.Notification{Category: "notify-group", Action: "new", ObjectID: id}
 	}
 	responses.SuccussOK(w, path)
 }

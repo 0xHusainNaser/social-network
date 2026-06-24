@@ -10,6 +10,11 @@ import (
 	"social-network/pkg/responses"
 )
 
+const (
+	SENDER   = "sender"
+	RECEIVER = "receiver"
+)
+
 /*
 returns all sent and received notifications for the user
 
@@ -22,13 +27,36 @@ return one notification
 	{
 		"notificationId":"uuid"
 	}
+
+return all notifications for specific group
+
+	{
+		"groupId":0
+	}
 */
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	var request struct {
-		ID string `json:"notificationId"`
+		ID      string `json:"notificationId"`
+		GroupID int    `json:"groupId"`
 	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+
+	if request.GroupID != 0 {
+		sent, err := queries.GetNotificationByGroup(session.UserID, request.GroupID, SENDER)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+		received, err := queries.GetNotificationByGroup(session.UserID, request.GroupID, RECEIVER)
+		if err != nil {
+			responses.DBError(w, err, path)
+			return
+		}
+
+		responses.SuccussFetch(w, global.NotificationPacket{Sent: sent, Received: received}, path)
 		return
 	}
 
@@ -60,6 +88,5 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		responses.SuccussFetch(w, notification, path)
 		return
 	}
-
 	responses.SuccussFetch(w, global.NotificationPacket{Sent: sent, Received: received}, path)
 }

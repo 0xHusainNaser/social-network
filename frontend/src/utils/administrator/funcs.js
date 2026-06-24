@@ -99,3 +99,17 @@ export const NumberConvertor = (num) => {
 
   return `${parseFloat(num.toFixed(1))}${units[unitIndex]}`;
 };
+
+export const GetAge = (dateString) => {
+  const birth = new Date(dateString);
+  const now = new Date();
+
+  let age = now.getFullYear() - birth.getFullYear();
+
+  // Compare only month
+  if (now.getMonth() < birth.getMonth()) {
+    age--;
+  }
+
+  return age;
+};
