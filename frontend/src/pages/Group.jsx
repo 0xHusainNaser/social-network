@@ -6,12 +6,11 @@ import GroupEvents from '../components/GroupEvents'
 import './css/Group.css'
 import GroupPosts from '../components/GroupPosts'
 import GroupChats from '../components/GroupChats'
-import GroupSettings from '../components/GroupSettings'
 
 const Group = ({ user }) => {
   const [group, setGroup] = useState(null)
   const [members, setMembers] = useState(null)
-  const [tab, setTab] = useState('chat')
+  const [tab, setTab] = useState('posts')
   const groupId = Number(useParams().id) || 0
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
@@ -76,18 +75,18 @@ const Group = ({ user }) => {
         {members ? (
           <>
             <div className="group-tabs">
-              <button
-                className={tab === 'chat' ? 'active' : ''}
-                onClick={() => setTab('chat')}
-              >
-                Chat
-              </button>
 
               <button
                 className={tab === 'posts' ? 'active' : ''}
                 onClick={() => setTab('posts')}
               >
                 Posts
+              </button>
+              <button
+                className={tab === 'chat' ? 'active' : ''}
+                onClick={() => setTab('chat')}
+              >
+                Chat
               </button>
 
               <button
