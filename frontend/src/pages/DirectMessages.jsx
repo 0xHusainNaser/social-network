@@ -322,7 +322,7 @@ const DirectMessages = ({ user }) => {
                   type="text"
                   name="myMessage"
                   id="myMessage"
-                  className='myMessage'
+                  className="myMessage"
                   placeholder="Type a message..."
                   value={inputted}
                   onChange={(e) => {
@@ -335,7 +335,12 @@ const DirectMessages = ({ user }) => {
                   }}
                 />
 
-                <button id="submit-btn" type="button" onClick={sendMessage}>
+                <button
+                  id="submit-btn"
+                  className="submit-btn"
+                  type="button"
+                  onClick={sendMessage}
+                >
                   {isEdit ? "Update" : "Send"}
                 </button>
               </div>
