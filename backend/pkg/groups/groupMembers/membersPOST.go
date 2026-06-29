@@ -1,6 +1,7 @@
 package groupmembers
 
 import (
+	"log"
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
@@ -32,23 +33,25 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 
 	if request.GroupID == 0 {
 		responses.InvalidRequest(w, path)
+		log.Println("here1")
 		return
 	}
-
+	
 	session, _ := middleware.AuthMW(r)
-
+	
 	if request.UserID == 0 {
 		request.UserID = session.UserID
 	}
-
+	
 	membersFetch, err := queries.GetGroupMembers(request.GroupID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
-
+	
 	if IsMember(request.UserID, membersFetch) {
 		responses.InvalidRequest(w, path)
+		log.Println("here")
 		return
 	}
 

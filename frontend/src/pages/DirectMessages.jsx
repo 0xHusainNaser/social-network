@@ -170,7 +170,7 @@ const DirectMessages = ({ user }) => {
   const handleRightClick = (e, message) => {
     e.preventDefault();
     setMenu({
-      x: e.clientX,
+      x: e.clientX - 180,
       y: e.clientY,
       message,
     });

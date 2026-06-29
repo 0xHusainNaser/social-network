@@ -33,7 +33,7 @@ const CreateGroup = ({ setGroups }) => {
         />
       </label>
       <label>
-        Group Title:{" "}
+        Group Description:{" "}
         <input
           type="text"
           value={data.description}
