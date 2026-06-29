@@ -169,6 +169,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                 <Reactions data={post.Reactions} />
               </div>
             ))}
+            <button onClick={nextPage}>NEXT</button>
 
         {deleteModal.open && (
           <ConfirmModal
@@ -190,7 +191,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
           />
         )}
       </div>
-      <button onClick={nextPage}>NEXT</button>
     </>
   );
 };

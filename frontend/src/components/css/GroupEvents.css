@@ -6,6 +6,7 @@
   width: 100%;
   box-sizing: border-box;
   position: relative;
+  padding: 25px;
 }
 
 /* ==========================================================
@@ -40,6 +41,9 @@
 /* ==========================================================
    RIGHT: UPCOMING EVENTS
 ========================================================== */
+/* ==========================================================
+   MAIN CONTAINER
+========================================================== */
 
 .upComing-events-list {
   flex: 1;
@@ -55,13 +59,11 @@
   flex-direction: column;
   gap: 10px;
 
-  min-height: 700px;
-
   overflow-y: auto;
 }
 
 /* ==========================================================
-   SECTION TITLE (replace ::before if you prefer JSX title)
+   TITLE
 ========================================================== */
 
 .upComing-events-list::before {
@@ -76,11 +78,59 @@
   margin-bottom: 10px;
 }
 
+
 /* ==========================================================
-   EVENT CARD
+   FILTER BUTTONS
 ========================================================== */
 
-.upComing-events-list > div {
+.event-filters {
+  display: flex;
+  gap: 8px;
+
+  flex-wrap: wrap;
+
+  margin-bottom: 10px;
+}
+
+.event-filters button {
+  padding: 6px 10px;
+
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  background: #252525;
+  color: #d4d4d8;
+
+  font-size: 12px;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.event-filters button:hover {
+  background: #2f2f2f;
+}
+
+.event-filters button.active {
+  background: #6366f1;
+  color: white;
+  border-color: #6366f1;
+}
+
+/* ==========================================================
+   EVENT CARD (IMPORTANT FIX)
+   Only target event items, NOT filter divs
+========================================================== */
+
+.upcoming-event{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: auto;
+  height: 680px;
+}
+
+.upcoming-event > div:not(.event-filters) {
   padding: 12px;
 
   background: rgba(37, 37, 37, 0.7);
@@ -94,14 +144,12 @@
   transition: 0.2s ease;
 
   display: flex;
-  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-
   gap: 10px;
 }
 
-.upComing-events-list > div:hover {
+.upcoming-event > div:not(.event-filters):hover {
   background: rgba(55, 55, 55, 0.9);
   transform: translateY(-1px);
 
@@ -109,10 +157,10 @@
 }
 
 /* ==========================================================
-   TEXT INSIDE EVENTS
+   TEXT
 ========================================================== */
 
-.upComing-events-list p {
+.upcoming-event p {
   margin: 0;
 
   font-size: 13px;
@@ -126,7 +174,7 @@
 }
 
 /* TIME BADGE */
-.upComing-events-list span {
+.upcoming-event span {
   font-size: 12px;
   font-weight: 600;
 
@@ -240,7 +288,7 @@
   background: #818cf8 !important;
   color: white !important;
 
-  border: none !important;
+  border: 1px solid black !important;
   border-radius: 10px !important;
 
   padding: 8px 14px !important;
@@ -430,6 +478,11 @@
 
 .fc-scroller::-webkit-scrollbar-track {
   background: transparent;
+}
+
+.fc-event{
+  background: transparent !important;
+  border: none !important;
 }
 
 /* ==========================================================
@@ -631,7 +684,7 @@
   margin-top: 20px;
 }
 
-/* Shared button style */
+
 .event-confirm-actions button {
   padding: 10px 18px;
 
@@ -649,7 +702,7 @@
     box-shadow 0.2s ease;
 }
 
-/* Cancel button */
+
 .event-confirm-actions button:first-child {
   background: #2b2b2b;
   color: #e5e7eb;
@@ -665,19 +718,206 @@
   transform: scale(0.97);
 }
 
-/* Primary button */
+
 .event-confirm-actions button:last-child {
-  background: #818cf8;
+  background: #6366f1; 
   color: white;
 
-  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+
+  box-shadow: none;
 }
 
 .event-confirm-actions button:last-child:hover {
-  background: #6366f1;
-  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+  background: #4f46e5; 
 }
 
 .event-confirm-actions button:last-child:active {
   transform: scale(0.97);
+}
+
+
+
+/* ==========================================================
+   CREATE EVENT MODAL
+========================================================== */
+
+.create-event-modal {
+  width: 430px;
+  max-width: 90vw;
+
+  background: #181818;
+  color: white;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  box-sizing: border-box;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================
+   TITLE
+========================================================== */
+
+.create-event-title {
+  margin: 0;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  color: #f8fafc;
+}
+
+/* ==========================================================
+   INPUTS
+========================================================== */
+
+.create-event-input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 12px 14px;
+
+  background: #242424;
+  color: white;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.create-event-input::placeholder {
+  color: #9ca3af;
+}
+
+.create-event-input:focus {
+  background: #2b2b2b;
+  border-color: #6366f1;
+}
+
+.create-event-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.create-event-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 8px;
+}
+
+.create-event-actions button {
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    transform 0.15s;
+}
+
+/* Cancel */
+
+.create-event-cancel-btn {
+  background: #2b2b2b;
+  color: #e5e7eb;
+}
+
+.create-event-cancel-btn:hover {
+  background: #3a3a3a;
+}
+
+/* Create */
+
+.create-event-create-btn {
+  background: #6366f1;
+  color: white;
+}
+
+.create-event-create-btn:hover {
+  background: #4f46e5;
+}
+
+.create-event-actions button:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 600px) {
+  .create-event-modal {
+    padding: 18px;
+  }
+
+  .create-event-actions {
+    flex-direction: column-reverse;
+  }
+
+  .create-event-actions button {
+    width: 100%;
+  }
+}
+
+.errMsg {
+  margin-top: 10px;
+
+  padding: 10px 12px;
+
+  background: rgba(239, 68, 68, 0.1); /* soft red */
+  border: 1px solid rgba(239, 68, 68, 0.25);
+
+  color: #fca5a5;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+/* optional small icon support */
+.errMsg::before {
+  content: "⚠";
+  font-size: 14px;
+}
+
+/* subtle entrance animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

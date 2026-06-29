@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { API } from '../api/general'
 import './css/GroupEvents.css'
 
-const EventsCalendar = ({ events }) => {
+const EventsCalendar = ({ events, setEvents }) => {
   const [showModal, setShowModal] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
 
@@ -28,15 +28,17 @@ const EventsCalendar = ({ events }) => {
         displayEventTime={false}
         timeZone="local"
         eventClick={(info) => {
-          console.log(info.event)
+          const eventDate = new Date(info.event.start)
 
-          setSelectedEvent({
-            id: info.event.extendedProps.eventId,
-            title: info.event.title,
-            start: info.event.start
-          })
+          if (eventDate > new Date()) {
+            setSelectedEvent({
+              id: info.event.extendedProps.eventId,
+              title: info.event.title,
+              start: info.event.start
+            })
 
-          setShowModal(true)
+            setShowModal(true)
+          }
         }}
         eventContent={(arg) => {
           const date = new Date('2026-06-11T20:42:00+03:00')
@@ -60,8 +62,10 @@ const EventsCalendar = ({ events }) => {
       />
       {showModal && (
         <EventInteractionModal
-          event={selectedEvent}
+          selectedEvent={selectedEvent}
           onCancel={() => setShowModal(false)}
+          events={events}
+          setEvents={setEvents}
         />
       )}
     </>
@@ -70,7 +74,13 @@ const EventsCalendar = ({ events }) => {
 
 export default EventsCalendar
 
-export const EventInteractionModal = ({ event, onCancel }) => {
+export const EventInteractionModal = ({
+  selectedEvent,
+  onCancel,
+  events,
+  setEvents
+}) => {
+
   const [action, setAction] = useState('')
 
   const formatDateTime = (value) => {
@@ -79,9 +89,22 @@ export const EventInteractionModal = ({ event, onCancel }) => {
 
   const handleInteraction = async () => {
     const res = await API('/events/interactions', 'POST', {
-      eventId,
+      eventId: selectedEvent.id,
       action
     })
+    setEvents((prev) =>
+      prev.map((event) =>
+        event.eventId === selectedEvent.id
+          ? {
+              ...event,
+              interaction: {
+                ...event.interaction,
+                action: action
+              }
+            }
+          : event
+      )
+    )
 
     onCancel()
   }
@@ -90,11 +113,11 @@ export const EventInteractionModal = ({ event, onCancel }) => {
     <div className="modal-overlay" onClick={onCancel}>
       <div className="confirm-box" onClick={(e) => e.stopPropagation()}>
         <div className="rsvp-event-info">
-          <h4 className="rsvp-event-title">{event.title}</h4>
+          <h4 className="rsvp-event-title">{selectedEvent.title}</h4>
 
           <div className="rsvp-event-time">
-            🗓️ {event.start.toLocaleDateString()} &nbsp;•&nbsp; 🕒{' '}
-            {event.start.toLocaleTimeString([], {
+            🗓️ {selectedEvent.start.toLocaleDateString()} &nbsp;•&nbsp; 🕒{' '}
+            {selectedEvent.start.toLocaleTimeString([], {
               hour: 'numeric',
               minute: '2-digit',
               hour12: true

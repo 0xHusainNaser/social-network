@@ -9,7 +9,7 @@
   width: 80%;
 }
 
-/* PROFILE DETAILS */
+
 .profile-card{
   display: flex;
   flex-direction: row;
@@ -102,7 +102,6 @@
   transition: all 0.2s ease;
 }
 
-/* 🔵 Follow (solid blue) */
 .follow-btn {
   background-color: #1877f2;
   color: white;
@@ -118,7 +117,6 @@
   transform: scale(0.97);
 }
 
-/* ⚪ Unfollow (outline only) */
 .unfollow-btn {
   background-color: transparent;
   color: #1877f2;
@@ -155,26 +153,6 @@
 
 
 
-/* .profile-follows {
-  display: flex;
-  border-collapse: collapse;
-}
-
-.profile-follow-box {
-  padding: 5px;
-  border: 1px solid red;
-}
-.profile-follow-head {
-  padding: 5px;
-  border: 1px solid red;
-}
-
-.profile-groups {
-  border: 1px solid red;
-}
-.profile-group {
-  border: 1px solid red;
-} */
 
 .edit-profile {
   border: 3px solid rgba(0, 0, 0, 0.412);

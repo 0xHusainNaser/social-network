@@ -9,9 +9,9 @@ import ConfirmModal from "./ConfirmModal";
 import AddReport from "./AddReport";
 import Reactions from "./Reactions";
 import { CreatePost } from "./CreatePost";
+import './css/GroupPosts.css'
 
-const GroupPosts = ({ groupId }) => {
-  const [user, setUser] = useState(null);
+const GroupPosts = ({ groupId , user}) => {
   const [posts, setPosts] = useState([]);
   const [pager, setPager] = useState({ trigger: false, steps: -2 });
   const navigate = useNavigate();
@@ -45,13 +45,6 @@ const GroupPosts = ({ groupId }) => {
     });
   };
 
-  useEffect(() => {
-    const asyncEffect = async () => {
-      const data = (await API("/profile")).Profile;
-      setUser(data);
-    };
-    asyncEffect();
-  }, []);
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -72,7 +65,7 @@ const GroupPosts = ({ groupId }) => {
   console.log("Posts:", posts);
 
   return (
-    <>
+    <div className="group-post">
       <div className="group-create-post">
         {user && (
           <CreatePost
@@ -105,9 +98,9 @@ const GroupPosts = ({ groupId }) => {
                   />
                 )}
               </Link>
-              <div className="post-middle">
-                <p className="post-username">{post?.user?.Profile?.Username}</p>
-                <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
+              <div className="group-post-middle">
+                <p className="group-post-username">{post?.user?.Profile?.Username}</p>
+                <p className="group-post-date">{formatTimeAgo(post.CreatedAt)}</p>
               </div>
               {user && post?.user?.Profile?.ID === user.ID && (
                 <>
@@ -157,8 +150,8 @@ const GroupPosts = ({ groupId }) => {
           />
         )}
       </div>
-      <button onClick={nextPage}>Next</button>
-    </>
+      <button className="next-btn" onClick={nextPage}>Next</button>
+    </div>
   );
 };
 
