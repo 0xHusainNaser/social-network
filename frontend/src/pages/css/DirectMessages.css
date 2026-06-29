@@ -1,4 +1,3 @@
-
 /* Darker will be better and no shadow */
 /* :root {
   --accent-color: #ef4444;
@@ -78,29 +77,17 @@
   --danger-color: #ef4444;
 } */
 
-
-
 :root {
-    --accentColor: #0a84ff,
-    --accentColorHover: #0071e3,
-    --accentColorSoft: rgba(10, 132, 255, 0.15),
-
-    --sentMessageBg: #0a84ff,
-    --receivedMessageBg: #1c1f2a,
-
-    --surfacePrimary: #0f1218,
-    --surfaceSecondary: #0a0d12,
-    --surfaceHover: #1c2433,
-    --surfaceBorder: #2a3345,
-
-    --textMain: #e5e7eb,
-    --textMuted: rgba(229, 231, 235, 0.62),
-
-    --dangerColor: #ef4444,
+  --accentColor:
+    #0a84ff, --accentColorHover: #0071e3,
+    --accentColorSoft: rgba(10, 132, 255, 0.15), --sentMessageBg: #0a84ff,
+    --receivedMessageBg: #1c1f2a, --surfacePrimary: #0f1218,
+    --surfaceSecondary: #0a0d12, --surfaceHover: #1c2433,
+    --surfaceBorder: #2a3345, --textMain: #e5e7eb,
+    --textMuted: rgba(229, 231, 235, 0.62), --dangerColor: #ef4444;
 }
 
-
-.dm-page-layout{
+.dm-page-layout {
   display: flex;
   flex-direction: row;
   width: 100%;
@@ -173,7 +160,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-    background: rgba(0, 0, 0, 0.147);
+  background: rgba(0, 0, 0, 0.147);
   backdrop-filter: blur(5px);
   border-left: 1px white solid;
 }
@@ -186,7 +173,7 @@
   backdrop-filter: blur(5px);
 }
 
-.dm-received-info{
+.dm-received-info {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -209,7 +196,6 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-
 }
 
 /* message wrapper */
@@ -314,6 +300,21 @@
   transform: translateY(-1px);
 }
 
+#cancel-btn {
+  background: var(--surface-hover);
+  color: var(--text-main);
+  border: 1px solid var(--surface-border);
+  padding: 11px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+#cancel-btn:hover {
+  background: var(--surface-border);
+}
+
 /* upload */
 .upload-icon-dm {
   width: 42px;
@@ -382,4 +383,42 @@
 
 .dm-header:hover .hover-only {
   opacity: 1;
+}
+
+.context-menu {
+  position: fixed;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--surface-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.context-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  background: transparent;
+  color: var(--text-main);
+  border: none;
+  border-radius: 6px;
+
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.context-menu button:hover {
+  background: var(--surface-hover);
+}
+
+.context-menu button.danger {
+  color: var(--danger-color);
+}
+
+.context-menu button.danger:hover {
+  background: rgba(239, 68, 68, 0.12);
 }
