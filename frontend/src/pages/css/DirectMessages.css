@@ -1,117 +1,84 @@
-
-/* Darker will be better and no shadow */
-/* :root {
-  --accent-color: #ef4444;
-  --accent-color-hover: #dc2626;
-  --accent-color-soft: rgba(239, 68, 68, 0.15);
-
-  --sent-message-bg: #ef4444;
-  --received-message-bg: #22202a;
-
-  --surface-primary: #16141d;
-  --surface-secondary: #0f0d14;
-  --surface-hover: #2d2938;
-  --surface-border: #3f3a4a;
-
-  --text-main: #fafafa;
-  --text-muted: rgba(250, 250, 250, 0.68);
-
-  --danger-color: #f87171;
-} */
-
-/* Good but does it fit the web colors? */
-/* :root { 
-  --accent-color: #b91c1c;
-  --accent-color-hover: #991b1b;
-  --accent-color-soft: rgba(185, 28, 28, 0.16);
-
-  --sent-message-bg: #991b1b;
-  --received-message-bg: #1b171d;
-
-  --surface-primary: #121014;
-  --surface-secondary: #0a090c;
-  --surface-hover: #241f27;
-  --surface-border: #352d38;
-
-  --text-main: #fafafa;
-  --text-muted: rgba(250, 250, 250, 0.68);
-
-  --danger-color: #ef4444;
-} */
-
-/* :root {
-  --accent-color: #8b5cf6;
-  --accent-color-hover: #7c3aed;
-  --accent-color-soft: rgba(139, 92, 246, 0.14);
-
-  --sent-message-bg: #8b5cf6;
-  --received-message-bg: #211c27;
-
-  --surface-primary: #14111a;
-  --surface-secondary: #0b0910;
-  --surface-hover: #2c2436;
-  --surface-border: #3d334b;
-
-  --text-main: #f8fafc;
-  --text-muted: rgba(248, 250, 252, 0.68);
-
-  --danger-color: #ef4444;
-} */
-
-/* Blue */
-/* :root {
-  --accent-color: #3b82f6;
-  --accent-color-hover: #2563eb;
-  --accent-color-soft: rgba(59, 130, 246, 0.14);
-
-  --sent-message-bg: #3b82f6;
-  --received-message-bg: #1f2430;
-
-  --surface-primary: #121720;
-  --surface-secondary: #0b1018;
-  --surface-hover: #273142;
-  --surface-border: #344256;
-
-  --text-main: #f8fafc;
-  --text-muted: rgba(248, 250, 252, 0.68);
-
-  --danger-color: #ef4444;
-} */
-
-
-
 :root {
-    --accentColor: #0a84ff,
-    --accentColorHover: #0071e3,
-    --accentColorSoft: rgba(10, 132, 255, 0.15),
+  --accent-color: #0a84ff;
+  --accent-color-hover: #0071e3;
+  --accent-color-soft: rgba(10, 132, 255, 0.15);
 
-    --sentMessageBg: #0a84ff,
-    --receivedMessageBg: #1c1f2a,
+  --sent-message-bg: #0a84ff;
+  --received-message-bg: #1c1f2a;
 
-    --surfacePrimary: #0f1218,
-    --surfaceSecondary: #0a0d12,
-    --surfaceHover: #1c2433,
-    --surfaceBorder: #2a3345,
+  --surface-primary: #0f1218;
+  --surface-secondary: #0a0d12;
+  --surface-hover: #1c2433;
+  --surface-border: #2a3345;
 
-    --textMain: #e5e7eb,
-    --textMuted: rgba(229, 231, 235, 0.62),
+  --text-main: #e5e7eb;
+  --text-muted: rgba(229, 231, 235, 0.62);
 
-    --dangerColor: #ef4444,
+  --danger-color: #ef4444;
 }
 
-
-.dm-page-layout{
+.dm-page-layout {
   display: flex;
   flex-direction: row;
   width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-secondary);
 }
 
+/* close button between users list and dm container */
+.dm-close-btn {
+  display: none;
+  transition: 0.2s ease;
+}
+
+.dm-close-btn.open {
+  display: flex;
+  position: absolute;
+  top: 50%;
+  left: 20%;
+  transform: translateX(-50%) translateY(-50%);
+  transition: 0.2s ease;
+  z-index: 9999;
+}
+
+.close-dm {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-primary);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s ease;
+}
+
+.close-dm:hover {
+  background: var(--surface-hover);
+  color: white;
+}
+
+/* users list */
 .dm-UsersList {
-  width: 320px;
+  width: 100%;
   height: 100%;
   overflow-y: auto;
   background: #1e1f22;
   border-right: 1px solid #2b2d31;
+  transition: width 0.4s ease;
+}
+
+.dm-UsersList.open {
+  width: 20%;
+  transition: width 0.1s ease;
 }
 
 .dm-UsersList input {
@@ -167,15 +134,16 @@
   font-size: 11px;
   align-self: flex-end;
 }
+
+/* dm container */
 .dm-container {
   height: 100vh;
   width: 80%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-    background: rgba(0, 0, 0, 0.147);
-  backdrop-filter: blur(5px);
-  border-left: 1px white solid;
+  background: var(--surface-secondary);
+  border-left: 1px solid var(--surface-border);
 }
 
 .dm-header {
@@ -183,10 +151,12 @@
   justify-content: space-between;
   align-items: center;
   padding: 18px 20px;
+  background: rgba(15, 18, 24, 0.72);
   backdrop-filter: blur(5px);
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.dm-received-info{
+.dm-received-info {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -195,6 +165,7 @@
 .dm-header h2 {
   font-size: 20px;
   font-weight: 600;
+  margin: 0;
 }
 
 .dm-header h2 a {
@@ -202,6 +173,7 @@
   text-decoration: none;
 }
 
+/* chat */
 .chat-dm {
   flex: 1;
   overflow-y: auto;
@@ -209,7 +181,6 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-
 }
 
 /* message wrapper */
@@ -226,7 +197,7 @@
 
 .sent-dm .message-content {
   background: var(--sent-message-bg);
-  color: var(--text-main);
+  color: white;
   border-radius: 20px 20px 6px 20px;
 }
 
@@ -270,12 +241,14 @@
   border-radius: 12px;
 }
 
+/* input */
 .dm-input-area {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border-top: 1px solid var(--accent-color-soft);
+  border-top: 1px solid var(--surface-border);
+  background: rgba(15, 18, 24, 0.72);
   backdrop-filter: blur(5px);
 }
 
@@ -293,20 +266,17 @@
 
 #myMessage:focus {
   border-color: var(--accent-color);
-  /* box-shadow: 0 0 0 4px var(--accent-color-soft); */
 }
 
-/* send button */
 #submit-btn {
   background: var(--accent-color);
-  color: var(--text-main);
+  color: white;
   border: none;
   padding: 11px 20px;
   border-radius: 999px;
   cursor: pointer;
   font-weight: 600;
   transition: 0.2s ease;
-  /* box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3); */
 }
 
 #submit-btn:hover {
@@ -320,6 +290,7 @@
   height: 42px;
   border-radius: 50%;
   background: var(--surface-primary);
+  border: 1px solid var(--surface-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -339,6 +310,7 @@
 .image-preview {
   padding: 10px 16px;
   background: var(--surface-secondary);
+  border-top: 1px solid var(--surface-border);
 }
 
 .image-box {
@@ -366,6 +338,7 @@
   font-size: 12px;
 }
 
+/* theme */
 .theme-select {
   background: var(--surface-primary);
   color: var(--text-main);

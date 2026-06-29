@@ -2,12 +2,14 @@ import React, { useContext, useEffect, useState } from "react";
 import { GlobalContext } from "../components/GlobalContext";
 import imgUp from "../assets/icons/img-upload2.svg";
 import { API, FormAPI } from "../api/general";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { enrichDirectMessage, getUserAndAvatar } from "../utils/helpers";
 import { applyTheme, themes } from "../utils/themes";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 import "./css/DirectMessages.css";
 import DmsUsersList from "../components/DmsUsersList";
+import {X} from 'lucide-react';
+
 
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
@@ -49,6 +51,10 @@ const DirectMessages = ({ user }) => {
     setSelectedTheme(saved);
     applyTheme(themes[saved]);
   }, []);
+  const [open, setOpen] = useState(user ? true : false);
+  const[close,setClose] = useState(false);
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -72,7 +78,7 @@ const DirectMessages = ({ user }) => {
 
   useEffect(() => {
     setCurrentChat({ type: "direct", id: messagedId, messages: [] });
-    if (!messagedId) return;
+        if (!messagedId) return;
     const asyncEffect = async () => {
       const prevChat = (await API("/dms", "PUT", { userId: messagedId }))
         .DirectMessages;
@@ -129,165 +135,348 @@ const DirectMessages = ({ user }) => {
     setSelectedTheme(themeName);
     localStorage.setItem("dmTheme", themeName);
   };
-  return (
-    <>
-      <div className="dm-page-layout">
-        <DmsUsersList />
+//   return (
+//     <>
+//       <div className="dm-page-layout">
+//         <DmsUsersList open={open} setOpen={setOpen} />
 
-        <div className="dm-container">
-          {!messagedId ? (
-            <>
-              <p>Choose the user for the chat</p>
-            </>
-          ) : (
-            <>
-              <div className="dm-header">
-                <div className="dm-received-info">
-                  {receivedUser?.HasAvatar ? (
-                    <ImageFromBytes
-                      cName="main-pfp"
-                      bytes={receivedUser?.avatar}
-                    />
-                  ) : (
-                    <img
-                      loading="lazy"
-                      className="main-pfp"
-                      src={user?.avatar}
-                      alt=""
-                    />
-                  )}
-                  <h2>
-                    <Link to={`/profile/${receivedUser?.ID}`}>
-                      {receivedUser?.Username}
-                    </Link>
-                  </h2>
-                </div>
-                <div className="theme-switcher hover-only">
-                  <select
-                    value={selectedTheme}
-                    onChange={(e) => changeTheme(e.target.value)}
-                    className="theme-select"
-                  >
-                    {Object.keys(themes).map((key) => (
-                      <option key={key} value={key}>
-                        {themes[key].name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+//         <div className="dm-container" {...(!messagedId ? { style: { display: "none" } } : {})}>
+//             <>
+//             <div className={`dm-close-btn ${open ? "open" : ""}`}>
+//             <button 
+//                   type="button"
+//                   className="close-dm"
+//                   onClick={() => {setOpen(false), navigate("/dms")}}
+//                 >
+//                   x
+//                 </button>
+//             </div>
 
-              <div className="chat-dm" id="messages">
-                {messages.map((message) => {
-                  const isMine = message.sender.userId == user?.ID;
-                  return (
-                    <div
-                      className={isMine ? "sent-dm" : "received-dm"}
-                      key={message.messageId}
-                    >
-                      <div className="message-content">
-                        {message.body && <p>{message.body}</p>}
-                        {message.hasImage && (
-                          <ImageFromBytes
-                            cName="img-dm"
-                            bytes={message.image}
-                            onLoad={scrollBottom}
-                          />
-                        )}
-                        <span className="dm-time">
-                          {message.createdAt?.slice(0, 16)}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-                {currentChat.messages?.map((message) => {
-                  const isMine = message.sender?.userId === user?.ID;
-                  return (
-                    <div
-                      className={isMine ? "sent-dm" : "received-dm"}
-                      key={message.messageId}
-                    >
-                      <div className="message-content">
-                        {message.body && <p>{message.body}</p>}
-                        {message.hasImage && (
-                          <ImageFromBytes
-                            cName="img-dm"
-                            bytes={message.image}
-                            onLoad={scrollBottom}
-                          />
-                        )}
-                        <span className="dm-time">
-                          {message.createdAt?.slice(0, 16)}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+//               <div className="dm-header">
+//                 <div className="dm-received-info">
+//                   {receivedUser?.HasAvatar ? (
+//                     <ImageFromBytes
+//                       cName="main-pfp"
+//                       bytes={receivedUser?.avatar}
+//                     />
+//                   ) : (
+//                     <img
+//                       loading="lazy"
+//                       className="main-pfp"
+//                       src={user?.avatar}
+//                       alt=""
+//                     />
+//                   )}
+//                   <h2>
+//                     <Link to={`/profile/${receivedUser?.ID}`}>
+//                       {receivedUser?.Username}
+//                     </Link>
+//                   </h2>
+//                 </div>
+//                 <div className="theme-switcher hover-only">
+//                   <select
+//                     value={selectedTheme}
+//                     onChange={(e) => changeTheme(e.target.value)}
+//                     className="theme-select"
+//                   >
+//                     {Object.keys(themes).map((key) => (
+//                       <option key={key} value={key}>
+//                         {themes[key].name}
+//                       </option>
+//                     ))}
+//                   </select>
+                  
+                 
+//                 </div>
+               
+//               </div>
 
-              {image && (
-                <div className="image-preview">
-                  <div className="image-box">
-                    <img
-                      className="img-preview"
-                      loading="lazy"
-                      src={image.url}
-                      alt="preview"
-                    />
+//               <div className="chat-dm" id="messages">
+//                 {messages.map((message) => {
+//                   const isMine = message.sender.userId == user?.ID;
+//                   return (
+//                     <div
+//                       className={isMine ? "sent-dm" : "received-dm"}
+//                       key={message.messageId}
+//                     >
+//                       <div className="message-content">
+//                         {message.body && <p>{message.body}</p>}
+//                         {message.hasImage && (
+//                           <ImageFromBytes
+//                             cName="img-dm"
+//                             bytes={message.image}
+//                             onLoad={scrollBottom}
+//                           />
+//                         )}
+//                         <span className="dm-time">
+//                           {message.createdAt?.slice(0, 16)}
+//                         </span>
+//                       </div>
+//                     </div>
+//                   );
+//                 })}
+//                 {currentChat.messages?.map((message) => {
+//                   const isMine = message.sender?.userId === user?.ID;
+//                   return (
+//                     <div
+//                       className={isMine ? "sent-dm" : "received-dm"}
+//                       key={message.messageId}
+//                     >
+//                       <div className="message-content">
+//                         {message.body && <p>{message.body}</p>}
+//                         {message.hasImage && (
+//                           <ImageFromBytes
+//                             cName="img-dm"
+//                             bytes={message.image}
+//                             onLoad={scrollBottom}
+//                           />
+//                         )}
+//                         <span className="dm-time">
+//                           {message.createdAt?.slice(0, 16)}
+//                         </span>
+//                       </div>
+//                     </div>
+//                   );
+//                 })}
+//               </div>
 
-                    <button
-                      type="button"
-                      className="remove-image-btn"
-                      onClick={removeImage}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
+//               {image && (
+//                 <div className="image-preview">
+//                   <div className="image-box">
+//                     <img
+//                       className="img-preview"
+//                       loading="lazy"
+//                       src={image.url}
+//                       alt="preview"
+//                     />
+
+//                     <button
+//                       type="button"
+//                       className="remove-image-btn"
+//                       onClick={removeImage}
+//                     >
+//                       ✕
+//                     </button>
+//                   </div>
+//                 </div>
+//               )}
+
+//               <div className="dm-input-area">
+//                 <label htmlFor="imgUp" className="upload-icon-dm">
+//                   <img loading="lazy" src={imgUp} alt="upload" />
+//                 </label>
+
+//                 <input
+//                   type="file"
+//                   id="imgUp"
+//                   hidden
+//                   accept="image/*"
+//                   name="image"
+//                   onChange={(e) => {
+//                     handleImageChange(e);
+//                   }}
+//                 />
+
+//                 <input
+//                   type="text"
+//                   name="myMessage"
+//                   id="myMessage"
+//                   placeholder="Type a message..."
+//                   value={inputted}
+//                   onChange={(e) => {
+//                     setInput(e.target.value);
+//                   }}
+//                   onKeyDown={(e) => {
+//                     if (e.key === "Enter") {
+//                       sendMessage();
+//                     }
+//                   }}
+//                 />
+
+//                 <button id="submit-btn" type="button" onClick={sendMessage}>
+//                   Send
+//                 </button>
+//               </div>
+//             </>
+//         </div>
+//       </div>
+//     </>
+//   );
+// };
+return (
+  <>
+    <div className="dm-page-layout">
+      <DmsUsersList open={open} setOpen={setOpen} />
+
+      <div className={`dm-close-btn ${open && messagedId ? "open" : ""}`}>
+        <button
+          type="button"
+          className="close-dm"
+          onClick={() => {
+            setOpen(false);
+            navigate("/dms");
+          }}
+        >
+          <X />
+        </button>
+      </div>
+
+      <div
+        className="dm-container"
+        {...(!messagedId ? { style: { display: "none" } } : {})}
+      >
+        <>
+          <div className="dm-header">
+            <div className="dm-received-info">
+              {receivedUser?.HasAvatar ? (
+                <ImageFromBytes
+                  cName="main-pfp"
+                  bytes={receivedUser?.avatar}
+                />
+              ) : (
+                <img
+                  loading="lazy"
+                  className="main-pfp"
+                  src={user?.avatar}
+                  alt=""
+                />
               )}
 
-              <div className="dm-input-area">
-                <label htmlFor="imgUp" className="upload-icon-dm">
-                  <img loading="lazy" src={imgUp} alt="upload" />
-                </label>
+              <h2>
+                <Link to={`/profile/${receivedUser?.ID}`}>
+                  {receivedUser?.Username}
+                </Link>
+              </h2>
+            </div>
 
-                <input
-                  type="file"
-                  id="imgUp"
-                  hidden
-                  accept="image/*"
-                  name="image"
-                  onChange={(e) => {
-                    handleImageChange(e);
-                  }}
+            <div className="theme-switcher hover-only">
+              <select
+                value={selectedTheme}
+                onChange={(e) => changeTheme(e.target.value)}
+                className="theme-select"
+              >
+                {Object.keys(themes).map((key) => (
+                  <option key={key} value={key}>
+                    {themes[key].name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="chat-dm" id="messages">
+            {messages.map((message) => {
+              const isMine = message.sender.userId == user?.ID;
+
+              return (
+                <div
+                  className={isMine ? "sent-dm" : "received-dm"}
+                  key={message.messageId}
+                >
+                  <div className="message-content">
+                    {message.body && <p>{message.body}</p>}
+
+                    {message.hasImage && (
+                      <ImageFromBytes
+                        cName="img-dm"
+                        bytes={message.image}
+                        onLoad={scrollBottom}
+                      />
+                    )}
+
+                    <span className="dm-time">
+                      {message.createdAt?.slice(0, 16)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {currentChat.messages?.map((message) => {
+              const isMine = message.sender?.userId === user?.ID;
+
+              return (
+                <div
+                  className={isMine ? "sent-dm" : "received-dm"}
+                  key={message.messageId}
+                >
+                  <div className="message-content">
+                    {message.body && <p>{message.body}</p>}
+
+                    {message.hasImage && (
+                      <ImageFromBytes
+                        cName="img-dm"
+                        bytes={message.image}
+                        onLoad={scrollBottom}
+                      />
+                    )}
+
+                    <span className="dm-time">
+                      {message.createdAt?.slice(0, 16)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {image && (
+            <div className="image-preview">
+              <div className="image-box">
+                <img
+                  className="img-preview"
+                  loading="lazy"
+                  src={image.url}
+                  alt="preview"
                 />
 
-                <input
-                  type="text"
-                  name="myMessage"
-                  id="myMessage"
-                  placeholder="Type a message..."
-                  value={inputted}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      sendMessage();
-                    }
-                  }}
-                />
-
-                <button id="submit-btn" type="button" onClick={sendMessage}>
-                  Send
+                <button
+                  type="button"
+                  className="remove-image-btn"
+                  onClick={removeImage}
+                >
+                  ✕
                 </button>
               </div>
-            </>
+            </div>
           )}
-        </div>
+
+          <div className="dm-input-area">
+            <label htmlFor="imgUp" className="upload-icon-dm">
+              <img loading="lazy" src={imgUp} alt="upload" />
+            </label>
+
+            <input
+              type="file"
+              id="imgUp"
+              hidden
+              accept="image/*"
+              name="image"
+              onChange={handleImageChange}
+            />
+
+            <input
+              type="text"
+              name="myMessage"
+              id="myMessage"
+              placeholder="Type a message..."
+              value={inputted}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  sendMessage(e);
+                }
+              }}
+            />
+
+            <button id="submit-btn" type="button" onClick={sendMessage}>
+              Send
+            </button>
+          </div>
+        </>
       </div>
-    </>
-  );
-};
+    </div>
+  </>
+);
+}
 export default DirectMessages;
