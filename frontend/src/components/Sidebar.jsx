@@ -29,6 +29,9 @@ export const Sidebar = ({ user, setUser }) => {
     try {
       const res = await API('/logout', 'POST', { userId: user.ID })
       setUser(null)
+      localStorage.removeItem('sidebar')
+      localStorage.removeItem('dmTheme')
+
       console.log(res)
     } catch (error) {
       console.log(error)
@@ -36,7 +39,10 @@ export const Sidebar = ({ user, setUser }) => {
   }
   const [openMenu, setOpenMenu] = useState(false)
   const menuRef = useRef(null)
-  const [isExpanded, setIsExpanded] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(
+    localStorage.getItem('sidebar') === 'true' || false
+  )
+  const [unreadCount, setUnreadCount] = useState(0)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -44,10 +50,16 @@ export const Sidebar = ({ user, setUser }) => {
         setOpenMenu(false)
       }
     }
-
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+  useEffect(() => {
+    const asyncEffect = async () => {
+      const res = (await API('/notifications')).Notifications.received
+      setUnreadCount(res.filter((val) => !val.isRead).length)
+    }
+    asyncEffect()
+  })
 
   const links = [
     {
@@ -64,7 +76,7 @@ export const Sidebar = ({ user, setUser }) => {
       outline: `${notifyOutlineIcon}`,
       filled: `${notifyFilledIcon}`
     },
-    { to: "/dms", text: "Direct Messages" },
+    { to: '/dms', text: 'Direct Messages' },
     {
       to: '/groups',
       text: 'Groups',
@@ -83,6 +95,9 @@ export const Sidebar = ({ user, setUser }) => {
   const filteredLinks = user
     ? links.filter((link) => link.to !== '/login' && link.to !== '/register')
     : links
+
+    // console.log(location.pathname "/dms");
+    
 
   return (
     <aside className={`sidebar ${isExpanded ? '' : 'collapsed'}`}>
@@ -111,6 +126,11 @@ export const Sidebar = ({ user, setUser }) => {
               >
                 {link.text}
               </span>
+              {link.to === '/notifications' && unreadCount > 0 && (
+                <span className={`notification-badge ${isExpanded ? '' : 'collapsed'}`}>
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </Link>
           )
         })}
@@ -190,6 +210,7 @@ import React from 'react'
 import styled from 'styled-components'
 
 const Switch = ({ set, value }) => {
+  localStorage.setItem('sidebar', value)
   return (
     <StyledWrapper>
       <div className="sidebar-burger">

@@ -127,7 +127,7 @@ func GetAllPublicPosts(requesterId, targetId, steps int) ([]global.Post, error) 
 		       p.privacy_level, p.created_at
 		FROM posts p
 		WHERE
-			(p.user_id = ?
+			(p.user_id = ? AND p.group_id IS NULL
 			OR (
 				(p.privacy_level = 0 AND p.group_id IS NULL)
 				OR (p.privacy_level = 2 AND EXISTS (

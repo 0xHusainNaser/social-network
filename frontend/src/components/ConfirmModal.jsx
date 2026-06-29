@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import './css/ConfirmModal.css'
 
 //HOW DOES IT WORK
@@ -39,7 +40,7 @@ export default function ConfirmModal({
 }) {
   if (!open) return null
 
-  return (
+  return createPortal(
     <div className="modal-overlay">
       <div className="confirm-box">
         <h3>{title}</h3>
@@ -53,6 +54,6 @@ export default function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.getElementById('modal-root')
   )
 }

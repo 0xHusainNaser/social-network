@@ -7,6 +7,12 @@
   width: 100%;
   padding: 0px 16px;
 }
+.create-post-container.group {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 0px 0px;
+}
 
 /* =========================
    CARD

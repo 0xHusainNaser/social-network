@@ -26,11 +26,11 @@ const ProfileGroups = () => {
 
   return (
     <>
-      <div className="profile-groups blue-box">
+      <div className="profile-groups ">
         <div className="profile-groups-head">
           groups:{groups.length}
         </div>
-        <div className="profile-groups-ribbon red-box">
+        <div className="profile-groups-ribbon ">
           {groups.map((group) => (
             <div className="profile-group" key={group.id} onClick={() => navigate(`/group/${group.id}`)}>
               <div className="profile-group-title">Title:{group.title}</div>

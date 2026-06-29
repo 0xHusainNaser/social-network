@@ -4,7 +4,7 @@ import GroupCard from "../components/GroupCard";
 import "./css/Groups.css";
 import CreateGroup from "../components/CreateGroup";
 
-const GroupsRibbon = ({ title, groups, getKey }) => {
+const GroupsRibbon = ({ title, groups, getKey , mine }) => {
   const ribbonRef = useRef(null);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -64,7 +64,7 @@ const GroupsRibbon = ({ title, groups, getKey }) => {
 
         <div className="groups-ribbon" ref={ribbonRef} onScroll={checkScroll}>
           {groups.map((group) => (
-            <GroupCard data={group} key={getKey(group)} />
+            <GroupCard data={group} key={getKey(group)} mine={mine} />
           ))}
         </div>
 
@@ -150,6 +150,7 @@ const Groups = () => {
         title="My Groups"
         groups={myGroups}
         getKey={(group) => group.id}
+        mine={true}
       />
     </>
   );

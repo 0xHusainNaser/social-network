@@ -27,7 +27,7 @@ const ProfilePosts = () => {
 
   return (
     <>
-      <div className="profile-posts blue-box">
+      <div className="profile-posts ">
         <div className="profile-head">posts:{posts.length}</div>
         <div className="profile-post-ribbon">
           {posts.map((post) => (

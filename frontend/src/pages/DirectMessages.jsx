@@ -37,6 +37,12 @@ const scrollBottom = () => {
   }, 20);
 };
 
+const deleteMsg = async (message) => {
+  await API("/dms", "DELETE", { messageId: message.messageId });
+};
+
+const EditMsg = async (messageId) => {};
+
 const DirectMessages = ({ user }) => {
   // CurrentChat : .type{'direct' or 'group'} .id{userid or groupid} .messages{[] pending messages}
   const { currentChat, setCurrentChat } = useContext(GlobalContext);
@@ -46,13 +52,18 @@ const DirectMessages = ({ user }) => {
   const [image, setImage] = useState(null);
   const [receivedUser, setReceivedUser] = useState(null);
   const [selectedTheme, setSelectedTheme] = useState("defaultBlue");
+  const [menu, setMenu] = useState(null);
+  const [isEdit, setIsEdit] = useState(false);
+  const [editingMessage, setEditingMessage] = useState(null);
   useEffect(() => {
     const saved = localStorage.getItem("dmTheme") || "defaultBlue";
     setSelectedTheme(saved);
     applyTheme(themes[saved]);
   }, []);
-  const [open, setOpen] = useState(user ? true : false);
-  const[close,setClose] = useState(false);
+  
+  const [open, setOpen] = useState(messagedId ? true : false);
+  console.log("user", user);
+
   const navigate = useNavigate();
 
 
@@ -91,6 +102,14 @@ const DirectMessages = ({ user }) => {
     };
   }, [messagedId]);
 
+  useEffect(() => {
+    const closeMenu = () => setMenu(null);
+
+    window.addEventListener("click", closeMenu);
+
+    return () => window.removeEventListener("click", closeMenu);
+  }, []);
+
   const sendMessage = async (
     e,
     text = inputted,
@@ -98,6 +117,26 @@ const DirectMessages = ({ user }) => {
   ) => {
     // console.log(typeof text, typeof inputted);
     if (!text) return;
+    if (isEdit && editingMessage) {
+      await API("/dms", "PUT", {
+        messageId: editingMessage.messageId,
+        body: inputted,
+      });
+
+      setCurrentChat((prev) => ({
+        ...prev,
+        messages: prev.messages.map((m) =>
+          m.messageId === editingMessage.messageId
+            ? { ...m, body: inputted }
+            : m,
+        ),
+      }));
+
+      setIsEdit(false);
+      setEditingMessage(null);
+      setInput("");
+      return;
+    }
     const formData = new FormData();
     formData.append("userId", messagedId.toString());
     formData.append("body", inputted || text || "");
@@ -136,8 +175,19 @@ const DirectMessages = ({ user }) => {
     localStorage.setItem("dmTheme", themeName);
   };
 
+  const handleRightClick = (e, message) => {
+    e.preventDefault();
+    setMenu({
+      x: e.clientX,
+      y: e.clientY,
+      message,
+    });
+    console.log("Right Click:", message);
+  };
+  // console.log(menu);
+
+
 return (
-  <>
     <div className="dm-page-layout">
       <DmsUsersList open={open} setOpen={setOpen} />
 
@@ -205,6 +255,7 @@ return (
                 <div
                   className={isMine ? "sent-dm" : "received-dm"}
                   key={message.messageId}
+                  onContextMenu={isMine ? (e) => handleRightClick(e, message) : undefined}
                 >
                   <div className="message-content">
                     {message.body && <p>{message.body}</p>}
@@ -232,6 +283,7 @@ return (
                 <div
                   className={isMine ? "sent-dm" : "received-dm"}
                   key={message.messageId}
+                  onContextMenu={isMine ? (e) => handleRightClick(e, message) : undefined}
                 >
                   <div className="message-content">
                     {message.body && <p>{message.body}</p>}
@@ -307,9 +359,32 @@ return (
             </button>
           </div>
         </>
+        </div>
+        {menu && (
+          <div
+            className="context-menu"
+            style={{
+              top: menu.y,
+              left: menu.x,
+            }}
+          >
+            <button
+              onClick={() => {
+                setIsEdit(true);
+                setEditingMessage(menu.message);
+                setInput(menu.message.body);
+              }}
+            >
+              Edit
+            </button>
+            <button className="danger" onClick={() => deleteMsg(menu.message)}>
+              Delete
+            </button>
+          </div>
+        )}
       </div>
-    </div>
-  </>
+      
+
 );
 }
 export default DirectMessages;

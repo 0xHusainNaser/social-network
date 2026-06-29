@@ -1,49 +1,76 @@
-import React, { useEffect, useState } from "react";
-import "./css/inviteList.css";
-import { API } from "../api/general.js";
+import React, { useEffect, useState } from 'react'
+import './css/inviteList.css'
+import { API } from '../api/general.js'
+import { createPortal } from 'react-dom'
+import { Plus, X, Search } from 'lucide-react'
 
-const InviteList = ({ groupId, groupMembers }) => {
-  const [username, setUsername] = useState("");
-  const [allUsers, setAllUsers] = useState({});
+//! GROUP NOTIFICATION to change the icon from send invite into sent
+
+const InviteList = ({ groupId, groupMembers, offSwitch }) => {
+  const [username, setUsername] = useState('')
+  const [allUsers, setAllUsers] = useState({})
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API("/users")).Users;
-      console.log(groupMembers);
+      const data = (await API('/users')).Users
+      console.log(groupMembers)
       groupMembers?.forEach((member) => {
-        delete data[member.userId];
-      });
-      setAllUsers(data);
-    };
-    asyncEffect();
-  }, []);
-  const users = Object.entries(allUsers);
+        delete data[member.userId]
+      })
+      setAllUsers(data)
+    }
+    asyncEffect()
+  }, [])
+  const users = Object.entries(allUsers)
   const handleChange = (event) => {
-    setUsername(event.target.value);
-  };
-  const filteredUsers = users.filter(([id, user]) => user.startsWith(username));
+    setUsername(event.target.value)
+  }
+  const filteredUsers = users.filter(([id, user]) => user.startsWith(username))
 
   const sendInvite = async (event) => {
-    const res = await API("/members", "POST", {
+    const res = await API('/members', 'POST', {
       groupId,
-      userId: Number(event.target.id),
-    });
-  };
+      userId: Number(event.target.id)
+    })
+  }
 
-  return (
-    <>
+  return createPortal(
+    <div className="modal-overlay">
       <div className="listPopup">
-        <input type="text" value={username} onChange={handleChange} />
-        {filteredUsers.map(([id, user]) => (
-          <div key={id}>
-            {user}{" "}
-            <button id={id} onClick={sendInvite}>
-              +
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-};
+        <div className='listPopup-header'>
+          <h3>Invite Members</h3>
+          <button className="close-btn" onClick={offSwitch}>
+            <X />
+          </button>
+        </div>
 
-export default InviteList;
+        <div className="search-box">
+          <Search className="search-icon" />
+
+          <input
+            type="text"
+            placeholder="Search users..."
+            value={username}
+            onChange={handleChange}
+          />
+        </div>
+
+        {filteredUsers.length > 0 ? (
+          filteredUsers.map(([id, user]) => (
+            <div className="invite-user-row" key={id}>
+              <span>{user}</span>
+
+              <button id={id} onClick={sendInvite}>
+                <Plus />
+              </button>
+            </div>
+          ))
+        ) : (
+          <div className="invite-empty">No users available to invite</div>
+        )}
+      </div>
+    </div>,
+    document.getElementById('modal-root')
+  )
+}
+
+export default InviteList

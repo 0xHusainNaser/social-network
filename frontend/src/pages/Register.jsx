@@ -12,6 +12,73 @@ import './css/Register.css'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import intraLogo from '../assets/icons/intraLogo.png'
 import { API, FormAPI } from '../api/general'
+import { CheckCircle2, Circle, Eye, EyeOff } from 'lucide-react'
+
+const passwordCriteria = [
+  {
+    id: 'length',
+    label: 'At least 8 characters',
+    test: (password) => password.length >= 8
+  },
+  {
+    id: 'uppercase',
+    label: 'At least 1 uppercase letter',
+    test: (password) => /[A-Z]/.test(password)
+  },
+  {
+    id: 'lowercase',
+    label: 'At least 1 lowercase letter',
+    test: (password) => /[a-z]/.test(password)
+  },
+  {
+    id: 'number',
+    label: 'At least 1 number',
+    test: (password) => /\d/.test(password)
+  },
+  {
+    id: 'special',
+    label: 'At least 1 special character',
+    test: (password) => /[^A-Za-z0-9]/.test(password)
+  }
+]
+
+const getPasswordFeedback = (password) => {
+  const checks = passwordCriteria.map((criterion) => ({
+    ...criterion,
+    met: criterion.test(password)
+  }))
+
+  const metCount = checks.filter((check) => check.met).length
+  const hasInput = password.length > 0
+
+  let strengthLabel = ''
+  let barPercent = 0
+  let barColor = '#64748b'
+
+  if (!hasInput) {
+    return { checks, strengthLabel, barPercent, barColor }
+  }
+
+  if (metCount <= 1) {
+    strengthLabel = 'Weak'
+    barPercent = 20
+    barColor = '#ef4444'
+  } else if (metCount <= 3) {
+    strengthLabel = 'Fair'
+    barPercent = 50
+    barColor = '#f59e0b'
+  } else if (metCount === 4) {
+    strengthLabel = 'Good'
+    barPercent = 75
+    barColor = '#3b82f6'
+  } else {
+    strengthLabel = 'Strong'
+    barPercent = 100
+    barColor = '#22c55e'
+  }
+
+  return { checks, strengthLabel, barPercent, barColor }
+}
 
 export const Register = () => {
   const location = useLocation()
@@ -35,6 +102,8 @@ export const Register = () => {
     avatar: ''
   })
   const [step, setSteps] = useState(1)
+  const [showPassword, setShowPassword] = useState(false)
+  const passwordFeedback = getPasswordFeedback(data.password)
 
   const resetErrMsg = () => {
     setErrMsg({ field: '', msg: '' })
@@ -186,7 +255,12 @@ export const Register = () => {
     <div className="outerPage">
       <div className="register">
         <h2>Create an account</h2>
-        <form action="" method="POST" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
+        <form
+          action=""
+          method="POST"
+          onSubmit={handleSubmit}
+          onKeyDown={handleKeyDown}
+        >
           {step === 1 && (
             <div className="step1">
               <div className="input-group">
@@ -227,15 +301,65 @@ export const Register = () => {
                 <>
                   <div className="input-group">
                     <input
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       name="password"
-                      required
                       placeholder=" "
                       value={data.password}
                       onChange={handleInputsChange}
+                      autoComplete="new-password"
                     />
+
                     <label htmlFor="password">Password</label>
+
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
                   </div>
+                  {data.password.length > 0 && (
+                    <div
+                      className="password-strength"
+                      aria-live="polite"
+                      role="status"
+                    >
+                      <div className="password-strength-header">
+                        <span>Password strength</span>
+                        <span className="password-strength-label">
+                          {passwordFeedback.strengthLabel || 'Start typing'}
+                        </span>
+                      </div>
+                      <div
+                        className="password-strength-meter"
+                        aria-hidden="true"
+                      >
+                        <div
+                          className="password-strength-fill"
+                          style={{
+                            width: `${passwordFeedback.barPercent}%`,
+                            backgroundColor: passwordFeedback.barColor
+                          }}
+                        />
+                      </div>
+                      <ul className="password-requirements">
+                        {passwordFeedback.checks.map((check) => (
+                          <li
+                            key={check.id}
+                            className={`password-requirement ${check.met ? 'met' : ''}`}
+                          >
+                            {check.met ? (
+                              <CheckCircle2 size={16} />
+                            ) : (
+                              <Circle size={16} />
+                            )}
+                            <span>{check.label}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {errMsg.field === 'password' && (
                     <p className="error">{errMsg.msg}</p>
                   )}
