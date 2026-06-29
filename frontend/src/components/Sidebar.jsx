@@ -29,6 +29,9 @@ export const Sidebar = ({ user, setUser }) => {
     try {
       const res = await API('/logout', 'POST', { userId: user.ID })
       setUser(null)
+      localStorage.removeItem('sidebar')
+      localStorage.removeItem('dmTheme')
+
       console.log(res)
     } catch (error) {
       console.log(error)
@@ -92,6 +95,9 @@ export const Sidebar = ({ user, setUser }) => {
   const filteredLinks = user
     ? links.filter((link) => link.to !== '/login' && link.to !== '/register')
     : links
+
+    // console.log(location.pathname "/dms");
+    
 
   return (
     <aside className={`sidebar ${isExpanded ? '' : 'collapsed'}`}>

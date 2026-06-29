@@ -4,19 +4,20 @@ import { useState } from 'react'
 import intraLogo from '../assets/icons/intraLogo.png'
 import { getUserAndAvatar } from '../utils/helpers.js'
 import { API } from '../api/general.js'
+import { Eye, EyeOff } from 'lucide-react'
 
-export const Login = ({setUser}) => {
+export const Login = ({ setUser }) => {
   const [data, setData] = useState({ username: '', password: '' })
   const [errMsg, setErrMsg] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   const navigate = useNavigate()
   const getUser = async () => {
     try {
-      const res = await getUserAndAvatar(0)      
+      const res = await getUserAndAvatar(0)
       setUser(res)
-      navigate("/")
-    } catch (error) {
-    }
+      navigate('/')
+    } catch (error) {}
   }
   const handleChanges = (e) => {
     const { name, value } = e.target
@@ -25,7 +26,7 @@ export const Login = ({setUser}) => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await API("/login","POST",data)
+      await API('/login', 'POST', data)
       setErrMsg('')
       await getUser()
       navigate('/')
@@ -51,19 +52,31 @@ export const Login = ({setUser}) => {
           </div>
           <div className="input-group">
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               name="password"
               required
               placeholder=" "
               onChange={handleChanges}
             />
+
             <label htmlFor="password">Password</label>
+
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="password-toggle"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
           {errMsg && <p className="error">{errMsg}</p>}
           <div className="buttons">
             <button type="submit">Login</button>
             <p>
-              Don't have an account? <Link className="register-link" to="/register">Register</Link>
+              Don't have an account?{' '}
+              <Link className="register-link" to="/register">
+                Register
+              </Link>
             </p>
           </div>
           <button
@@ -72,7 +85,12 @@ export const Login = ({setUser}) => {
             onClick={() => navigate('/login/intra')}
           >
             <p>Continue with Intra</p>
-            <img loading="lazy"  className="intraLogo" src={intraLogo} alt="Intra Logo" />
+            <img
+              loading="lazy"
+              className="intraLogo"
+              src={intraLogo}
+              alt="Intra Logo"
+            />
           </button>
         </form>
       </div>

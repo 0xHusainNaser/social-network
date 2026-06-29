@@ -196,7 +196,7 @@ const ProfileDetails = ({ id, me, setUser }) => {
             </div>
             <div className="profile-name">
               {details.Nickname && (
-                <p className="username">{details.Nickname}</p>
+              <p className="username">{details.Nickname} Gello</p>
               )}
               <p className="nickname">@{details.Username}</p>
             </div>
