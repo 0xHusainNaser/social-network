@@ -164,6 +164,8 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
           <img loading="lazy" className="main-pfp" src={user.avatar} alt="" />
         )}
         <div>
+          {!groupId && (
+          <>
           <select
             className="privacy-select"
             onChange={handleInputsChange}
@@ -174,6 +176,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
             <option value="private">Private</option>
             <option value="selected_users">Selected Users</option>
           </select>
+          </>)}
           
           <div className="textarea-container">
             <textarea
