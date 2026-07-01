@@ -5,6 +5,8 @@ import { useState, useRef } from 'react'
 import { enrichPosts } from '../utils/helpers'
 import { ImageFromBytes } from './ImageFromBytes'
 import { API, FormAPI } from '../api/general'
+import { createPortal } from 'react-dom'
+import { X, Search } from 'lucide-react'
 
 export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
   const [image, setImage] = useState(null)
@@ -15,9 +17,14 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
     body: '',
     privacy: 'public',
     groupId:groupId ? groupId : "",
-    selected_users: '',
+    selected_users: [],
     image: ''
   })
+
+  const [showUserModal, setShowUserModal] = useState(false)
+  const [allUsers, setAllUsers] = useState({})
+  const [userSearch, setUserSearch] = useState('')
+  const [loadingUsers, setLoadingUsers] = useState(false)
 
   const isOverLimit = data.body.length > 250
 
@@ -43,12 +50,54 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
       image: null
     }))
   }
+
+  const fetchUsers = async () => {
+    setLoadingUsers(true)
+    try {
+      const res = await API("/users")
+      const users = res.Users || {}
+      delete users[user.userId]
+      setAllUsers(users)
+    } catch (e) {
+      console.error(e)
+    }
+    setLoadingUsers(false)
+  }
+
+  const openUserModal = () => {
+    setShowUserModal(true)
+    setUserSearch('')
+    fetchUsers()
+  }
+
+  const toggleUser = (id) => {
+    setData(prev => {
+      const selected = prev.selected_users.includes(Number(id))
+        ? prev.selected_users.filter(uid => uid !== Number(id))
+        : [...prev.selected_users, Number(id)]
+      return { ...prev, selected_users: selected }
+    })
+  }
+
+  const removeSelectedUser = (id) => {
+    setData(prev => ({
+      ...prev,
+      selected_users: prev.selected_users.filter(uid => uid !== Number(id))
+    }))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setImage(null)
     const formData = new FormData()
     Object.keys(data).forEach((key) => {
-      formData.append(key, data[key])
+      if (key === 'selected_users') {
+        if (data.selected_users.length > 0) {
+          formData.append('selected_users', data.selected_users.join(','))
+        }
+      } else {
+        formData.append(key, data[key])
+      }
     })
 
     try {
@@ -58,12 +107,12 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
         body: '',
         privacy: 'public',
         groupId:groupId ? groupId : "",
-        selected_users: '',
+        selected_users: [],
         image: ''
       })
       const el = textareaRef.current
       if (el) {
-        el.style.height = 'auto' // reset shrink first
+        el.style.height = 'auto'
       }
 
       const get = await API('/posts', 'PUT', { postId: res.Posts })
@@ -92,8 +141,12 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
       setErrMsg('Post header cannot be empty.')
       return false
     }
-    if (data.privacy !== 'public' && data.privacy !== 'private') {
+    if (data.privacy !== 'public' && data.privacy !== 'private' && data.privacy !== 'selected_users') {
       setErrMsg('Invalid privacy setting.')
+      return false
+    }
+    if (data.privacy === 'selected_users' && data.selected_users.length === 0) {
+      setErrMsg('Please select at least one user.')
       return false
     }
   }
@@ -119,7 +172,9 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
           >
             <option value="public">Public</option>
             <option value="private">Private</option>
+            <option value="selected_users">Selected Users</option>
           </select>
+          
           <div className="textarea-container">
             <textarea
               ref={textareaRef}
@@ -145,7 +200,31 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
               </button>
             </div>
           )}
+          {data.privacy === 'selected_users' && (
+            <div className="selected-users-area">
+              <div className="selected-users-tags">
+                {data.selected_users.length === 0 && (
+                  <span className="no-users-selected">Click to select users</span>
+                )}
+                {data.selected_users.map(id => {
+                  const name = allUsers[id] || `User ${id}`
+                  return (
+                    <span key={id} className="user-tag">
+                      {name}
+                      <button type="button" className="user-tag-remove" onClick={() => removeSelectedUser(id)}>×</button>
+                    </span>
+                  )
+                })}
+              </div>
+              
+            </div>
+          )}
           <div className="submit-post-div">
+            {data.privacy === "selected_users" && (
+            <button type="button" className="select-users-btn" onClick={openUserModal}>
+                Select Users
+              </button>
+            )}
             <label htmlFor="imgUp" className="upload-icon">
               <img loading="lazy" src={imgUp} alt="upload" />
             </label>
@@ -166,6 +245,53 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
           </div>
         </div>
       </form>
+
+      {showUserModal && createPortal(
+        <div className="modal-overlay" onClick={() => setShowUserModal(false)}>
+          <div className="userPickerPopup" onClick={(e) => e.stopPropagation()}>
+            <div className="userPicker-header">
+              <h3>Select Users</h3>
+              <button className="close-btn" onClick={() => setShowUserModal(false)}>
+                <X />
+              </button>
+            </div>
+            <div className="search-box">
+              <Search className="search-icon" />
+              <input
+                type="text"
+                placeholder="Search users..."
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+              />
+            </div>
+              
+            <div className="user-suggested-list">
+              {loadingUsers ? (
+                <div className="invite-empty">Loading users...</div>
+              ) : (
+                Object.entries(allUsers)
+                  .filter(([id, name]) => name.toLowerCase().includes(userSearch.toLowerCase()))
+                  .map(([id, name]) => (
+                    <div
+                      key={id}
+                      className={`user-picker-row ${data.selected_users.includes(Number(id)) ? 'selected' : ''}`}
+                      onClick={() => toggleUser(id)}
+                    >
+                      <span>{name}</span>
+                      {data.selected_users.includes(Number(id)) && (
+                        <span className="check-icon">✓</span>
+                      )}
+                    </div>
+                  ))
+              )}
+            </div>
+            <button className="" onClick={() => setShowUserModal(false)}>
+                Confirm
+              </button>
+          </div>
+        </div>,
+        document.getElementById('modal-root')
+      )}
     </div>
   )
 }
