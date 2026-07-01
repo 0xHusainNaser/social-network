@@ -18,9 +18,8 @@
    CARD
 ========================= */
 .create-post-card.error-border {
-  border: 1px solid #ff4d4d;  
+  border: 1px solid #ff4d4d;
   border-top: unset;
-
 }
 .create-post-card {
   display: flex;
@@ -39,7 +38,6 @@
 
   transition: 0.2s ease;
 }
-
 
 /* .create-post-card:focus-within {
   border-color: #4a4a4a;
@@ -104,10 +102,12 @@
 
   letter-spacing: 0.2px;
 
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.overLimit{
+.overLimit {
   color: #ff4d4d;
 }
 /* =========================
@@ -130,6 +130,9 @@
   cursor: pointer;
 
   transition: 0.2s ease;
+}
+.privacy-select option {
+  background-color: var(--post-card);
 }
 
 .privacy-select:hover {
@@ -227,7 +230,7 @@
   transition: color 0.3s ease;
 }
 .create-post-card div .submit-post-div button::before {
-  content: '';
+  content: "";
   position: absolute;
 
   background: var(--color);
@@ -300,145 +303,4 @@
 
 .image-box button:active {
   transform: scale(0.95);
-}
-
-/* =========================
-   SELECTED USERS AREA
-========================= */
-.selected-users-area {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.selected-users-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-height: 28px;
-  padding: 4px 6px;
-  background: #1f1f23;
-  border: 1px solid #2a2a30;
-  border-radius: 8px;
-  align-items: center;
-}
-
-.no-users-selected {
-  font-size: 13px;
-  color: #71717a;
-  pointer-events: none;
-}
-
-.user-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  background: #7c5cff28;
-  border: 1px solid #7c5cff55;
-  border-radius: 6px;
-  font-size: 12px;
-  color: #e4e4e7;
-}
-
-.user-tag-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #a1a1aa;
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
-  padding: 0;
-}
-
-.user-tag-remove:hover {
-  background: #ef4444;
-  color: white;
-}
-
-.select-users-btn {
-  align-self: flex-start;
-  padding: 6px 14px;
-  background: #7c5cff28;
-  border: 1px solid #7c5cff55;
-  border-radius: 8px;
-  color: #c4b5fd;
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.select-users-btn:hover {
-  background: #7c5cff44;
-}
-
-/* =========================
-   USER PICKER MODAL
-========================= */
-.userPickerPopup {
-  width: min(420px, 90vw);
-  max-height: 70vh;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  background: #18181b;
-  border: 1px solid #2a2a30;
-  border-radius: 16px;
-  overflow-y: auto;
-}
-
-.userPicker-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.userPicker-header h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #e4e4e7;
-}
-
-.user-suggested-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 45vh;
-  overflow-y: auto;
-}
-
-.user-picker-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  background: #1f1f23;
-  border: 1px solid #2a2a30;
-  border-radius: 8px;
-  color: #e4e4e7;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.user-picker-row:hover {
-  background: #26262c;
-}
-
-.user-picker-row.selected {
-  border-color: #7c5cff;
-  background: #7c5cff18;
-}
-
-.check-icon {
-  color: #7c5cff;
-  font-weight: bold;
-  font-size: 14px;
 }
