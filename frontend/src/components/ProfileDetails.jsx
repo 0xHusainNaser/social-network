@@ -12,6 +12,7 @@ import AddReport from "./AddReport";
 import privateIcon from "../assets/icons/lock.svg";
 import publicIcon from "../assets/icons/unlock.svg";
 import EditProfile from "./EditProfile";
+import defaultPfp from "../assets/images/default_pfp.jpg";
 
 const ProfileDetails = ({ id, me, setUser }) => {
   const navigate = useNavigate();
@@ -27,29 +28,37 @@ const ProfileDetails = ({ id, me, setUser }) => {
   });
   const info = useRef([]);
   const [isEditModal, setIsEditModal] = useState(false);
+  const [error, setError] = useState(false);
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = await getUserAndAvatar(id);
-      const follows = (await API("/follows", "PUT", { userId: 0 })).Follows;
-      setFollows({
-        followers: follows.followers,
-        following: follows.following,
-      });
-      const userPrivacy = await GetUserPrivacy(id);
+      setError(false);
+      try {
+        const data = await getUserAndAvatar(id);
+        const follows = (await API("/follows", "PUT", { userId: 0 })).Follows;
+        setFollows({
+          followers: follows.followers,
+          following: follows.following,
+        });
+        const userPrivacy = await GetUserPrivacy(id);
 
-      if (
-        userPrivacy === 0 ||
-        Object.keys(follows.following).includes(String(id))
-      ) {
-        data.follows = (await API("/follows", "PUT", { userId: id })).Follows;
+        if (
+          userPrivacy === 0 ||
+          Object.keys(follows.following).includes(String(id))
+        ) {
+          data.follows = (await API("/follows", "PUT", { userId: id })).Follows;
+        }
+        if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
+          return;
+        info.current = Object.entries(data);
+
+        setDetails(data);
+        const req = await GetFollowRequest(id);
+        setIsRequested(req);
+      } catch (err) {
+        if (id !== 0 && id !== me?.ID) {
+          setError(true);
+        }
       }
-      if (ObjEqual({ ...data, avatar: null }, { ...details, avatar: null }))
-        return;
-      info.current = Object.entries(data);
-
-      setDetails(data);
-      const req = await GetFollowRequest(id);
-      setIsRequested(req);
     };
     asyncEffect();
   }, [id]);
@@ -121,7 +130,9 @@ const ProfileDetails = ({ id, me, setUser }) => {
   };
 
   const blockUser = async () => {
-    await API("/blocks", "POST", { userId: id });
+    try {
+      await API("/blocks", "POST", { userId: id });
+    } catch (error) {}
   };
 
   if (!me || !details) return;
@@ -129,6 +140,26 @@ const ProfileDetails = ({ id, me, setUser }) => {
   const following = Object.entries(follows.following);
   const followers = Object.entries(follows.followers);
   const followerUsernames = Object.values(follows.following);
+
+  if (error) {
+    return (
+      <div className="profile-details-wrapper">
+        <div className="profile-card">
+          <div className="profile-avatar-wrapper">
+            <img
+              loading="lazy"
+              className="profile-avatar"
+              src={defaultPfp}
+              alt="profile"
+            />
+          </div>
+          <div className="profile-information">
+            <div className="profile-actions">User Not Found</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="profile-details-wrapper">
