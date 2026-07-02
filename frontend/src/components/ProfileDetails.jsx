@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { API, ImageAPI } from "../api/general";
+import { API } from "../api/general";
 import { ImageFromBytes } from "./ImageFromBytes";
 import {
   GetFollowRequest,
@@ -7,7 +7,7 @@ import {
   GetUserPrivacy,
   ObjEqual,
 } from "../utils/helpers";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import AddReport from "./AddReport";
 import privateIcon from "../assets/icons/lock.svg";
 import publicIcon from "../assets/icons/unlock.svg";
@@ -121,33 +121,40 @@ const ProfileDetails = ({ id, me, setUser }) => {
   };
 
   if (!me || !details) return;
-  const wanted = ["Username", "Nickname", "Bio"];
-  const following = Object.entries(follows.following);
-  const followers = Object.entries(follows.followers);
   const followerUsernames = Object.values(follows.following);
+  const displayName = details.Nickname || details.Username || "Profile";
+  const joinedDate = details.CreatedAt
+    ? new Date(details.CreatedAt).toLocaleDateString(undefined, {
+        month: "short",
+        year: "numeric",
+      })
+    : null;
 
   return (
     <div className="profile-details-wrapper">
       <div className="profile-card">
-        <div className="profile-avatar-wrapper">
-          {details.HasAvatar ? (
-            <ImageFromBytes bytes={details.avatar} cName="profile-avatar" />
-          ) : (
-            <img
-              loading="lazy"
-              className="profile-avatar"
-              src={details.avatar}
-              alt="profile"
-            />
-          )}
+        <div className="profile-cover">
+          <div className="profile-cover-glow" />
         </div>
-
-        <div className="profile-information">
+        <div className="profile-header-area">
+          <div className="profile-avatar-wrapper">
+            {details.HasAvatar ? (
+              <ImageFromBytes bytes={details.avatar} cName="profile-avatar" />
+            ) : (
+              <img
+                loading="lazy"
+                className="profile-avatar"
+                src={details.avatar}
+                alt={`${displayName} profile`}
+              />
+            )}
+          </div>
           <div className="profile-actions">
             {id === 0 || id === me.ID ? (
               <button
                 onClick={() => setIsEditModal(true)}
                 className="btn edit-btn"
+                type="button"
               >
                 Edit Profile
               </button>
@@ -158,51 +165,64 @@ const ProfileDetails = ({ id, me, setUser }) => {
                     e.stopPropagation();
                     setShowReportModal({ open: true, id });
                   }}
+                  className="report-btn"
+                  type="button"
                 >
                   Report
                 </button>
                 {followerUsernames.includes(details.Username) ? (
-                  <div>
+                  <div className="profile-relationship-actions">
                     <button
                       onClick={() => {
                         navigate(`/dms/${id}`);
                       }}
                       className="dm-btn"
+                      type="button"
                     >
                       Message
                     </button>
-                    <button onClick={unfollow} className="unfollow-btn">
+                    <button onClick={unfollow} className="unfollow-btn" type="button">
                       Unfollow
                     </button>
                   </div>
                 ) : isRequested.exists ? (
-                  <button onClick={follow} className="unfollow-btn">
+                  <button onClick={follow} className="unfollow-btn" type="button">
                     Requested
                   </button>
                 ) : (
-                  <button onClick={follow} className="follow-btn">
+                  <button onClick={follow} className="follow-btn" type="button">
                     Follow
                   </button>
                 )}
               </>
             )}
           </div>
+        </div>
+
+        <div className="profile-information">
           <div className="profile-header">
-            <div className="profile-privacy">
-              <img
-                src={details.Privacy === 0 ? publicIcon : privateIcon}
-                alt=""
-              />
-            </div>
             <div className="profile-name">
-              {details.Nickname && (
-              <p className="username">{details.Nickname} Gello</p>
-              )}
+              <div className="profile-title-row">
+                <p className="username">{displayName}</p>
+                <span className="profile-privacy">
+                  <img
+                    src={details.Privacy === 0 ? publicIcon : privateIcon}
+                    alt={details.Privacy === 0 ? "Public profile" : "Private profile"}
+                  />
+                  {details.Privacy === 0 ? "Public" : "Private"}
+                </span>
+              </div>
               <p className="nickname">@{details.Username}</p>
             </div>
           </div>
 
-          {details.Bio && <p className="bio">{details.Bio}</p>}
+          <p className="bio">
+            {details.Bio || "No bio yet."}
+          </p>
+          <div className="profile-meta">
+            {joinedDate && <span>Joined {joinedDate}</span>}
+            {details.Role && <span>{details.Role}</span>}
+          </div>
           {details?.follows != undefined && (
             <div className="profile-stats">
               <span>

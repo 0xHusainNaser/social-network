@@ -3,10 +3,11 @@ import ProfilePosts from "../components/ProfilePosts";
 import ProfileGroups from "../components/ProfileGroups";
 import ProfileFollows from "../components/ProfileFollows";
 import ProfileDetails from "../components/ProfileDetails";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { API } from "../api/general";
 import { GetUserPrivacy } from "../utils/helpers";
 import ProfileAboutme from "../components/ProfileAboutme";
+import "../components/css/profile.css";
 
 const Profile = ({ me, setUser }) => {
   const [myId, setMyId] = useState();
@@ -44,14 +45,12 @@ const Profile = ({ me, setUser }) => {
             <ProfileFollows />
           </div>
         );
-        break;
       case "aboutMe":
         return (
           <div>
-            <ProfileAboutme userId={id} me={me} />
+            <ProfileAboutme userId={id} />
           </div>
         );
-        break;
       default:
         return <></>;
     }
@@ -60,20 +59,35 @@ const Profile = ({ me, setUser }) => {
   return (
     <>
       <div className="profile-container">
-        <div className="profile-left">
+        <div className="profile-shell">
           <ProfileDetails id={id} me={me} setUser={setUser} />
+          {(userPr === 0 ||
+            id === myId ||
+            id === 0 ||
+            followings.includes(id)) && (
+            <div className="profile-content">
+              <div className="profile-tabs" role="tablist" aria-label="Profile sections">
+                {(!id || id === myId) && (
+                  <button
+                    className={tab === "activities" ? "active" : ""}
+                    onClick={() => setTab("activities")}
+                    type="button"
+                  >
+                    Activities
+                  </button>
+                )}
+                <button
+                  className={tab === "aboutMe" ? "active" : ""}
+                  onClick={() => setTab("aboutMe")}
+                  type="button"
+                >
+                  About me
+                </button>
+              </div>
+              <div className="profile-tab-panel">{currentTab()}</div>
+            </div>
+          )}
         </div>
-        {(userPr === 0 || id === myId || id === 0 || followings.includes(id)) && (
-          <div className="profile-right">
-            {(!id || id === myId) && (
-              <>
-                <button onClick={() => setTab("activities")}>Activities</button>
-              </>
-            )}
-            <button onClick={() => setTab("aboutMe")}>About me</button>
-            <div>{currentTab()}</div>
-          </div>
-        )}
       </div>
     </>
   );

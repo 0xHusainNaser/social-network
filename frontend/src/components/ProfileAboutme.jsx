@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
-import editIcon from "../assets/icons/edit.png";
-import xIcon from "../assets/icons/x.png";
 
-const ProfileAboutme = ({ userId, me }) => {
+const ProfileAboutme = ({ userId }) => {
   const [info, setInfo] = useState({});
   useEffect(() => {
     const asyncEffect = async () => {
@@ -15,14 +13,27 @@ const ProfileAboutme = ({ userId, me }) => {
 
   return (
     <>
-      <div>
-        <p>First Name: {info.FirstName}</p>
-        <p>Last Name: {info.LastName}</p>
-        <p>Gender: {info.Gender}</p>
-        <p>Role: {info.Role}</p>
-        <p>Date Of Birth: {info.DateOfBirth}</p>
-        <p>Email: {info.Email}</p>
-        <p>Joined At: {info.CreatedAt}</p>
+      <div className="profile-about-grid">
+        <p>
+          <span>First Name</span>
+          {info.FirstName || "-"}
+        </p>
+        <p>
+          <span>Last Name</span>
+          {info.LastName || "-"}
+        </p>
+        <p>
+          <span>Gender</span>
+          {info.Gender || "-"}
+        </p>
+        <p>
+          <span>Date Of Birth</span>
+          {info.DateOfBirth || "-"}
+        </p>
+        <p>
+          <span>Email</span>
+          {info.Email || "-"}
+        </p>
       </div>
     </>
   );
