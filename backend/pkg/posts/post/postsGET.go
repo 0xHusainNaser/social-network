@@ -145,7 +145,9 @@ func getPost(w http.ResponseWriter, r *http.Request, postId int) error {
 	post = posts[0]
 	followers, err := queries.GetFollowers(session.UserID)
 	_, isFollower := followers[session.UserID]
-	if (post.Privacy == 1 && (session.UserID != post.UserID && !isFollower)) || (post.Privacy == 2 && !slices.Contains(post.SelectedUsersID, session.UserID)) {
+	log.Println(post.UserID, ":", session.UserID)
+	if (post.Privacy == 1 && (session.UserID != post.UserID && !isFollower)) || (post.Privacy == 2 && !slices.Contains(post.SelectedUsersID, session.UserID) && post.UserID != session.UserID) {
+		log.Println("err:")
 		responses.Forbidden(w, path)
 		return err
 	}
