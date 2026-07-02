@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 import "./css/profile.css";
 
-const BlockUsers = () => {
+const BlockedUsers = () => {
   const [blocks, setBlocks] = useState({});
   useEffect(() => {
     const asyncEffect = async () => {
@@ -35,4 +35,4 @@ const BlockUsers = () => {
   );
 };
 
-export default BlockUsers;
+export default BlockedUsers;

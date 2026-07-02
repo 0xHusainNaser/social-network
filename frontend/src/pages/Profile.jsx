@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../api/general";
 import { GetUserPrivacy } from "../utils/helpers";
 import ProfileAboutme from "../components/ProfileAboutme";
-import BlockUsers from "../components/BlockUsers";
+import BlockedUsers from "../components/BlockedUsers";
 
 const Profile = ({ me, setUser }) => {
   const [myId, setMyId] = useState();
@@ -56,7 +56,7 @@ const Profile = ({ me, setUser }) => {
       case "blocks":
         return (
           <div>
-            <BlockUsers />
+            <BlockedUsers />
           </div>
         );
       default:
