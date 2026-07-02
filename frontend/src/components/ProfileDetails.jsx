@@ -120,6 +120,10 @@ const ProfileDetails = ({ id, me, setUser }) => {
     setIsEditModal(false);
   };
 
+  const blockUser = async () => {
+    await API("/blocks", "POST", { userId: id });
+  };
+
   if (!me || !details) return;
   const wanted = ["Username", "Nickname", "Bio"];
   const following = Object.entries(follows.following);
@@ -153,6 +157,14 @@ const ProfileDetails = ({ id, me, setUser }) => {
               </button>
             ) : (
               <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    blockUser();
+                  }}
+                >
+                  Block
+                </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -196,7 +208,7 @@ const ProfileDetails = ({ id, me, setUser }) => {
             </div>
             <div className="profile-name">
               {details.Nickname && (
-              <p className="username">{details.Nickname} Gello</p>
+                <p className="username">{details.Nickname} Gello</p>
               )}
               <p className="nickname">@{details.Username}</p>
             </div>

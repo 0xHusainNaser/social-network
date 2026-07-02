@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../api/general";
 import { GetUserPrivacy } from "../utils/helpers";
 import ProfileAboutme from "../components/ProfileAboutme";
+import BlockUsers from "../components/BlockUsers";
 
 const Profile = ({ me, setUser }) => {
   const [myId, setMyId] = useState();
@@ -52,6 +53,12 @@ const Profile = ({ me, setUser }) => {
           </div>
         );
         break;
+      case "blocks":
+        return (
+          <div>
+            <BlockUsers />
+          </div>
+        );
       default:
         return <></>;
     }
@@ -63,11 +70,15 @@ const Profile = ({ me, setUser }) => {
         <div className="profile-left">
           <ProfileDetails id={id} me={me} setUser={setUser} />
         </div>
-        {(userPr === 0 || id === myId || id === 0 || followings.includes(id)) && (
+        {(userPr === 0 ||
+          id === myId ||
+          id === 0 ||
+          followings.includes(id)) && (
           <div className="profile-right">
             {(!id || id === myId) && (
               <>
                 <button onClick={() => setTab("activities")}>Activities</button>
+                <button onClick={() => setTab("blocks")}>Blocks</button>
               </>
             )}
             <button onClick={() => setTab("aboutMe")}>About me</button>

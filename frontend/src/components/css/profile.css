@@ -203,3 +203,7 @@
 .edit-profile-avatar:hover .edit-profile-avatar-change {
   opacity: 1;
 }
+
+.block-users {
+  display: flex
+}
