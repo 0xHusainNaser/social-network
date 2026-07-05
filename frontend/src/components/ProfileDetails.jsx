@@ -134,6 +134,7 @@ const ProfileDetails = ({ id, me, setUser }) => {
   const blockUser = async () => {
     try {
       await API("/blocks", "POST", { userId: id });
+      setError(true);
     } catch (error) {}
   };
 
