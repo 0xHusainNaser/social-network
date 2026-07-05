@@ -1,38 +1,30 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 
-const ProfileAboutme = ({ userId }) => {
-  const [info, setInfo] = useState({});
-  useEffect(() => {
-    const asyncEffect = async () => {
-      const data = (await API("/profile", "PUT", { userId })).Profile;
-      setInfo(data);
-    };
-    asyncEffect();
-  }, []);
+const ProfileAboutme = ({ details }) => {
 
   return (
     <>
       <div className="profile-about-grid">
         <p>
           <span>First Name</span>
-          {info.FirstName || "-"}
+          {details.FirstName || "-"}
         </p>
         <p>
           <span>Last Name</span>
-          {info.LastName || "-"}
+          {details.LastName || "-"}
         </p>
         <p>
           <span>Gender</span>
-          {info.Gender || "-"}
+          {details.Gender || "-"}
         </p>
         <p>
           <span>Date Of Birth</span>
-          {info.DateOfBirth || "-"}
+          {details.DateOfBirth || "-"}
         </p>
         <p>
           <span>Email</span>
-          {info.Email || "-"}
+          {details.Email || "-"}
         </p>
       </div>
     </>

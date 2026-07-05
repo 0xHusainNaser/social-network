@@ -15,10 +15,12 @@ const Profile = ({ me, setUser }) => {
   const [tab, setTab] = useState("");
   const [userPr, setUserPr] = useState(null);
   const [followings, setFollowings] = useState([]);
-
+  const [details, setDetails] = useState({});
   useEffect(() => {
     const asyncEffect = async () => {
-      const userId = (await API("/profile", "PUT")).Profile.ID;
+      const data = (await API("/profile", "PUT")).Profile;
+      setDetails(data)
+      const userId = data.ID
       const userPrivacy = await GetUserPrivacy(id);
       setUserPr(userPrivacy);
       setMyId(userId);
@@ -48,7 +50,7 @@ const Profile = ({ me, setUser }) => {
       case "aboutMe":
         return (
           <div>
-            <ProfileAboutme userId={id} />
+            <ProfileAboutme details={details} />
           </div>
         );
       default:
@@ -60,7 +62,7 @@ const Profile = ({ me, setUser }) => {
     <>
       <div className="profile-container">
         <div className="profile-shell">
-          <ProfileDetails id={id} me={me} setUser={setUser} />
+          <ProfileDetails id={id} me={me} setUser={setUser} details={details} setDetails={setDetails} />
           {(userPr === 0 ||
             id === myId ||
             id === 0 ||
