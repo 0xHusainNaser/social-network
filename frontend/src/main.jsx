@@ -6,9 +6,9 @@ import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
 import Middleware from "./components/Middleware.jsx";
 
+//* must to add confirm modal when block user
 //!groups
-//! must to add confirm modal when block user
-
+//!must to make admins can delete comments
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
