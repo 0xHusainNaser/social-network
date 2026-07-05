@@ -13,6 +13,7 @@ import privateIcon from "../assets/icons/lock.svg";
 import publicIcon from "../assets/icons/unlock.svg";
 import EditProfile from "./EditProfile";
 import defaultPfp from "../assets/images/default_pfp.jpg";
+import ConfirmModal from "./ConfirmModal";
 
 const ProfileDetails = ({ id, me, setUser }) => {
   const navigate = useNavigate();
@@ -29,6 +30,7 @@ const ProfileDetails = ({ id, me, setUser }) => {
   const info = useRef([]);
   const [isEditModal, setIsEditModal] = useState(false);
   const [error, setError] = useState(false);
+  const [blockModal, setBlockModal] = useState(false);
   useEffect(() => {
     const asyncEffect = async () => {
       setError(false);
@@ -191,7 +193,7 @@ const ProfileDetails = ({ id, me, setUser }) => {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    blockUser();
+                    setBlockModal(true);
                   }}
                 >
                   Block
@@ -276,6 +278,18 @@ const ProfileDetails = ({ id, me, setUser }) => {
           info={details}
           onClose={() => setIsEditModal(false)}
           onProfileUpdated={updateProfileDetails}
+        />
+      )}
+      {blockModal && (
+        <ConfirmModal
+          open={blockModal}
+          title={"Block User"}
+          message={`Are you sure want to block ${details.Username}?`}
+          onConfirm={() => {
+            blockUser();
+            setBlockModal(false);
+          }}
+          onCancel={() => setBlockModal(false)}
         />
       )}
     </div>
