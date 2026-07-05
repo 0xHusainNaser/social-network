@@ -21,6 +21,8 @@ import defaultPfp from "../assets/images/default_pfp.jpg";
 import deleteIcon from "../assets/icons/trash.svg";
 import PostSkeleton from "./PostSkeleton";
 
+import DeleteModal from "./administrator/DeleteModal";
+
 export const ViewPost = ({ user, posts, setPosts }) => {
   const navigate = useNavigate();
 
@@ -31,6 +33,10 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     id: null,
   });
   const [showReportModel, setShowReportModal] = useState({
+    open: false,
+    id: null,
+  });
+  const [adminModel, setAdminModal] = useState({
     open: false,
     id: null,
   });
@@ -160,6 +166,15 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                           </svg>
                           Report
                         </button>
+                        {user.Role !== "user" && (
+                          <button
+                            onClick={() =>
+                              setAdminModal({ open: true, id: post.ID })
+                            }
+                          >
+                            Admin Delete
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -169,7 +184,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                 <Reactions data={post.Reactions} />
               </div>
             ))}
-            <button onClick={nextPage}>NEXT</button>
+        <button onClick={nextPage}>NEXT</button>
 
         {deleteModal.open && (
           <ConfirmModal
@@ -188,6 +203,16 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             objectId={showReportModel.id}
             objectType={"posts"}
             onCancel={() => setShowReportModal(false, null)}
+          />
+        )}
+        {adminModel.open && (
+          <DeleteModal
+            open={adminModel.open}
+            setter={setPosts}
+            allObjs = {posts}
+            onCancel={() => setAdminModal({ open: false, id: null })}
+            objType={"posts"}
+            objId={adminModel.id}
           />
         )}
       </div>
