@@ -5,6 +5,7 @@ import { DeleteUser } from '../../../utils/administrator/funcs'
 import Promote from './PromoteUser'
 import Ban from './BanUser'
 import gripIcon from '../../../assets/icons/grip.svg'
+import ConfirmModal from "../../ConfirmModal";
 
 const UserItem = ({
   user,
@@ -21,7 +22,7 @@ const UserItem = ({
       id: user.ID.toString(),
       data: { from }
     })
-
+  const [deleteModal,setDeleteModal] = useState(false)
   const [tab, setTab] = useState('')
   const [selectedUser, setSelectedUser] = useState(null)
   const [toBan, setToBan] = useState(false)
@@ -144,7 +145,7 @@ const UserItem = ({
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
-                    DeleteUser(user.ID)
+                    setDeleteModal(true)
                   }}
                 >
                   Delete
@@ -160,6 +161,18 @@ const UserItem = ({
         </div>
       </div>
       {selectedUser === user.ID && tab == 'ban' && <div>{currentTab()}</div>}
+      {deleteModal && 
+      <ConfirmModal 
+        open={deleteModal}
+        title={"Delete User"}
+        message={`Are you sure want to delete ${user.Username}?`}
+        onConfirm={() => {
+          DeleteUser(user.ID)
+          setDeleteModal(false)
+        }}
+        onCancel={() => setDeleteModal(false)}
+      />
+      }
     </>
   )
 }
