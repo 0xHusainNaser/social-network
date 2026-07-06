@@ -171,13 +171,13 @@
   align-items: center;
   justify-content: center;
 
-  transition: 0.2s ease;
+  transition: background 0.3s ease, transform 0.3s ease;
 }
 
-.upload-icon img {
+.icon-img {
   width: 22px;
   height: 22px;
-  transition: 0.2s ease;
+  transition: color 0.3s ease, transform 0.3s ease;
 }
 
 .upload-icon:hover {
@@ -185,15 +185,14 @@
   transform: scale(1.06);
 }
 
-.upload-icon:hover img {
-  filter: invert(18%) sepia(92%) saturate(2600%) hue-rotate(255deg)
-    brightness(74%) contrast(114%);
+.upload-icon:hover .icon-img {
+    color: #6D28D9;
   transform: scale(1.08);
 }
 
-.upload-icon:active {
+/* .upload-icon:active {
   transform: scale(0.94);
-}
+} */
 
 /* =========================
    POST BUTTON

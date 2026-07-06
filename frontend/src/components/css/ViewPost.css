@@ -262,6 +262,13 @@
   animation: menuFade 0.16s ease;
 }
 
+.post-menu-portal {
+  position: fixed;
+  right: auto;
+  max-width: calc(100vw - 16px);
+  z-index: 1000;
+}
+
 .menu-item {
   width: 100%;
 
@@ -302,12 +309,6 @@
   object-fit: contain;
 }
 
-.menu-img.delete {
-  filter: invert(18%) sepia(96%) saturate(7425%) hue-rotate(356deg)
-    brightness(92%) contrast(119%);
-
-  transition: 0.2s ease;
-}
 
 .menu-item.delete {
   color: #ff6b6b;
@@ -315,6 +316,12 @@
 
 .menu-item.delete:hover {
   background: rgba(255, 80, 80, 0.12);
+}
+.menu-item:hover .menu-img.delete {
+  fill:#EF4444;
+}
+.menu-item:hover .menu-img.report {
+  fill:#ffffff;
 }
 
 @keyframes menuFade {
@@ -328,4 +335,3 @@
     transform: translateY(0) scale(1);
   }
 }
-
