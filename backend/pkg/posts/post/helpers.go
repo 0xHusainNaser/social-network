@@ -47,23 +47,23 @@ func isValidPatch(request global.UpdatePostRequest, privacy int, post global.Pos
 	return "", true
 }
 
-func getCommentsAndReactions(posts []global.Post) []global.Post {
+func getCommentsAndReactions(posts []global.Post, userId int) []global.Post {
 	for i := range posts {
 		comments, _ := queries.GetPostComments(posts[i].ID)
 		for j := range comments {
-			reactions, _ := queries.GetCommentReactions(comments[j].ID)
+			reactions, _ := queries.GetCommentReactions(comments[j].ID, userId)
 			comments[j].Reactions = reactions
 		}
 		posts[i].Comment = comments
 
-		reactions, _ := queries.GetPostReactions(posts[i].ID)
+		reactions, _ := queries.GetPostReactions(posts[i].ID, userId)
 		posts[i].Reactions = reactions
 	}
 	return posts
 }
-func getReactions(posts []global.Post) []global.Post {
+func getReactions(posts []global.Post, userId int) []global.Post {
 	for i := range posts {
-		reactions, _ := queries.GetPostReactions(posts[i].ID)
+		reactions, _ := queries.GetPostReactions(posts[i].ID,userId)
 		posts[i].Reactions = reactions
 	}
 	return posts

@@ -223,17 +223,11 @@
   justify-content: flex-start;
 }
 
-.main-pfp,
+
 .main-pfp-placeholder {
-  width: 36px;
-  height: 36px;
   flex-shrink: 0;
 }
 
-.main-pfp {
-  border-radius: 50%;
-  object-fit: cover;
-}
 
 .group-chat-name {
   font-size: 13px;

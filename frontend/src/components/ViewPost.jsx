@@ -48,6 +48,8 @@ export const ViewPost = ({ user, posts, setPosts }) => {
       targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
     console.log("TARGET", targetId);
     const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
+    console.log(res);
+    
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
   };
@@ -179,9 +181,9 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                   </Link>
                   <div className="post-middle">
                     <p className="post-username">
-                      {post?.user?.Profile?.Username}
+                      @{post?.user?.Profile?.Username}
                     </p>
-                    <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
+                    <p className="post-date"> • {formatTimeAgo(post.CreatedAt)}</p>
                   </div>
                   <div className="post-menu-wrapper">
                     <button

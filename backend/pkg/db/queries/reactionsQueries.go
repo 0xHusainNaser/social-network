@@ -2,6 +2,7 @@ package queries
 
 import (
 	"database/sql"
+	"log"
 	"social-network/pkg/global"
 )
 
@@ -52,33 +53,66 @@ func AddCommentReaction(commentId, userId, reaction int) error {
 	return addReaction(commentReactionTable, commentColomn, commentId, userId, reaction)
 }
 
-func GetPostReactions(postId int) (global.PostReactions, error) {
+func GetPostReactions(postId int, userId int) (global.PostReactions, error) {
 	var reactions global.PostReactions
 	reactions.PostID = postId
 
 	query := `
 		SELECT
 			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS likes,
-			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS dislikes
+			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS dislikes,
+			COALESCE((
+				SELECT reaction
+				FROM post_reactions
+				WHERE post_id = ? AND user_id = ?
+			), 0) AS reaction
 		FROM post_reactions
 		WHERE post_id = ?
 	`
 
-	err := global.DB.QueryRow(query, Like, Dislike, postId).Scan(&reactions.Likes, &reactions.DisLikes)
+	err := global.DB.QueryRow(
+		query,
+		Like,
+		Dislike,
+		postId,
+		userId,
+		postId,
+	).Scan(
+		&reactions.Likes,
+		&reactions.DisLikes,
+		&reactions.Reaction,
+	)
+
 	return reactions, err
 }
-func GetCommentReactions(commentId int) (global.CommentsReactions, error) {
+func GetCommentReactions(commentId int, userId int) (global.CommentsReactions, error) {
 	var reactions global.CommentsReactions
 	reactions.CommentID = commentId
 
 	query := `
 		SELECT
 			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS likes,
-			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS dislikes
+			COALESCE(SUM(CASE WHEN reaction = ? THEN 1 ELSE 0 END), 0) AS dislikes,
+			COALESCE((
+				SELECT reaction
+				FROM comment_reactions
+				WHERE comment_id = ? AND user_id = ?
+			), 0) AS reaction
 		FROM comment_reactions
 		WHERE comment_id = ?
 	`
 
-	err := global.DB.QueryRow(query, Like, Dislike, commentId).Scan(&reactions.Likes, &reactions.DisLikes)
+	err := global.DB.QueryRow(
+		query,
+		Like,
+		Dislike,
+		commentId,
+		userId,
+		commentId,
+	).Scan(
+		&reactions.Likes,
+		&reactions.DisLikes,
+		&reactions.Reaction,
+	)
 	return reactions, err
 }

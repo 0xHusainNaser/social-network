@@ -8,6 +8,8 @@ import { applyTheme, themes } from "../utils/themes";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 import "./css/DirectMessages.css";
 import DmsUsersList from "../components/DmsUsersList";
+import defaultPfp from '../assets/images/default_pfp.jpg'
+
 
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
@@ -201,7 +203,7 @@ const DirectMessages = ({ user }) => {
                     <img
                       loading="lazy"
                       className="main-pfp"
-                      src={user?.avatar}
+                      src={defaultPfp}
                       alt=""
                     />
                   )}

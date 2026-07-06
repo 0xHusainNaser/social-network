@@ -27,7 +27,7 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: 'IBMPlexSerif', system-ui, Roboto, sans-serif;
+  --sans: 'Inter', system-ui, Roboto, sans-serif;
 
   --mono: ui-monospace, Consolas, monospace;
 
@@ -45,61 +45,20 @@
     font-size: 16px;
   }
 }
-
-/* Regular */
 @font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-family: "Inter";
+  src: url("./assets/fonts/Inter-VariableFont_opsz,wght.ttf") format("truetype");
   font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-/* Bold */
 @font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-}
-
-/* ExtraLight */
-@font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-ExtraLight.ttf') format('truetype');
-  font-weight: 200;
-  font-style: normal;
-}
-
-/* Light */
-@font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-Light.ttf') format('truetype');
-  font-weight: 300;
-  font-style: normal;
-}
-
-/* Medium */
-@font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-}
-
-/* SemiBold */
-@font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-}
-
-/* Thin */
-@font-face {
-  font-family: 'IBMPlexSerif';
-  src: url('./assets/fonts/IBMPlexSerif-Thin.ttf') format('truetype');
-  font-weight: 100;
-  font-style: normal;
+  font-family: "Inter";
+  src: url("./assets/fonts/Inter-Italic-VariableFont_opsz,wght.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
 }
 
 *,
@@ -142,7 +101,7 @@ h1 {
   border-radius: 50%;
   object-fit: cover;
   pointer-events: none;
-
+  flex-shrink: 0;
 }
 
 .red-box {

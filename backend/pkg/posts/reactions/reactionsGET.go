@@ -44,7 +44,7 @@ func getPostReactions(w http.ResponseWriter, postId, userId int) {
 	if err := PostPrivacyValidator(w, postId, userId); err != nil {
 		return
 	}
-	reactions, err := queries.GetPostReactions(postId)
+	reactions, err := queries.GetPostReactions(postId, userId)
 	if err != nil {
 		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
@@ -57,7 +57,7 @@ func getCommentReactions(w http.ResponseWriter, commentId, userId int) {
 	if err := comments.CommentPrivacyValidator(w, commentId, userId); err != nil {
 		return
 	}
-	reactions, err := queries.GetCommentReactions(commentId)
+	reactions, err := queries.GetCommentReactions(commentId, userId)
 	if err != nil {
 		log.Println(path, ": ", err)
 		responses.DBError(w, err, path)
