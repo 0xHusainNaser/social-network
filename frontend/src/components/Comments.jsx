@@ -12,6 +12,8 @@ import { data, Link, useNavigate } from 'react-router-dom'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import AddReport from './AddReport'
 
+
+
 const enrichComments = async (comments, setComments) => {
   if (!comments) return
   const m = await Promise.all(
@@ -40,7 +42,10 @@ const Comments = ({
   postId,
   comments,
   setComments,
-  reportedComment = null
+  reportedComment = null,
+  user,
+  posterId
+
 }) => {
   if (!postId) return
   // const [comments, setComments] = useState([]);
@@ -58,6 +63,23 @@ const Comments = ({
     }
     asyncEffect()
   }, [])
+  const  [deleteComment, setDeleteComment] = useState({
+  open: false,
+  id: null
+})
+useEffect(() => {
+  if (!deleteComment.open) return
+  const asyncEffect = async () => {
+    try {
+      const res = await API('/comments', 'DELETE', { commentId: deleteComment.id })
+      setComments(comments.filter((comment) => comment.ID !== deleteComment.id))
+      console.log(res)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  asyncEffect()
+}, [deleteComment])
 
 
   return (
@@ -99,6 +121,23 @@ const Comments = ({
               >
                 Report
               </button>
+            { (user?.ID === posterId || user?.ID === comment.UserID) && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setDeleteComment({ open: true, id: comment.ID })
+                }}
+              >
+                Delete
+              </button>
+        )}
+        
+              {comment?.user?.hasAvatar && (
+                <ImageFromBytes
+                  bytes={comment.user.avatar}
+                  cName="main-pfp comment-pfp"
+                />
+              )}
               {comment.image && (
                 <ImageFromBytes bytes={comment.image} cName="comment-img" />
               )}

@@ -25,7 +25,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   const navigate = useNavigate();
 
   const [openMenu, setOpenMenu] = useState(null);
-  const [pager, setPager] = useState({ trigger: false, steps: -2 });
+  const [pager, setPager] = useState({ trigger: false, steps: -5 });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
     id: null,
@@ -83,7 +83,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     <>
       <div className="posts-containers">
         {posts.length === 0
-          ? Array.from({ length: 2 }, (_, i) => <PostSkeleton key={i} />)
+          ? Array.from({ length: 5 }, (_, i) => <PostSkeleton key={i} />)
           : posts?.map((post) => (
               <div
                 key={post.ID}
