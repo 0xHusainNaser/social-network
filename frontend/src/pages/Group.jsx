@@ -48,7 +48,7 @@ const Group = ({ user }) => {
         return <GroupChats groupId={groupId} user={user} />
         break
       case 'posts':
-        return <GroupPosts groupId={groupId} user={user} />
+        return <GroupPosts groupId={groupId} user={user} groupMember={members} />
         break
       case 'events':
         return <GroupEvents groupId={groupId} />

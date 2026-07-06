@@ -13,7 +13,6 @@
 
 .notify-highlight {
   outline: rgb(252, 229, 24) 1px solid;
-  z-index: 100;
 }
 
 .notify-item {

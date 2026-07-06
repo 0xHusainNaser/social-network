@@ -182,11 +182,13 @@ type PostReactions struct {
 	PostID   int
 	Likes    int
 	DisLikes int
+	Reaction int // 1: liked | -1: disliked | 0: No Reaction
 }
 type CommentsReactions struct {
 	CommentID int
 	Likes     int
 	DisLikes  int
+	Reaction int // 1: liked | -1: disliked | 0: No Reaction
 }
 type CreateReactionRequest struct {
 	PostID    int    `json:"postId"`

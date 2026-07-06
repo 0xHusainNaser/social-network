@@ -17,32 +17,25 @@ export function formatTimeAgo(dateString) {
   const diffDay = Math.floor(diffHour / 24);
   const diffWeek = Math.floor(diffDay / 7);
 
-  const plural = (value, unit) =>
-    `${value} ${unit}${value !== 1 ? "s" : ""}`;
 
   // Less than 1 minute
   if (diffSec < 60) return "Just now";
 
   // Less than 1 hour
-  if (diffMin < 60) return plural(diffMin, "min");
+  if (diffMin < 60) return `${diffMin}m`
 
   // Less than 1 day
-  if (diffHour < 24) return plural(diffHour, "hour");
+  if (diffHour < 24) return `${diffHour}h`
 
   // Less than 1 week
-  if (diffDay < 7) return plural(diffDay, "day");
+  if (diffDay < 7) return `${diffDay}d`
 
-  // 1–2 weeks
-  if (diffWeek <= 2) return plural(diffWeek, "week");
 
   // Older than 2 weeks → exact date
   return inputDate.toLocaleString("en-GB", {
     day: "2-digit",
     month: "2-digit",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
+    year: "numeric"
   });
 }
 

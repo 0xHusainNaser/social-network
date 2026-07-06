@@ -47,7 +47,7 @@
 ========================= */
 .group-post-userInfo {
   display: grid;
-  grid-template-columns: 50px 1fr auto auto;
+  grid-template-columns: 50px 1fr auto;
   align-items: center;
   gap: 12px;
 
@@ -105,6 +105,11 @@
   opacity: 0.9;
 }
 
+.group-post-userInfo .post-menu-btn {
+  width: 25px;
+  height: 25px;
+}
+
 /* =========================
    POST BODY
 ========================= */
@@ -145,7 +150,7 @@
   }
 
   .group-post-userInfo {
-    grid-template-columns: 45px 1fr auto auto;
+    grid-template-columns: 45px 1fr auto;
     gap: 10px;
   }
 

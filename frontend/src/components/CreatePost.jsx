@@ -6,7 +6,7 @@ import { enrichPosts } from '../utils/helpers'
 import { ImageFromBytes } from './ImageFromBytes'
 import { API, FormAPI } from '../api/general'
 import { createPortal } from 'react-dom'
-import { X, Search } from 'lucide-react'
+import { X, Search, ImageUp  } from 'lucide-react'
 
 export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
   const [image, setImage] = useState(null)
@@ -229,7 +229,8 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
               </button>
             )}
             <label htmlFor="imgUp" className="upload-icon">
-              <img loading="lazy" src={imgUp} alt="upload" />
+              {/* <img loading="lazy" src={imgUp} alt="upload" /> */}
+              <ImageUp className="icon-img"/>
             </label>
             <input
               type="file"

@@ -3,11 +3,12 @@ import ProfilePosts from "../components/ProfilePosts";
 import ProfileGroups from "../components/ProfileGroups";
 import ProfileFollows from "../components/ProfileFollows";
 import ProfileDetails from "../components/ProfileDetails";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { API } from "../api/general";
 import { GetUserPrivacy } from "../utils/helpers";
 import ProfileAboutme from "../components/ProfileAboutme";
 import BlockedUsers from "../components/BlockedUsers";
+import "../components/css/profile.css";
 
 const Profile = ({ me, setUser }) => {
   const [myId, setMyId] = useState();
@@ -15,10 +16,12 @@ const Profile = ({ me, setUser }) => {
   const [tab, setTab] = useState("");
   const [userPr, setUserPr] = useState(null);
   const [followings, setFollowings] = useState([]);
-
+  const [details, setDetails] = useState({});
   useEffect(() => {
     const asyncEffect = async () => {
-      const userId = (await API("/profile", "PUT")).Profile.ID;
+      const data = (await API("/profile", "PUT")).Profile;
+      setDetails(data)
+      const userId = data.ID
       const userPrivacy = await GetUserPrivacy(id);
       setUserPr(userPrivacy);
       setMyId(userId);
@@ -45,14 +48,12 @@ const Profile = ({ me, setUser }) => {
             <ProfileFollows />
           </div>
         );
-        break;
       case "aboutMe":
         return (
           <div>
-            <ProfileAboutme userId={id} me={me} />
+            <ProfileAboutme details={details} />
           </div>
         );
-        break;
       case "blocks":
         return (
           <div>
@@ -67,24 +68,36 @@ const Profile = ({ me, setUser }) => {
   return (
     <>
       <div className="profile-container">
-        <div className="profile-left">
-          <ProfileDetails id={id} me={me} setUser={setUser} />
+        <div className="profile-shell">
+          <ProfileDetails id={id} me={me} setUser={setUser} details={details} setDetails={setDetails} />
+          {(userPr === 0 ||
+            id === myId ||
+            id === 0 ||
+            followings.includes(id)) && (
+            <div className="profile-content">
+              <div className="profile-tabs" role="tablist" aria-label="Profile sections">
+                {(!id || id === myId) && (
+                  <button
+                    className={tab === "activities" ? "active" : ""}
+                    onClick={() => setTab("activities")}
+                    type="button"
+                  >
+                    Activities
+                  </button>
+                   <button onClick={() => setTab("blocks")}>Blocks</button>
+                )}
+                <button
+                  className={tab === "aboutMe" ? "active" : ""}
+                  onClick={() => setTab("aboutMe")}
+                  type="button"
+                >
+                  About me
+                </button>
+              </div>
+              <div className="profile-tab-panel">{currentTab()}</div>
+            </div>
+          )}
         </div>
-        {(userPr === 0 ||
-          id === myId ||
-          id === 0 ||
-          followings.includes(id)) && (
-          <div className="profile-right">
-            {(!id || id === myId) && (
-              <>
-                <button onClick={() => setTab("activities")}>Activities</button>
-                <button onClick={() => setTab("blocks")}>Blocks</button>
-              </>
-            )}
-            <button onClick={() => setTab("aboutMe")}>About me</button>
-            <div>{currentTab()}</div>
-          </div>
-        )}
       </div>
     </>
   );

@@ -72,7 +72,7 @@ func getPostComments(w http.ResponseWriter, postId, userId int) {
 
 func getCommentReactions(comments []global.Comment) []global.Comment {
 	for i := range comments {
-		reactions, _ := queries.GetCommentReactions(comments[i].ID)
+		reactions, _ := queries.GetCommentReactions(comments[i].ID, 0)
 		comments[i].Reactions = reactions
 	}
 	return comments

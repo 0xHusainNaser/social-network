@@ -31,66 +31,38 @@
   display: grid;
   grid-template-columns: 50px 1fr auto;
   align-items: center;
-  gap: 12px;
   margin-bottom: 14px;
+  gap: 12px;
+}
+.post-userInfo a{
+  display: flex;
 }
 
 .post-middle {
   display: flex;
-  flex-direction: row;
-  gap: 5px;
+  height: 100%;
+  align-items: center;
+  gap: 6px;
+}
+
+.post-username,
+.post-date {
+  margin: 0;
+  line-height: 1;
 }
 
 .post-username {
-  margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: #fff;
 }
 
 .post-date {
-  margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: #9b9b9b;
 }
 
-/* .post-userInfo button {
-  width: 38px;
-  height: 38px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 0, 0, 0.08);
-  cursor: pointer;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  transition: 0.2s ease;
-} */
-
-/* .post-userInfo button img {
-  width: 18px;
-  height: 18px;
-
-  filter: invert(18%) sepia(96%) saturate(7425%) hue-rotate(356deg)
-    brightness(92%) contrast(119%);
-
-  transition: 0.2s ease;
-} */
-
-/* .post-userInfo button:hover {
-  background: rgba(255, 0, 0, 0.16);
-  transform: scale(1.06);
-}
-
-.post-userInfo button:hover img {
-  transform: scale(1.08);
-}
-
-.post-userInfo button:active {
-  transform: scale(0.94);
-} */
 
 /* body text */
 .post-body {
@@ -158,47 +130,77 @@
 .reactions {
   display: flex;
   align-items: center;
-  justify-content: end;
+  justify-content: flex-end;
   gap: 10px;
 }
-.reaction-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.reaction-btn svg {
+  position: relative;
+  top: 1px;
+}
+
+.reaction-btn {
+  --accent: #f3f4f6;
+  --accent-bg: #2b2d31;
+  --accent-border: #3b3d43;
+  --icon-stroke: #fff;
+  --icon-fill: none;
+  --icon-stroke-width: 2;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 
   padding: 6px 10px;
   border-radius: 10px;
 
-  color: #fff;
-  font-size: 13px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 1;
 
   cursor: pointer;
+  transition: all 0.2s ease;
+}
 
-  transition: 0.2s ease;
-}
 .reaction-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-1px);
+  background: #34363c;
 }
+
 .reaction-btn:active {
   transform: scale(0.95);
 }
-.reaction-img {
-  width: 18px;
-  height: 18px;
 
-  opacity: 0.9;
-  transition: 0.2s ease;
-}
 .reaction-btn:first-child:hover {
-  border-color: rgba(0, 140, 255, 0.4);
+  border-color: rgba(29, 155, 240, 0.4);
 }
 
 .reaction-btn:last-child:hover {
-  border-color: rgba(255, 80, 80, 0.4);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.reaction-btn.liked {
+  --accent: #1d9bf0;
+  --accent-bg: #102a3a;
+  --accent-border: rgba(29, 155, 240, 0.4);
+  --icon-stroke: #102a3a;
+  --icon-fill: #1d9bf0;
+  --icon-stroke-width: 1;
+}
+
+.reaction-btn.disliked {
+  --accent: #ef4444;
+  --accent-bg: #2b1b1d;
+  --accent-border: rgba(239, 68, 68, 0.4);
+  --icon-stroke: #2b1b1d;
+  --icon-fill: #ef4444;
+  --icon-stroke-width: 1;
+}
+.reaction-btn:hover.disliked,.reaction-btn:hover.liked {
+  --icon-stroke: #34363c;
 }
 
 .post-menu-wrapper {
@@ -262,6 +264,13 @@
   animation: menuFade 0.16s ease;
 }
 
+.post-menu-portal {
+  position: fixed;
+  right: auto;
+  max-width: calc(100vw - 16px);
+  z-index: 1000;
+}
+
 .menu-item {
   width: 100%;
 
@@ -302,19 +311,18 @@
   object-fit: contain;
 }
 
-.menu-img.delete {
-  filter: invert(18%) sepia(96%) saturate(7425%) hue-rotate(356deg)
-    brightness(92%) contrast(119%);
-
-  transition: 0.2s ease;
-}
-
 .menu-item.delete {
   color: #ff6b6b;
 }
 
 .menu-item.delete:hover {
   background: rgba(255, 80, 80, 0.12);
+}
+.menu-item:hover .menu-img.delete {
+  fill: #ef4444;
+}
+.menu-item:hover .menu-img.report {
+  fill: #ffffff;
 }
 
 @keyframes menuFade {
@@ -328,4 +336,3 @@
     transform: translateY(0) scale(1);
   }
 }
-

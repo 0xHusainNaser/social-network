@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { SendReport } from "../utils/reports/funcs";
+import { createPortal } from 'react-dom'
+
 
 const AddReport = ({ objectId, objectType, onCancel }) => {
   const [content, setContent] = useState("");
 
-  return (
+  return createPortal(
     <div className="modal-overlay">
       <div className="confirm-box">
         <h3>Submit Your Report</h3>
@@ -29,7 +31,7 @@ const AddReport = ({ objectId, objectType, onCancel }) => {
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.getElementById('modal-root')
   );
 };
 
