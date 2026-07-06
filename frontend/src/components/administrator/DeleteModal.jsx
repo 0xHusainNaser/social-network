@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import "./css/DeleteModal.css";
 import { useEffect, useState } from "react";
 import { GetReport } from "../../utils/reports/funcs";
+import { API } from "../../api/general";
 
 export default function DeleteModal({
   open,
@@ -43,6 +44,8 @@ export default function DeleteModal({
       setter(allObjs.filter((post) => post.ID !== objId));
       onCancel();
     } catch (err) {
+      console.log(err);
+      
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
