@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { API } from "../api/general";
 import { useNavigate, useLocation } from "react-router-dom";
 
-const DmsUsersList = () => {
+const DmsUsersList = ({ open, setOpen }) => {
   const [username, setUsername] = useState("");
   const [users, setUsers] = useState(null);
   const navigate = useNavigate();
@@ -78,11 +78,12 @@ const DmsUsersList = () => {
   };
 
   return (
-    <div className="dm-UsersList">
+    <div className={`dm-UsersList ${open ? "open" : ""}`}>
       <input type="text" value={username} onChange={handleChange} />
       {filteredUsers.map((user) => (
         <div
-          onClick={() => navigate(`/dms/${user.id}`)}
+          onClick={() => {navigate(`/dms/${user.id}`); setOpen(true);}}
+
           key={user.id}
           id={location.pathname === `/dms/${user.id}` ? "active-dm-user" : ""}
         >

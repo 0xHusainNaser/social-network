@@ -235,7 +235,7 @@ export const enrichComment = async (comment) => {
 };
 
 export const LimitLength = (text, length) => {
-  if (length < 4) return;
+  if (length < 4 || !text) return;
   return text.length > length ? text.slice(0, length - 3) + "..." : text;
 };
 

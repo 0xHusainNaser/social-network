@@ -59,3 +59,5 @@ func deleteCommentsImage(comments []global.Comment) error {
 	}
 	return nil
 }
+
+

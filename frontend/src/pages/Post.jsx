@@ -11,7 +11,7 @@ import commentIcon from "../assets/icons/comment.svg";
 import AddComments from "../components/AddComments";
 import "./css/post.css";
 import AddReport from "../components/AddReport";
-const Post = () => {
+const Post = ({user}) => {
   const id = Number(useParams().id) || useNavigate()("/error");
   const [post, setPost] = useState({});
   const [comments, setComments] = useState([]);
@@ -72,7 +72,9 @@ const Post = () => {
         </div>
       </div>
       <div className="comment-section">
-        <Comments
+        <Comments 
+          user={user}
+          posterId={post.UserID}
           postId={post.ID}
           comments={comments}
           setComments={setComments}

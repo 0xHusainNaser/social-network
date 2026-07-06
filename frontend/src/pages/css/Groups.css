@@ -2,6 +2,62 @@
     display: flex;
     width: 90%;
     height: 100%;
-    overflow-x: scroll;
+    /* overflow-x: scroll; */
     gap: 10px;
+    margin-left: 20px;
+}
+
+.create-group-btn {
+    position: fixed;
+    bottom: 45px;
+    right: 45px;
+
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+
+    background-color: #7c5cff;
+    color: white;
+    border: none;
+
+    font-size: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+    transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1),
+                transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.create-group-btn:hover {
+    background-color: #6b4cff;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+    transform: scale(1.05);
+}
+p.title {
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    margin-left: 25px;
+    position: relative;
+    align-self: flex-start;
+}
+
+.title {
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.explore-title {
+  margin: 20px 0 8px 190px;
+}
+
+.my-groups-title {
+  margin: 35px 0 8px 190px;
 }

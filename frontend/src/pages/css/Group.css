@@ -177,6 +177,9 @@
     flex-shrink: 0;
     padding: 14px 16px;
   }
+  .group-content {
+    padding: 18px;
+  }
 
 }
 

@@ -5,6 +5,16 @@ import { LimitLength } from "../utils/helpers";
 import { API } from "../api/general";
 import ConfirmModal from "./ConfirmModal";
 
+const backgrounds = [
+  "linear-gradient(135deg, #2b225f, #7c5cff)",
+  "linear-gradient(135deg, #1f2937, #3b82f6)",
+  "linear-gradient(135deg, #312e81, #9333ea)",
+  "linear-gradient(135deg, #0f172a, #2563eb)",
+  "linear-gradient(135deg, #3b0764, #a855f7)",
+  "linear-gradient(135deg, #1e1b4b, #6366f1)",
+  "linear-gradient(135deg, #111827, #4f46e5)",
+  "linear-gradient(135deg, #18181b, #7c3aed)",
+];
 const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
   const navigate = useNavigate();
   const [deleteModal, setDeleteModal] = useState({ open: false });
@@ -15,6 +25,10 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
   const showDeleteModal = () => setDeleteModal({ open: true });
   const hideDeleteModal = () => setDeleteModal({ open: false });
   const groupId = data?.groupId ?? data?.id;
+
+  const bgIndex = groupId
+    ? Number(groupId) % backgrounds.length
+    : Math.floor(Math.random() * backgrounds.length);
 
   const getGroupNotifications = async () => {
     const notifications = (await API("/notifications", "PUT", { groupId }))
@@ -77,7 +91,13 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
     setNotificationId("");
   };
   return (
-    <div className="card">
+    <div
+      className="card"
+      style={{
+        background: backgrounds[bgIndex],
+      }}
+      onClick={onClick}
+    >
       <div className="card-details">
         <p className="text-title">{LimitLength(data.title, 10)}</p>
         <p className="text-body">
@@ -86,6 +106,7 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
             : LimitLength(data.desc, 40)}
         </p>
       </div>
+
       <button
         className="card-button"
         onClick={() => {
@@ -95,7 +116,7 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
         }}
       >
         {mine
-          ? "More Info"
+          ? "View Group"
           : isInvited
             ? "Accept Invite"
             : isRequested

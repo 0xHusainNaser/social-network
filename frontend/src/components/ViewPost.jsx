@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
@@ -20,7 +26,7 @@ import "./css/ViewPost.css";
 // ICONS
 import dots from "../assets/icons/dots.svg";
 import defaultPfp from "../assets/images/default_pfp.jpg";
-import { Trash, Flag, ShieldX } from 'lucide-react';
+import { Trash, Flag, ShieldX } from "lucide-react";
 
 import DeleteModal from "./administrator/DeleteModal";
 
@@ -31,7 +37,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   const [menuPosition, setMenuPosition] = useState(null);
   const activeMenuButtonRef = useRef(null);
   const menuRef = useRef(null);
-  const [pager, setPager] = useState({ trigger: false, steps: -2 });
+  const [pager, setPager] = useState({ trigger: false, steps: -5 });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
     id: null,
@@ -55,7 +61,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     console.log("TARGET", targetId);
     const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
     console.log(res);
-    
+
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
   };
@@ -108,14 +114,18 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     const gap = 6;
     const viewportPadding = 8;
 
-    const maxLeft = Math.max(viewportPadding, window.innerWidth - menuWidth - viewportPadding);
+    const maxLeft = Math.max(
+      viewportPadding,
+      window.innerWidth - menuWidth - viewportPadding,
+    );
     const left = Math.max(
       viewportPadding,
       Math.min(maxLeft, buttonRect.right - menuWidth),
     );
     const preferredTop = buttonRect.bottom + gap;
     const top =
-      menuHeight && preferredTop + menuHeight > window.innerHeight - viewportPadding
+      menuHeight &&
+      preferredTop + menuHeight > window.innerHeight - viewportPadding
         ? Math.max(viewportPadding, buttonRect.top - menuHeight - gap)
         : preferredTop;
 
@@ -164,7 +174,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     <>
       <div className="posts-containers">
         {posts.length === 0
-          ? Array.from({ length: 2 }, (_, i) => <PostSkeleton key={i} />)
+          ? Array.from({ length: 5 }, (_, i) => <PostSkeleton key={i} />)
           : posts?.map((post) => (
               <div
                 key={post.ID}
@@ -189,7 +199,10 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                     <p className="post-username">
                       @{post?.user?.Profile?.Username}
                     </p>
-                    <p className="post-date"> • {formatTimeAgo(post.CreatedAt)}</p>
+                    <p className="post-date">
+                      {" "}
+                      • {formatTimeAgo(post.CreatedAt)}
+                    </p>
                   </div>
                   <div className="post-menu-wrapper">
                     <button
@@ -207,7 +220,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                     >
                       <img src={dots} alt="Menu" />
                     </button>
-
+{/* 
                     {openMenu === post.ID && (
                       <div className="post-menu">
                         {user && post?.user?.Profile?.ID === user.ID && (
@@ -219,11 +232,9 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                               e.stopPropagation();
                             }}
                           >
-                            <img
+                            <Trash
                               className="menu-img delete"
-                              loading="lazy"
-                              src={deleteIcon}
-                              alt="Delete Post"
+                              color="#EF4444"
                             />
                             Delete
                           </button>
@@ -247,17 +258,8 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                           </svg>
                           Report
                         </button>
-                        {user.Role !== "user" && (
-                          <button
-                            onClick={() =>
-                              setAdminModal({ open: true, id: post.ID })
-                            }
-                          >
-                            Admin Delete
-                          </button>
-                        )}
                       </div>
-                    )}
+                    )} */}
                   </div>
                 </div>
                 <pre className="post-body">{post.Body}</pre>
@@ -290,7 +292,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
           <DeleteModal
             open={adminModel.open}
             setter={setPosts}
-            allObjs = {posts}
+            allObjs={posts}
             onCancel={() => setAdminModal({ open: false, id: null })}
             objType={"posts"}
             objId={adminModel.id}
@@ -322,20 +324,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                 Delete
               </button>
             )}
-            {/* NEED BACKEND FIX: NOW ONLY POST OWNER CAN DELETE POST, BUT ADMINS AND OWNERS SHOULD BE ABLE TO DELETE POSTS */}
-            {/* {user && (user.Role === "owner" || user.Role === "admin") && (
-              <button
-                className="menu-item delete"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  showDeleteModal(activePost.ID);
-                  closeMenu();
-                }}
-              >
-                <ShieldX className="menu-img delete" color="#EF4444" />
-                Remove Post
-              </button>
-            )} */}
 
             <button
               className="menu-item report"
@@ -348,6 +336,16 @@ export const ViewPost = ({ user, posts, setPosts }) => {
               <Flag className="menu-img report" />
               Report
             </button>
+            {user.Role !== "user" && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAdminModal({ open: true, id: activePost.ID });
+                }}
+              >
+                Admin Delete
+              </button>
+            )}
           </div>,
           document.body,
         )}
