@@ -2,7 +2,6 @@ package queries
 
 import (
 	"database/sql"
-	"log"
 	"social-network/pkg/global"
 )
 
