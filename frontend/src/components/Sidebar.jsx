@@ -201,7 +201,7 @@ export const Sidebar = ({ user, setUser }) => {
           </div>
         </div>
       )}
-      <WSocket />
+      <WSocket setUnreadCount={setUnreadCount} />
     </aside>
   )
 }
