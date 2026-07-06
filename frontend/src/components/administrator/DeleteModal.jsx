@@ -1,12 +1,22 @@
-import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import "./css/DeleteModal.css";
+import { useEffect, useState } from "react";
 import { GetReport } from "../../utils/reports/funcs";
-import { API } from "../../api/general";
 
-const DeleteModal = ({ open, setter, allObjs, onCancel, objType, objId }) => {
+export default function DeleteModal({
+  open,
+  setter,
+  allObjs,
+  onCancel,
+  objType,
+  objId,
+}) {
   const [reports, setReports] = useState(null);
   const [selectedReport, setSelectedReport] = useState("");
   const [reason, setReason] = useState("");
-  if (!open) return null;
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await GetReport(objType, objId);
@@ -16,8 +26,14 @@ const DeleteModal = ({ open, setter, allObjs, onCancel, objType, objId }) => {
   }, []);
 
   const deletePost = async () => {
-    console.log("rID:", selectedReport, ", pID:", objId, ", reason:", reason);
+    setError("");
 
+    if (!selectedReport && !reason.trim()) {
+      setError("Please select a report or provide a reason before deleting.");
+      return;
+    }
+
+    setLoading(true);
     try {
       await API("/admin/posts", "DELETE", {
         reportId: Number(selectedReport),
@@ -25,45 +41,64 @@ const DeleteModal = ({ open, setter, allObjs, onCancel, objType, objId }) => {
         reason,
       });
       setter(allObjs.filter((post) => post.ID !== objId));
-    } catch (error) {}
+      onCancel();
+    } catch (err) {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  return (
-    <>
-      <div>
-        <div>
-          <h3>Delete Post</h3>
-          <p>Give a reason to delete</p>
-          <div>
+  if (!open) return null;
+
+  return createPortal(
+    <div className="modal-overlay">
+      <div className="delete-modal-box">
+        <h3>Delete Post</h3>
+        <p>Give a reason to delete</p>
+
+        <div className="delete-form">
+          <div className="form-group">
             <p>Reports</p>
             <select
               value={selectedReport}
               onChange={(e) => setSelectedReport(e.target.value)}
+              disabled={!reports || reports.length === 0}
             >
               <option value="" disabled hidden>
-                Select a report
+                {reports ? "Select a report" : "There's no reports"}
               </option>
-              {reports &&
-                reports.map((report) => (
-                  <option key={report.reportId} value={report.reportId}>
-                    {report.content}
-                  </option>
-                ))}
+
+              {reports?.map((report) => (
+                <option key={report.reportId} value={report.reportId}>
+                  {report.content}
+                </option>
+              ))}
             </select>
           </div>
-          <div>
+
+          <div className="form-group">
             <p>Reason</p>
             <textarea
+              placeholder="Write a reason (optional if report selected)"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-            ></textarea>
+            />
           </div>
         </div>
-        <button onClick={onCancel}>Cancel</button>
-        <button onClick={deletePost}>Delete</button>
-      </div>
-    </>
-  );
-};
 
-export default DeleteModal;
+        {error && <p className="delete-error">{error}</p>}
+
+        <div className="delete-actions">
+          <button onClick={onCancel} disabled={loading}>
+            Cancel
+          </button>
+          <button onClick={deletePost} disabled={loading}>
+            {loading ? "Please wait..." : "Delete"}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.getElementById("modal-root"),
+  );
+}

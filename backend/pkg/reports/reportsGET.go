@@ -1,6 +1,7 @@
 package reports
 
 import (
+	"log"
 	"net/http"
 	"slices"
 	"social-network/pkg/auth"
@@ -47,7 +48,7 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-
+	log.Println("ObjType:",request.ObjectType,",ObjID:",request.ObjectID)
 	session, _ := middleware.AuthMW(r)
 
 	if !middleware.IsModerator(session.UserID) {
@@ -55,7 +56,7 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if request.ID == 0 {
+	if request.ID == 0 && request.ObjectID == 0 && request.ObjectType == "" {
 		var err error
 		var reports []global.Report
 		if middleware.IsAdmin(session.UserID) {
@@ -69,7 +70,7 @@ func HandlerReportsGet(w http.ResponseWriter, r *http.Request) {
 		}
 		responses.SuccussFetch(w, reports, path)
 		return
-	} else if request.ObjectID != 0 && request.ObjectType != "" {
+	} else if request.ObjectID != 0 && request.ObjectType != "" && request.ID == 0 {
 		var err error
 		var reports []global.Report
 		if middleware.IsAdmin(session.UserID) {
