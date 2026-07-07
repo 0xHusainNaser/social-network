@@ -52,7 +52,14 @@ const GroupsRibbon = ({ title, groups, getKey , mine }) => {
 </p>
 
       <div className="groups-ribbon-wrapper">
-        {canScrollLeft && (
+        { groups.length<=1 &&
+          <div className="groups-ribbon">
+          {groups.map((group) => (
+            <GroupCard data={group} key={getKey(group)} mine={mine} />
+          ))}
+        </div>
+}
+        {canScrollLeft && groups.length>1 && (
           <button
             className="ribbon-arrow ribbon-arrow-left"
             onClick={() => scroll("left")}

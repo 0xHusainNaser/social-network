@@ -99,9 +99,11 @@
 .groups-ribbon-wrapper {
   position: relative;
   flex: 1;
+  align-self: baseline;
 
+max-height: max-content;
   width: calc(100vw - 390px);
-  max-width: 1250px;
+  max-width: 80%;
 
   margin-bottom: 70px;
   overflow: hidden;
@@ -137,7 +139,7 @@
 /* Arrows */
 .ribbon-arrow {
   position: absolute;
-  top: 42%;
+  top: 50%;
   transform: translateY(-50%);
 
   width: 52px;
@@ -174,7 +176,7 @@
 }
 
 .ribbon-arrow-right {
-  right: 80px;
+  right: 0px;
 }
 
 /* ========================= */
