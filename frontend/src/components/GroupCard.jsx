@@ -96,7 +96,12 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
       style={{
         background: backgrounds[bgIndex],
       }}
-      onClick={onClick}
+      onClick={() => {
+        if (mine) {
+          navigate(`/group/${data.id}`);
+        } else {
+          onClick();
+        }}}
     >
       <div className="card-details">
         <p className="text-title">{LimitLength(data.title, 10)}</p>

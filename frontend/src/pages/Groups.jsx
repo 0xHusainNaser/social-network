@@ -121,9 +121,6 @@ const Groups = () => {
   return (
     <>
       <div>Groups</div>
-
-      
-
       <button
   type="button"
   className="create-group-btn"

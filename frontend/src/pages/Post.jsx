@@ -11,6 +11,7 @@ import commentIcon from "../assets/icons/comment.svg";
 import AddComments from "../components/AddComments";
 import "./css/post.css";
 import AddReport from "../components/AddReport";
+import { Flag } from "lucide-react";
 const Post = ({user}) => {
   const id = Number(useParams().id) || useNavigate()("/error");
   const [post, setPost] = useState({});
@@ -55,15 +56,19 @@ const Post = ({user}) => {
               <p className="post-username">{post?.user?.Profile?.Username}</p>
               <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
             </div>
-          </div>
-          <button
+             <button
+             className="post-report-btn"
+
             onClick={(e) => {
               e.stopPropagation();
               setShowReportModal({ open: true, id: post.ID });
             }}
           >
+            <Flag className="menu-img report" />
             Report
           </button>
+          </div>
+  
           <pre className="post-body">{post.Body}</pre>
           {post.image && <ImageFromBytes bytes={post.image} cName="full-post-image" />}
         </div>
@@ -86,13 +91,13 @@ const Post = ({user}) => {
           setComments={setComments}
         />
       </div>
-      {showReportModel.open && (
-        <AddReport
-          objectId={showReportModel.id}
-          objectType={"posts"}
-          onCancel={() => setShowReportModal(false, null)}
-        />
-      )}
+   {showReportModel.open && (
+  <AddReport
+    objectId={showReportModel.id}
+    objectType="posts"
+    onCancel={() => setShowReportModal({ open: false, id: null })}
+  />
+)}
     </div>
   );
 };

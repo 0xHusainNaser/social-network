@@ -325,6 +325,19 @@
 .menu-item:hover .menu-img.report {
   fill: #ffffff;
 }
+.menu-item.admin-delete {
+  color: #870000;
+}
+
+.menu-item.admin-delete:hover {
+  background: rgba(255, 80, 80, 0.12);
+}
+.menu-item:hover .menu-img.delete {
+  fill: #650000;
+}
+.menu-item:hover .menu-img.admin-delete {
+  fill: #650000;
+}
 
 @keyframes menuFade {
   from {

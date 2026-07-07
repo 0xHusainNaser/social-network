@@ -34,3 +34,22 @@
   justify-content: space-between;
   align-items: center;
 }
+.post-report-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #f3f4f6;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.post-report-btn:hover .menu-img.report {
+  fill: #ffffff;
+}

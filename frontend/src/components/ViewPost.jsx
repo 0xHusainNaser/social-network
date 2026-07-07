@@ -338,13 +338,17 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             </button>
             {user.Role !== "user" && (
               <button
+                 className="menu-item admin-delete"
+
                 onClick={(e) => {
                   e.stopPropagation();
                   setAdminModal({ open: true, id: activePost.ID });
                 }}
               >
+                 <Trash className="menu-img delete" color="#870000" />
                 Admin Delete
               </button>
+            
             )}
           </div>,
           document.body,

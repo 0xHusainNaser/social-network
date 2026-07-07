@@ -303,3 +303,243 @@
 .image-box button:active {
   transform: scale(0.95);
 }
+
+
+.userPickerPopup {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+
+  background: #14161a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+
+  padding: 20px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+
+  animation: popIn 0.18s ease-out;
+}
+
+.userPicker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 14px;
+}
+
+.userPicker-header h3 {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.close-btn {
+  width: 28px;
+  height: 28px;
+
+  border-radius: 8px;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #e4e4e7;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.close-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.search-box {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  margin-bottom: 14px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+
+  width: 16px;
+  height: 16px;
+
+  color: #71717a;
+}
+
+.search-box input {
+  width: 100%;
+
+  background: #1a1d21;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+
+  padding: 12px 12px 12px 38px;
+
+  color: #e4e4e7;
+  font-size: 14px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition: border-color 0.2s ease;
+}
+
+.search-box input::placeholder {
+  color: #71717a;
+}
+
+.search-box input:focus {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.user-suggested-list {
+  max-height: 260px;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-bottom: 18px;
+  padding-right: 4px;
+}
+
+.user-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 10px 12px;
+
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  color: #e4e4e7;
+  font-size: 14px;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.user-picker-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.user-picker-row.selected {
+  background: #1a1c209c;
+  border-color: #ffffff14;
+  color: #ffffff;
+}
+
+.check-icon {
+  color: #691358;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invite-empty {
+  padding: 14px;
+
+  color: #a1a1aa;
+  font-size: 14px;
+  text-align: center;
+}
+
+.userPickerPopup > button:last-child {
+  display: block;
+  margin-left: auto;
+
+  background: #5c0e6b;
+  border: none;
+  color: white;
+
+  padding: 8px 14px;
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.userPickerPopup > button:last-child:hover {
+  background: #430739;
+  transform: translateY(-1px);
+}
+.user-tag{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  background: #1a1c209c;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+
+  padding: 4px 10px;
+
+  color: #e4e4e7;
+  font-size: 14px;
+}
+.user-tag-remove {
+  position: relative;
+  top: -1px;
+ 
+
+  width: 20px;
+  height: 20px;
+
+  border-radius: 50%;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #e4e4e7;
+
+  font-size: 15px;
+  line-height: 1;
+  margin-left: 5px;
+
+  /* display: flex; */
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.user-tag-remove:hover {
+  background: rgb(156, 5, 5);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

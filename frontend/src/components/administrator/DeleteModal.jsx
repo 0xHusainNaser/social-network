@@ -17,7 +17,6 @@ export default function DeleteModal({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await GetReport(objType, objId);
@@ -26,9 +25,9 @@ export default function DeleteModal({
     asyncEffect();
   }, []);
 
-  const deletePost = async () => {
+  const deletePC = async () => {
     setError("");
-
+    const route = objType === "posts" ? "/admin/posts" : "/admin/comments";
     if (!selectedReport && !reason.trim()) {
       setError("Please select a report or provide a reason before deleting.");
       return;
@@ -36,9 +35,9 @@ export default function DeleteModal({
 
     setLoading(true);
     try {
-      await API("/admin/posts", "DELETE", {
+      await API(route, "DELETE", {
         reportId: Number(selectedReport),
-        postId: objId,
+        [objType === "posts" ? "postId" : "commentId"]: objId,
         reason,
       });
       setter(allObjs.filter((post) => post.ID !== objId));
@@ -57,7 +56,7 @@ export default function DeleteModal({
   return createPortal(
     <div className="modal-overlay">
       <div className="delete-modal-box">
-        <h3>Delete Post</h3>
+        <h3>{objType === "posts" ? "Delete Post" : "Delete Comment"}</h3>
         <p>Give a reason to delete</p>
 
         <div className="delete-form">
@@ -96,7 +95,7 @@ export default function DeleteModal({
           <button onClick={onCancel} disabled={loading}>
             Cancel
           </button>
-          <button onClick={deletePost} disabled={loading}>
+          <button onClick={deletePC} disabled={loading}>
             {loading ? "Please wait..." : "Delete"}
           </button>
         </div>
