@@ -7,9 +7,9 @@ const Admin = () => {
   return (
     <>
       <div>Admin</div>
-      {/* <Dashboard /> */}
+      <Dashboard />
       {/* <ControlUsers /> */}
-      <ShowReports />
+      {/* <ShowReports /> */}
     </>
   );
 };
