@@ -169,7 +169,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
           <select
             className="privacy-select"
             onChange={handleInputsChange}
-            defaultValue="public"
+            value={data.privacy}
             name="privacy"
           >
             <option value="public">Public</option>
