@@ -13,5 +13,5 @@ export const ImageFromBytes = ({ bytes, cName, alt = "Post Image", onLoad=()=>{}
   }, [bytes]);
 
   if (!imageUrl) return null;
-  return <img onClick={(e) => e.stopPropagation()} loading="lazy" className={cName} src={imageUrl} onLoad={onload}/>;
+  return <img onClick={(e) => e.stopPropagation()} loading="lazy" className={cName} src={imageUrl} onLoad={onLoad}/>;
 };

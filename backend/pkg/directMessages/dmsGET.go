@@ -18,12 +18,16 @@ import (
 // to get a private chat
 //
 //	{
-//		"userId":1 // the one u messaging
+//		"userId":1 		// the one u messaging
+//		"targetId":32,
+//		"steps":2
 //	}
 func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		MessageID int `json:"messageId"`
 		UserID    int `json:"userId"`
+		TargetID  int `json:"targetId"`
+		Steps     int `json:"steps"`
 	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
@@ -58,7 +62,11 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 
 		responses.SuccussFetch(w, prepareResponse(messageFetch), path)
 	} else if request.UserID != 0 && request.UserID != session.UserID {
-		chatsFetch, err := queries.GetDirectChat(session.UserID, request.UserID)
+		if request.Steps == 0 {
+			responses.InvalidRequest(w, path)
+			return
+		}
+		chatsFetch, err := queries.GetDirectChat(session.UserID, request.UserID, request.TargetID, request.Steps)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return

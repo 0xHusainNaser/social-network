@@ -6,6 +6,7 @@ import (
 	"social-network/pkg/db/queries"
 	"social-network/pkg/global"
 	"social-network/pkg/responses"
+	"strings"
 )
 
 /*
@@ -47,7 +48,7 @@ func IntraRegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := queries.InsertNewUser(user.Username, pendingUser.FirstName, pendingUser.LastName, pendingUser.DateOfBirth, pendingUser.Gender, pendingUser.Email, pendingUser.Password, pendingUser.Nickname, pendingUser.Bio, pendingUser.Privacy); err != nil {
+	if err := queries.InsertNewUser(strings.ToLower(user.Username), pendingUser.FirstName, pendingUser.LastName, pendingUser.DateOfBirth, pendingUser.Gender, pendingUser.Email, pendingUser.Password, pendingUser.Nickname, pendingUser.Bio, pendingUser.Privacy); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}

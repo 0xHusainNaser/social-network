@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { API } from "../api/general";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -8,11 +8,15 @@ const DmsUsersList = ({ open, setOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [msg, setMsg] = useState([]);
+  const myUsername = useRef("")
+  const [reloader, setReloader] = useState(false)
+
 
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/follows")).Follows;
       setUsers(data);
+      myUsername.current = (await API("/profile")).Profile.Username
     };
     asyncEffect();
   }, []);
@@ -36,6 +40,7 @@ const DmsUsersList = ({ open, setOpen }) => {
             const response = (
               await API("/dms", "PUT", {
                 userId: Number(id),
+                steps:-1
               })
             ).DirectMessages;
 
@@ -44,7 +49,7 @@ const DmsUsersList = ({ open, setOpen }) => {
             return {
               id: Number(id),
               username,
-              body: lastMessage?.body || "No messages yet",
+              body: `${myUsername.current == lastMessage.sender.username? "You" :  lastMessage.sender.username}: ${lastMessage?.body}` || "No messages yet",
               createdAt: lastMessage?.createdAt || new Date().toISOString(),
             };
           } catch (error) {
@@ -61,7 +66,7 @@ const DmsUsersList = ({ open, setOpen }) => {
     };
 
     asyncEffect();
-  }, [users]);
+  }, [users, reloader]);
 
   const filteredUsers = msg
     ? msg
@@ -82,7 +87,7 @@ const DmsUsersList = ({ open, setOpen }) => {
       <input type="text" value={username} onChange={handleChange} />
       {filteredUsers.map((user) => (
         <div
-          onClick={() => {navigate(`/dms/${user.id}`); setOpen(true);}}
+          onClick={() => {navigate(`/dms/${user.id}`); setOpen(true); setReloader(!reloader);}}
 
           key={user.id}
           id={location.pathname === `/dms/${user.id}` ? "active-dm-user" : ""}

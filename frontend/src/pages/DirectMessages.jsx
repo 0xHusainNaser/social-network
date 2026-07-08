@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { GlobalContext } from "../components/GlobalContext";
 import imgUp from "../assets/icons/img-upload2.svg";
 import { API, FormAPI } from "../api/general";
@@ -11,6 +11,19 @@ import DmsUsersList from "../components/DmsUsersList";
 import defaultPfp from '../assets/images/default_pfp.jpg'
 
 import {X} from 'lucide-react';
+import Loading from "../components/Loading";
+
+const MessagesPerBatch = 10;
+
+const scrollToElement = (id, timeout = 0) => {
+  const div = document.getElementById(id);
+  console.log("SCROLL ELEMENT", div, id);
+
+  if (!div) return;
+  setTimeout(() => {
+    div.scrollIntoView();
+  }, timeout);
+};
 
 
 const enrichMessages = async (messages, setMessage) => {
@@ -31,12 +44,12 @@ const enrichLiveMessages = async (currentChat, setCurrentChat) => {
   setCurrentChat((prev) => ({ ...prev, messages: enriched }));
 };
 
-const scrollBottom = () => {
+const scrollBottom = (timeout=20) => {
   const div = document.getElementById("messages");
   if (!div) return;
   setTimeout(() => {
     div.scrollTop = div.scrollHeight;
-  }, 20);
+  }, timeout);
 };
 
 const deleteMsg = async (message) => {
@@ -50,6 +63,7 @@ const DirectMessages = ({ user }) => {
   const { currentChat, setCurrentChat } = useContext(GlobalContext);
   const [messages, setMessages] = useState([]);
   const messagedId = Number(useParams().id) || 0;
+  const messagedIdRef = useRef(messagedId)
   const [inputted, setInput] = useState("");
   const [image, setImage] = useState(null);
   const [receivedUser, setReceivedUser] = useState(null);
@@ -57,6 +71,14 @@ const DirectMessages = ({ user }) => {
   const [menu, setMenu] = useState(null);
   const [isEdit, setIsEdit] = useState(false);
   const [editingMessage, setEditingMessage] = useState(null);
+  const chatBoxEle = useRef(null);
+  const listening = useRef(false);
+  const messagesRef = useRef(messages)
+  const [loading, setLoading] = useState(false)
+  useEffect(() => {
+    messagesRef.current = messages
+    messagedIdRef.current = messagedId
+  }, [messages])
   useEffect(() => {
     const saved = localStorage.getItem("dmTheme") || "defaultBlue";
     setSelectedTheme(saved);
@@ -79,7 +101,12 @@ const DirectMessages = ({ user }) => {
 
   useEffect(() => {
     scrollBottom();
-  }, [messages, currentChat?.messages]);
+  }, [currentChat?.messages?.length]);
+
+  useEffect(() => {
+    if (messages?.length > MessagesPerBatch) return
+    scrollBottom();
+  }, [messages]);
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -93,16 +120,59 @@ const DirectMessages = ({ user }) => {
     setCurrentChat({ type: "direct", id: messagedId, messages: [] });
         if (!messagedId) return;
     const asyncEffect = async () => {
-      const prevChat = (await API("/dms", "PUT", { userId: messagedId }))
-        .DirectMessages;
+      setLoading(true)
+      const prevChat = (
+        await API("/dms", "PUT", {
+          userId: messagedId,
+          steps: -MessagesPerBatch,
+        })
+      ).DirectMessages;
 
       setMessages(prevChat.reverse());
+      setLoading(false)
     };
     asyncEffect();
     return () => {
       setCurrentChat({});
     };
   }, [messagedId]);
+
+  const asyncMessageFetch = async () => {
+    
+    if (!messagedIdRef.current || messagesRef.current.length == 0) return;
+    setLoading(true)
+    const targetId = messagesRef.current[0].messageId
+    const prevChat = (
+      await API("/dms", "PUT", {
+        userId: messagedIdRef.current,
+        steps: -MessagesPerBatch,
+        targetId
+      })
+    ).DirectMessages.reverse();
+    
+    if (prevChat.length != 0) setMessages((prev) => [...prevChat, ...prev]);
+    setLoading(false)
+    return targetId
+  };
+
+  const scrollHandler = (e) => {
+    if (e.target.scrollTop == 0) {
+      asyncMessageFetch().then((targetId) => {
+        scrollToElement(`dm-${targetId}`);
+      });
+    }
+  };
+  // now we add messages every reload
+  useEffect(() => {
+    if (listening.current || !chatBoxEle.current) return;
+    chatBoxEle.current?.addEventListener("scroll", scrollHandler);
+
+    listening.current = true;
+    return () => {
+      chatBoxEle.current?.removeEventListener("scroll", scrollHandler);
+      listening.current = false;
+    }
+  }, [listening.current, chatBoxEle.current]);
 
   useEffect(() => {
     const closeMenu = () => setMenu(null);
@@ -249,7 +319,8 @@ return (
             </div>
           </div>
 
-          <div className="chat-dm" id="messages">
+          <div className="chat-dm" id="messages" ref={chatBoxEle}>
+            {loading && <Loading />}
             {messages.map((message) => {
               const isMine = message.sender.userId == user?.ID;
 
@@ -258,6 +329,7 @@ return (
                   className={isMine ? "sent-dm" : "received-dm"}
                   key={message.messageId}
                   onContextMenu={isMine ? (e) => handleRightClick(e, message) : undefined}
+                  id={`dm-${message.messageId}`}
                 >
                   <div className="message-content">
                     {message.body && <p>{message.body}</p>}
@@ -266,7 +338,7 @@ return (
                       <ImageFromBytes
                         cName="img-dm"
                         bytes={message.image}
-                        onLoad={scrollBottom}
+                        // onLoad={()=>{if(messages?.length != MessagesPerBatch)scrollBottom()}}
                       />
                     )}
 
