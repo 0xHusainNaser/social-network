@@ -48,3 +48,21 @@ export const FormAPI = async (route, formData, method = "POST") => {
     throw new Error("somthing bad");
   }
 };
+
+// returns [status , json data]
+export const SafeAPI = async (route, method = "PUT", data = {}) => {
+  const res = await fetch(`${API_URL}${route}`, {
+    method: method,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+  try {
+    return [res.status, await res.json()];
+  } catch {
+    console.log(`error{1158564}: [route: ${route}, method:${method}, data: ${data}], status: ${res.status}`)
+    return [res.status, null];
+  }
+};

@@ -1,4 +1,4 @@
-import { API, ImageAPI } from "../api/general";
+import { API, ImageAPI, SafeAPI } from "../api/general";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 import { MessageSelector } from "./notifications";
 
@@ -250,3 +250,14 @@ export const CapitalizeFirstAlpha = (str) => {
     str.slice(index + 1).toLowerCase()
   );
 };
+
+// "action": "accept_follow|reject_follow|accept_request|reject_request|accept_invite|reject_invite|accept_event|reject_event"
+// types: follow | (group) request | (group) invite | event
+// actions: accept | reject
+export const AnswerNotification = async (notificationId, type, action) => {
+  if (!["follow", "request", "invite", "event"].includes(type) || !["accept", "reject"].includes(action)) {
+    throw new Error("invalid notification type or action");
+  }
+  const [status, data] =  (await SafeAPI("/notifications", "POST", {notificationId, action:`${action}_${type}`}))
+  return status
+}

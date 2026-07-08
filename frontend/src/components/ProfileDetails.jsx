@@ -139,7 +139,8 @@ const ProfileDetails = ({ id, me, setUser }) => {
   };
 
   if (!me || !details) return;
-  const followerUsernames = Object.values(follows.following);
+  const followingUsernames = Object.values(follows.following);
+  const followerUsernames = Object.values(follows.followers);
   const displayName = details.Nickname || details.Username || "Profile";
   const joinedDate = details.CreatedAt
     ? new Date(details.CreatedAt).toLocaleDateString(undefined, {
@@ -216,8 +217,8 @@ const ProfileDetails = ({ id, me, setUser }) => {
                 >
                   Report
                 </button>
-                {followerUsernames.includes(details.Username) ? (
-                  <div className="profile-relationship-actions">
+                <div className="profile-relationship-actions">
+                {followingUsernames.includes(details.Username) || followerUsernames.includes(details.Username) ? (
                     <button
                       onClick={() => {
                         navigate(`/dms/${id}`);
@@ -227,19 +228,21 @@ const ProfileDetails = ({ id, me, setUser }) => {
                     >
                       Message
                     </button>
-                    <button onClick={unfollow} className="unfollow-btn" type="button">
-                      Unfollow
-                    </button>
-                  </div>
+                ) : <></>}
+                {followingUsernames.includes(details.Username) ? (
+                  <button onClick={unfollow} className="unfollow-btn" type="button">
+                    Unfollow
+                  </button>
                 ) : isRequested.exists ? (
                   <button onClick={follow} className="unfollow-btn" type="button">
                     Requested
                   </button>
                 ) : (
                   <button onClick={follow} className="follow-btn" type="button">
-                    Follow
+                    {followerUsernames.includes(details.Username) ? "Follow Back" : "Follow"}
                   </button>
                 )}
+                </div>
               </>
             )}
           </div>
