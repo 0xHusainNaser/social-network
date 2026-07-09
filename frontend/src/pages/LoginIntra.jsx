@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import intraLogo from '../assets/icons/intraLogo.png'
 import { Link, useNavigate } from 'react-router-dom'
 import { getUserAndAvatar } from '../utils/helpers'
@@ -34,6 +34,10 @@ export const LoginIntra = ({ setUser }) => {
       setUser(null)
     }
   }
+
+  useEffect(() => {
+      getUser()
+    }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()

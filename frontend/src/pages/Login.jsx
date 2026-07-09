@@ -1,6 +1,6 @@
 import './css/Login.css'
 import { Link, useNavigate } from 'react-router-dom'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import intraLogo from '../assets/icons/intraLogo.png'
 import { getUserAndAvatar } from '../utils/helpers.js'
 import { API } from '../api/general.js'
@@ -21,6 +21,9 @@ export const Login = ({ setUser }) => {
       navigate('/')
     } catch (error) {}
   }
+  useEffect(() => {
+    getUser()
+  }, [])
   const handleChanges = (e) => {
     const { name, value } = e.target
     setData((prevData) => ({ ...prevData, [name]: value }))
