@@ -129,9 +129,15 @@
   transition: 0.2s;
 }
 
-.invite-user-row button:hover {
+.invite-user-row button:hover:not(:disabled) {
   background: #6d4eff;
   transform: scale(1.05);
+}
+
+.invite-user-row button:disabled {
+  background: #03c503;
+  color: white;
+  cursor: not-allowed;
 }
 
 .invite-empty {

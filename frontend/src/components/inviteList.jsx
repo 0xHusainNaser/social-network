@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./css/inviteList.css";
 import { API } from "../api/general.js";
 import { createPortal } from "react-dom";
-import { Plus, X, Search, CircleCheck } from "lucide-react";
+import { Plus, X, Search, Check } from "lucide-react";
 
 //! GROUP NOTIFICATION to change the icon from send invite into sent
 
@@ -78,7 +78,7 @@ const InviteList = ({ groupId, groupMembers, offSwitch }) => {
                 onClick={() => sendInvite(id)}
               >
                 {sent && sent.includes(id) ? (
-                  <CircleCheck size={24} />
+                  <Check size={24} />
                 ) : (
                   <Plus />
                 )}
