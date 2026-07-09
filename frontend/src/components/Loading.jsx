@@ -17,9 +17,11 @@ const StyledWrapper = styled.div`
     display: flex;
     flex-flow: row nowrap;
     justify-content: center;
+    position: relative;
   }
 
   .loader {
+    position: absolute;
     width: 40px;
     height: 40px;
     border-radius: 50%;

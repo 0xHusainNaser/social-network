@@ -17,9 +17,11 @@ import (
 //
 // get a group chat
 //
-//	{
-//		"groupId":1
-//	}
+//		{
+//			"groupId":1,
+//	 	"steps":20,
+//			"targetId":23  	// can be null (0)
+//		}
 //
 // info: to get a group chat or a single message,
 // the user must be in the group where the message was sent.
@@ -27,12 +29,15 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		MessageID int `json:"messageId"`
 		GroupID   int `json:"groupId"`
+		TargetID  int `json:"targetId"`
+		Steps     int `json:"steps"`
 	}
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
 
-	if (request.GroupID == 0 && request.MessageID == 0) || (request.GroupID != 0 && request.MessageID != 0) {
+	if (request.GroupID == 0 && request.MessageID == 0) ||
+		(request.GroupID != 0 && request.MessageID != 0) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -65,7 +70,11 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 			responses.Forbidden(w, path)
 			return
 		}
-		chat, err := queries.GetGroupChat(request.GroupID)
+		if request.Steps == 0 {
+			responses.InvalidRequest(w, path)
+			return
+		}
+		chat, err := queries.GetGroupChat(request.GroupID, request.TargetID, request.Steps)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return

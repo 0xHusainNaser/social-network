@@ -1,11 +1,14 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { GlobalContext } from '../components/GlobalContext'
 import { API, FormAPI } from '../api/general'
-import { enrichGroupMessages } from '../utils/helpers'
+import { enrichGroupMessages, scrollToElement } from '../utils/helpers'
 import { ImageFromBytes } from './ImageFromBytes'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import imgUp from '../assets/icons/img-upload2.svg'
 import './css/GroupChat.css'
+import Loading from "../components/Loading";
+const MessagesPerBatch = 10;
+
 
 const GroupChats = ({ groupId, user }) => {
   const { currentChat, setCurrentChat } = useContext(GlobalContext)
@@ -14,14 +17,27 @@ const GroupChats = ({ groupId, user }) => {
   const [image, setImage] = useState(null)
   const [sending, setSending] = useState(false)
   const chatRef = useRef(null)
+  const groupRef = useRef(groupId)
+  const listening = useRef(false);
+  const [loading, setLoading] = useState(false)
+  const messagesRef = useRef(messages) 
+  useEffect(() => {
+    groupRef.current = groupId
+    messagesRef.current = messages
+  }, [messages, groupId])
+
 
   useEffect(() => {
     setCurrentChat({ type: 'group', id: groupId, messages: [] })
     if (!groupId) return
     const asyncEffect = async () => {
-      const prevChat = (await API('/chats', 'PUT', { groupId })).GroupChats
+      setLoading(true)
+      const prevChat = (
+        await API('/chats', 'PUT', { groupId, steps: -MessagesPerBatch })
+    ).GroupChats.reverse()
       const enriched = await enrichGroupMessages(prevChat)
       setMessages(enriched)
+      setLoading(false)
     }
     asyncEffect()
     return () => {
@@ -33,7 +49,63 @@ const GroupChats = ({ groupId, user }) => {
     if (chatRef.current) {
       chatRef.current.scrollTop = chatRef.current.scrollHeight
     }
-  }, [messages, currentChat?.messages])
+  }, [currentChat?.messages?.length])
+
+  useEffect(() => {
+    if (messages?.length > MessagesPerBatch) return
+    if (chatRef.current) {
+      chatRef.current.scrollTop = chatRef.current.scrollHeight
+    }
+  }, [messages]);
+  const asyncMessageFetch = async () => {
+    if (!groupRef.current || messagesRef.current.length == 0) return;
+    setLoading(true)
+    const targetId = messagesRef.current[0].messageId
+    const prevChat = (
+      await API('/chats', 'PUT', { groupId, steps: -MessagesPerBatch, targetId })
+    ).GroupChats.reverse()
+    if (prevChat.length != 0) {
+      const enriched = await enrichGroupMessages(prevChat)
+      setMessages((prev) => [...enriched, ...prev]);
+    }
+    setLoading(false)
+    return targetId
+  };
+  const scrollHandler = (e) => {
+    if (e.target.scrollTop == 0) {
+      asyncMessageFetch().then((targetId) => {
+        scrollToElement(`gm-${targetId}`);
+      });
+    }
+  };
+  const checkOverlapDates = () => {
+    const dates = document.querySelectorAll(".chat-date-divider");
+    const bottoms = []
+    for (let i = dates.length-1; i >= 0; i--) {
+      const bottom = dates[i].getBoundingClientRect().bottom
+      if (bottoms.includes(bottom)) {
+        dates[i].style.visibility = "hidden"
+      } else {
+        dates[i].style.visibility = "visible"
+        bottoms.push(bottom);
+      }
+    }
+  }
+
+  useEffect(() => {
+    chatRef.current.addEventListener("scroll", checkOverlapDates);
+    chatRef.current.addEventListener("resize", checkOverlapDates);
+	    if (listening.current || !chatRef.current) return;
+	    chatRef.current?.addEventListener("scroll", scrollHandler);
+	    listening.current = true;
+	    return () => {
+	      chatRef.current?.removeEventListener("scroll", scrollHandler);
+        chatRef.current?.removeEventListener("scroll", checkOverlapDates);
+        chatRef.current?.removeEventListener("resize", checkOverlapDates);
+	      listening.current = false;
+	    }
+	  }, [listening.current, chatRef.current]);
+
 
   const sendMessage = async (imageFile = image?.file || undefined) => {
     if (sending) return
@@ -130,6 +202,7 @@ const GroupChats = ({ groupId, user }) => {
     <div className="group-chat-page">
       <div className="group-chat-tab">
         <div className="group-chat-container" ref={chatRef}>
+          {loading && <Loading />}
           {allMessages.map((message, index) => {
             const prev = allMessages[index - 1]
 
@@ -160,6 +233,7 @@ const GroupChats = ({ groupId, user }) => {
                   className={`group-chat-bubble ${
                     message.userId === user.ID ? 'sent' : 'received'
                   }`}
+                  id={`gm-${message.messageId}`}
                 >
                   {showUser && (
                     <div className="group-chat-user-info">
@@ -186,7 +260,10 @@ const GroupChats = ({ groupId, user }) => {
                     {message.body && <p>{message.body}</p>}
 
                     {message.hasImage && (
-                      <ImageFromBytes cName="img-dm" bytes={message.image} />
+                      <ImageFromBytes cName="img-dm" bytes={message.image} onLoad={()=>{
+                        if (currentChat.messages.includes(message)) 
+                        chatRef.current.scrollTop = chatRef.current.scrollHeight
+                      }} />
                     )}
 
                     <span className="group-chat-time">{time}</span>

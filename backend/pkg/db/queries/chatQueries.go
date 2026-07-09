@@ -2,6 +2,9 @@ package queries
 
 import (
 	"database/sql"
+	"fmt"
+	"math"
+	"slices"
 	"social-network/pkg/global"
 )
 
@@ -52,13 +55,24 @@ func GetAllMessages() ([]global.ChatMessage, error) {
 	return chat, nil
 }
 
-func GetGroupChat(groupID int) ([]global.ChatMessage, error) {
+func GetGroupChat(groupID, targetId, steps int) ([]global.ChatMessage, error) {
+	order := "ASC"
+	operation := ">"
+	if steps < 0 {
+		order = "DESC"
+		if targetId != 0 {
+			operation = "<"
+		}
+	}
+	steps = int(math.Abs(float64(steps)))
 	query := `
 		SELECT message_id, group_id, user_id, body, image, created_at
 		FROM chat_messages
-		WHERE group_id = ?
-	`
-	rows, err := global.DB.Query(query, groupID)
+		WHERE group_id = ?` + fmt.Sprintf(` AND
+			message_id %s  ? 
+			ORDER BY message_id %s
+		 	LIMIT ?`, operation, order)
+	rows, err := global.DB.Query(query, groupID, targetId, steps)
 	if err != nil {
 		return nil, err
 	}
@@ -75,6 +89,9 @@ func GetGroupChat(groupID int) ([]global.ChatMessage, error) {
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+	if order == "ASC" {
+		slices.Reverse(chat)
 	}
 	return chat, nil
 }

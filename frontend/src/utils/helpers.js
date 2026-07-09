@@ -261,3 +261,22 @@ export const AnswerNotification = async (notificationId, type, action) => {
   const [status, data] =  (await SafeAPI("/notifications", "POST", {notificationId, action:`${action}_${type}`}))
   return status
 }
+
+// timeout in ms
+export const scrollToElement = (ElementId, timeout = 0) => {
+	  const div = document.getElementById(ElementId);
+	  if (!div) return;
+	  setTimeout(() => {
+	    div.scrollIntoView({
+        block: "start"
+      });
+	  }, timeout);
+	};
+
+export const scrollBottom = (ElementId = "messages", timeout=20) => {
+  const div = document.getElementById(ElementId);
+  if (!div) return;
+  setTimeout(() => {
+    div.scrollTop = div.scrollHeight;
+  }, timeout);
+};
