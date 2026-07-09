@@ -121,7 +121,7 @@
   border: none;
   border-radius: 8px;
 
-  background: #7c5cff;
+  background: var(--accent);
   color: white;
 
   cursor: pointer;
@@ -130,12 +130,12 @@
 }
 
 .invite-user-row button:hover:not(:disabled) {
-  background: #6d4eff;
+  background: var(--accent);
   transform: scale(1.05);
 }
 
 .invite-user-row button:disabled {
-  background: #03c503;
+  background: var(--warning);
   color: white;
   cursor: not-allowed;
 }
