@@ -27,7 +27,7 @@ const Middleware = ({ children }) => {
     asyncEffect();
   }, []);
   return (
-    <middleWareContext.Provider value={{ permit }}>
+    <middleWareContext.Provider value={{ permit, setPermit }}>
       {children}
     </middleWareContext.Provider>
   );

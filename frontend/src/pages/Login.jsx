@@ -1,15 +1,17 @@
 import './css/Login.css'
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import intraLogo from '../assets/icons/intraLogo.png'
 import { getUserAndAvatar } from '../utils/helpers.js'
 import { API } from '../api/general.js'
 import { Eye, EyeOff } from 'lucide-react'
+import { middleWareContext } from '../components/Middleware.jsx'
 
 export const Login = ({ setUser }) => {
   const [data, setData] = useState({ username: '', password: '' })
   const [errMsg, setErrMsg] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const { setPermit } = useContext(middleWareContext)
 
   const navigate = useNavigate()
   const getUser = async () => {
@@ -29,6 +31,7 @@ export const Login = ({ setUser }) => {
       await API('/login', 'POST', data)
       setErrMsg('')
       await getUser()
+      setPermit(true);
       navigate('/')
     } catch (error) {
       setErrMsg('Wrong username/email or password')
