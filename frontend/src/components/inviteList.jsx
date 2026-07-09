@@ -77,11 +77,7 @@ const InviteList = ({ groupId, groupMembers, offSwitch }) => {
                 disabled={sent && sent.includes(id)}
                 onClick={() => sendInvite(id)}
               >
-                {sent && sent.includes(id) ? (
-                  <Check size={24} />
-                ) : (
-                  <Plus />
-                )}
+                {sent && sent.includes(id) ? <Check /> : <Plus />}
               </button>
             </div>
           ))
