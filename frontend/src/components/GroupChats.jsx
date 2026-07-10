@@ -20,11 +20,15 @@ const GroupChats = ({ groupId, user }) => {
   const groupRef = useRef(groupId)
   const listening = useRef(false);
   const [loading, setLoading] = useState(false)
+  const loadingRef = useRef(loading)
   const messagesRef = useRef(messages) 
   useEffect(() => {
     groupRef.current = groupId
     messagesRef.current = messages
   }, [messages, groupId])
+  useEffect(() => {
+      loadingRef.current = loading
+    }, [loading])
 
 
   useEffect(() => {
@@ -58,7 +62,7 @@ const GroupChats = ({ groupId, user }) => {
     }
   }, [messages]);
   const asyncMessageFetch = async () => {
-    if (!groupRef.current || messagesRef.current.length == 0) return;
+    if (!groupRef.current || messagesRef.current.length == 0 || loadingRef.current) return;
     setLoading(true)
     const targetId = messagesRef.current[0].messageId
     const prevChat = (

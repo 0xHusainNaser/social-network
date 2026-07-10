@@ -75,10 +75,14 @@ const DirectMessages = ({ user }) => {
   const listening = useRef(false);
   const messagesRef = useRef(messages)
   const [loading, setLoading] = useState(false)
+  const loadingRef = useRef(loading)
   useEffect(() => {
     messagesRef.current = messages
     messagedIdRef.current = messagedId
   }, [messages])
+  useEffect(() => {
+    loadingRef.current = loading
+  }, [loading])
   useEffect(() => {
     const saved = localStorage.getItem("dmTheme") || "defaultBlue";
     setSelectedTheme(saved);
