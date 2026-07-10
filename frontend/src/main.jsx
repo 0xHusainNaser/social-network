@@ -6,10 +6,10 @@ import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
 import Middleware from "./components/Middleware.jsx";
 
+//*groups
 //* must to add confirm modal when block user
-//!groups
-//!must to make admins can delete comments
-//!in group invite list complete when user already invited to can cancle invite
+//*in group invite list complete when user already invited to can cancle invite
+//*must to make admins can delete comments
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

@@ -142,6 +142,10 @@
 .invited-btn:hover {
   transform: scale(1.05);
 }
+.loading-btn {
+  opacity: 0.5;
+  cursor: wait;
+}
 
 .invite-empty {
   padding: 20px;
