@@ -143,7 +143,7 @@ const DirectMessages = ({ user }) => {
 
   const asyncMessageFetch = async () => {
     
-    if (!messagedIdRef.current || messagesRef.current.length == 0) return;
+    if (!messagedIdRef.current || messagesRef.current.length == 0 || loadingRef.current) return;
     setLoading(true)
     const targetId = messagesRef.current[0].messageId
     const prevChat = (
