@@ -9,6 +9,7 @@ import Middleware from "./components/Middleware.jsx";
 //* must to add confirm modal when block user
 //!groups
 //!must to make admins can delete comments
+//!in group invite list complete when user already invited to can cancle invite
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

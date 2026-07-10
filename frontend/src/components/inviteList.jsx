@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./css/inviteList.css";
 import { API } from "../api/general.js";
 import { createPortal } from "react-dom";
-import { Plus, X, Search, Check } from "lucide-react";
+import { Plus, X, Search } from "lucide-react";
 
 //! GROUP NOTIFICATION to change the icon from send invite into sent
 
@@ -35,7 +35,7 @@ const InviteList = ({ groupId, groupMembers, offSwitch }) => {
   const handleChange = (event) => {
     setUsername(event.target.value);
   };
-  const filteredUsers = users.filter(([id, user]) => user.startsWith(username));
+  const filteredUsers = users.filter(([id, user]) => user.startsWith(username.toLowerCase()));
 
   const sendInvite = async (id) => {
     try {
@@ -74,10 +74,12 @@ const InviteList = ({ groupId, groupMembers, offSwitch }) => {
               <span>{user}</span>
               <button
                 id={id}
-                disabled={sent && sent.includes(id)}
+                className={
+                  sent && sent.includes(id) ? "invited-btn" : "invite-btn"
+                }
                 onClick={() => sendInvite(id)}
               >
-                {sent && sent.includes(id) ? <Check /> : <Plus />}
+                {sent && sent.includes(id) ? <X /> : <Plus />}
               </button>
             </div>
           ))

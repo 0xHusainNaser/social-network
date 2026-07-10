@@ -110,7 +110,8 @@
   background: #26262c;
 }
 
-.invite-user-row button {
+.invite-btn,
+.invited-btn {
   width: 34px;
   height: 34px;
 
@@ -129,15 +130,17 @@
   transition: 0.2s;
 }
 
-.invite-user-row button:hover:not(:disabled) {
-  background: var(--accent);
+.invite-btn:hover {
   transform: scale(1.05);
 }
 
-.invite-user-row button:disabled {
-  background: var(--warning);
+.invited-btn {
+  background: red;
   color: white;
-  cursor: not-allowed;
+  cursor: pointer;
+}
+.invited-btn:hover {
+  transform: scale(1.05);
 }
 
 .invite-empty {
