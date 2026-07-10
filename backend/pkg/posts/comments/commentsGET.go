@@ -13,7 +13,9 @@ import (
 // get post comments
 /*	must be able to see the post in the first place
 	{
-		"postId":1
+		"postId":1,
+		"steps": -21,
+		"targetId": 2 // can be null (0)
 	}
 	{
 		"commentId":1
@@ -40,19 +42,22 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if request.PostID != 0 && request.CommentID == 0 {
-		getPostComments(w, request.PostID, session.UserID)
+		getPostComments(w, request, session.UserID)
 		return
 	}
 	responses.InvalidRequest(w, path)
 }
 
-func getPostComments(w http.ResponseWriter, postId, userId int) {
-	postFetch, err := queries.GetPost(postId)
-	if post.PostPrivacyValidator(w, postId, userId) != nil {
+func getPostComments(w http.ResponseWriter, request global.GetCommentsRequest, userId int) {
+	postFetch, err := queries.GetPost(request.PostID)
+	if post.PostPrivacyValidator(w, request.PostID, userId) != nil {
 		return
 	}
-
-	comments, err := queries.GetPostComments(postId)
+	if request.Steps == 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	comments, err := queries.GetPostCommentsPagination(request.PostID, request.Steps, request.TargetID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

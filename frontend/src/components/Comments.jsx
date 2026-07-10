@@ -13,13 +13,24 @@ import defaultPfp from '../assets/images/default_pfp.jpg'
 import AddReport from './AddReport'
 
 
+import Loading from "../components/Loading";
+const commentsPerBatch = 5
 
+// bro this is so bad, just return the comments. see enrichCommentsBetter
 const enrichComments = async (comments, setComments) => {
   if (!comments) return
   const m = await Promise.all(
     comments.map(async (comment) => await enrichComment(comment))
   )
   setComments(m)
+}
+
+const enrichCommentsBetter = async (comments) => {
+  if (!comments) return
+  const m = await Promise.all(
+    comments.map(async (comment) => await enrichComment(comment))
+  )
+  return m
 }
 
 export const userInfo = async (comments) => {
@@ -54,15 +65,59 @@ const Comments = ({
     open: false,
     id: null
   })
+  const [loading, setLoading] = useState(false)
+  const loadingRef = useRef(loading)
+  const listening = useRef(false);
+  const comBoxRef = useRef(null)
+  const commentsRef = useRef(comments)
+  useEffect(() => {
+    commentsRef.current = comments
+  }, [comments])
+  useEffect(() => {
+    loadingRef.current = loading
+  }, [loading])
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API('/comments', 'PUT', { postId })).Comments
+      setLoading(true)
+      const data = (await API('/comments', 'PUT', { postId, steps: commentsPerBatch })).Comments
       setComments(data.reverse())
       const info = await userInfo(data, setComments)
       await enrichComments(info, setComments)
+      setLoading(false)
     }
     asyncEffect()
   }, [])
+  
+  const asyncMessageFetch = async () => {
+    if (!commentsRef.current || commentsRef.current?.length == 0 || loadingRef.current) return;
+      setLoading(true)
+	    const targetId = commentsRef.current[commentsRef.current.length-1].ID
+	    const data = (await API('/comments', 'PUT', { postId, steps: commentsPerBatch, targetId })).Comments
+      if (data.length != 0) {
+        const info = await userInfo(data)
+        const enriched = await enrichCommentsBetter(info)
+        enriched.reverse()
+        setComments(prev => [...prev, ...enriched])
+      }
+	    setLoading(false)
+	    return targetId
+	  };
+  const scrollHandler = (e) => {
+    if (e.target.scrollTop + e.target.clientHeight >= e.target.scrollHeight) {
+      asyncMessageFetch()
+    }
+  };
+  useEffect(() => {
+    if (listening.current || !comBoxRef.current) return;
+    comBoxRef.current?.addEventListener("scroll", scrollHandler);
+    listening.current = true;
+    return () => {
+      comBoxRef.current?.removeEventListener("scroll", scrollHandler);
+      listening.current = false;
+    }
+  }, [listening.current, comBoxRef.current]);
+
+
   const  [deleteComment, setDeleteComment] = useState({
   open: false,
   id: null
@@ -84,7 +139,7 @@ useEffect(() => {
 
   return (
     <>
-      <div className="post-comments" >
+      <div className="post-comments" ref={comBoxRef} >
         {comments?.map((comment) => {
           return (
             <div
@@ -153,6 +208,7 @@ useEffect(() => {
             onCancel={() => setShowReportModal(false, null)}
           />
         )}
+        {loading && <Loading />}
       </div>
     </>
   )
