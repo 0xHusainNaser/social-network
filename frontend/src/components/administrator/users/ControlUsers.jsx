@@ -1,84 +1,141 @@
-import React, { useEffect, useState } from 'react'
-import { API } from '../../../api/general'
-import Ban from './BanUser'
-import UserList from './UserList'
-import '../css/ControlUsers.css'
+import React, { useEffect, useState } from "react";
+import { API } from "../../../api/general";
+import { EditRole } from "../../../utils/administrator/funcs";
+import Ban from "./BanUser";
+import UserList from "./UserList";
+import ConfirmModal from "../../ConfirmModal";
+import "../css/ControlUsers.css";
 
-import { DndContext, closestCenter } from '@dnd-kit/core'
+import { DndContext, closestCenter } from "@dnd-kit/core";
+
+const ROLES = ["owner", "admin", "moderator", "user"];
+const isRole = (r) => ROLES.includes(r);
 
 const ControlUsers = () => {
-  const [users, setUsers] = useState([])
-  const [bannedUsers, setBannedUsers] = useState([])
+  const [owners, setOwners] = useState([]);
+  const [admins, setAdmins] = useState([]);
+  const [moderators, setModerators] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [bannedUsers, setBannedUsers] = useState([]);
 
-  const [pendingAction, setPendingAction] = useState(null)
+  const [pendingAction, setPendingAction] = useState(null);
 
-  const [showBanModal, setShowBanModal] = useState(false)
+  const [showBanModal, setShowBanModal] = useState(false);
+  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [roleLoading, setRoleLoading] = useState(false);
 
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API('/admin/users'))['Admin-Users']
+      const data = (await API("/admin/users"))["Admin-Users"];
       console.log(data);
-      
 
-      setUsers(data.users)
-      setBannedUsers(data.bannedUsers)
-    }
+      setOwners(data.users.filter((user) => user.Role === "owner"));
+      setAdmins(data.users.filter((user) => user.Role === "admin"));
+      setModerators(data.users.filter((user) => user.Role === "moderator"));
+      setUsers(data.users.filter((user) => user.Role === "user"));
+      setBannedUsers(data.bannedUsers);
+    };
 
-    asyncEffect()
-  }, [])
+    asyncEffect();
+  }, []);
 
   users?.forEach((user, index) => {
     bannedUsers?.forEach((banned) => {
       if (banned.Username === user.Username) {
-        users.splice(index, 1)
+        users.splice(index, 1);
       }
-    })
-  })
+    });
+  });
 
-  const handleDragEnd = (event) => {
-    const { active, over } = event
+  const roleLists = {
+    owner: {
+      users: owners,
+      setter: setOwners,
+    },
+    admin: {
+      users: admins,
+      setter: setAdmins,
+    },
+    moderator: {
+      users: moderators,
+      setter: setModerators,
+    },
+    user: {
+      users: users,
+      setter: setUsers,
+    },
+    banned: {
+      users: bannedUsers,
+      setter: setBannedUsers,
+    },
+  };
 
-    if (!over) return
+  const handleDragEnd = ({ active, over }) => {
+    if (!over) return;
 
-    const userId = Number(active.id)
-    const from = active.data?.current?.from
-    const to = over.id
+    const user = active.data.current.user;
+    const from = active?.data?.current?.from;
+    const to = over.id;
 
-    if (!from || !to) return
-    if (from === to) return
+    if (from === to) return;
 
-    setPendingAction({
-      userId,
-      from,
-      to
-    })
+    if (to === "banned" && isRole(from)) {
+      setPendingAction({ user, from, to, action: "ban" });
+      setShowBanModal(true);
+      return;
+    }
 
-    setShowBanModal(true)
-  }
+    if (from === "banned" && isRole(to)) {
+      setPendingAction({ user, from, to, action: "unban" });
+      setShowBanModal(true);
+      return;
+    }
+
+    if (isRole(from) && isRole(to)) {
+      setPendingAction({ user, from, to, action: "role" });
+      setShowRoleModal(true);
+    }
+  };
 
   const closeBanModal = () => {
-    setShowBanModal(false)
-    setPendingAction(null)
-  }
+    setShowBanModal(false);
+    setPendingAction(null);
+  };
+
+  const confirmRoleChange = async () => {
+    const { user, from, to } = pendingAction;
+
+    setRoleLoading(true);
+
+    await EditRole(user.ID, to);
+
+    roleLists[from].setter((prev) => prev.filter((u) => u.ID !== user.ID));
+    roleLists[to].setter((prev) => [...prev, { ...user, Role: to }]);
+
+    setRoleLoading(false);
+    setShowRoleModal(false);
+    setPendingAction(null);
+  };
 
   const banProps =
-    pendingAction?.to === 'active'
+    pendingAction?.action === "unban"
       ? {
-          userId: pendingAction?.userId,
+          userId: pendingAction?.user.ID,
           users: bannedUsers,
           setter: setBannedUsers,
-          updateList: users,
-          setUpdateList: setUsers,
-          toBan: false
+          updateList: roleLists[pendingAction.to].users,
+          setUpdateList: roleLists[pendingAction.to].setter,
+          newRole: pendingAction.to,
+          toBan: false,
         }
       : {
-          userId: pendingAction?.userId,
-          users: users,
-          setter: setUsers,
+          userId: pendingAction?.user.ID,
+          users: roleLists[pendingAction?.from]?.users,
+          setter: roleLists[pendingAction?.from]?.setter,
           updateList: bannedUsers,
           setUpdateList: setBannedUsers,
-          toBan: true
-        }
+          toBan: true,
+        };
 
   return (
     <>
@@ -88,18 +145,38 @@ const ControlUsers = () => {
 
           <div className="control-user">
             <UserList
+              title="Owners"
+              users={owners}
+              setter={setOwners}
+              type="owner"
+            />
+
+            <UserList
+              title="Admins"
+              users={admins}
+              setter={setAdmins}
+              type="admin"
+            />
+
+            <UserList
+              title="Moderators"
+              users={moderators}
+              setter={setModerators}
+              type="moderator"
+            />
+
+            <UserList
+              title="Users"
               users={users}
               setter={setUsers}
-              updateList={bannedUsers}
-              setUpdateList={setBannedUsers}
-              type="active"
+              type="user"
             />
+
             <UserList
+              title={"Banned"}
               users={bannedUsers}
               setter={setBannedUsers}
-              updateList={users}
-              setUpdateList={setUsers}
-              isBanned={true}
+              isBanned
               type="banned"
             />
           </div>
@@ -109,8 +186,22 @@ const ControlUsers = () => {
       {showBanModal && pendingAction && (
         <Ban {...banProps} onClose={closeBanModal} />
       )}
-    </>
-  )
-}
 
-export default ControlUsers
+      {showRoleModal && pendingAction && (
+        <ConfirmModal
+          open={showRoleModal}
+          title="Change Role"
+          message={`Change ${pendingAction.user.Username}'s role from ${pendingAction.from} to ${pendingAction.to}?`}
+          loading={roleLoading}
+          onConfirm={confirmRoleChange}
+          onCancel={() => {
+            setShowRoleModal(false);
+            setPendingAction(null);
+          }}
+        />
+      )}
+    </>
+  );
+};
+
+export default ControlUsers;
