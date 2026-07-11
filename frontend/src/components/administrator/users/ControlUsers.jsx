@@ -23,6 +23,7 @@ const ControlUsers = () => {
   const [showBanModal, setShowBanModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [roleLoading, setRoleLoading] = useState(false);
+  const [roleError, setRoleError] = useState("");
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -106,8 +107,15 @@ const ControlUsers = () => {
     const { user, from, to } = pendingAction;
 
     setRoleLoading(true);
+    setRoleError("");
 
-    await EditRole(user.ID, to);
+    try {
+      await EditRole(user.ID, to);
+    } catch (error) {
+      setRoleError("Ent Muhan"); //! NEED TO CHANGE
+      setRoleLoading(false);
+      return;
+    }
 
     roleLists[from].setter((prev) => prev.filter((u) => u.ID !== user.ID));
     roleLists[to].setter((prev) => [...prev, { ...user, Role: to }]);
@@ -115,6 +123,7 @@ const ControlUsers = () => {
     setRoleLoading(false);
     setShowRoleModal(false);
     setPendingAction(null);
+    setRoleError("");
   };
 
   const banProps =
@@ -193,10 +202,12 @@ const ControlUsers = () => {
           title="Change Role"
           message={`Change ${pendingAction.user.Username}'s role from ${pendingAction.from} to ${pendingAction.to}?`}
           loading={roleLoading}
+          error={roleError}
           onConfirm={confirmRoleChange}
           onCancel={() => {
             setShowRoleModal(false);
             setPendingAction(null);
+            setRoleError("");
           }}
         />
       )}

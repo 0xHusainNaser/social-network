@@ -1,5 +1,5 @@
-import { createPortal } from 'react-dom'
-import './css/ConfirmModal.css'
+import { createPortal } from "react-dom";
+import "./css/ConfirmModal.css";
 
 //HOW DOES IT WORK
 // const [deleteModal, setDeleteModal] = useState({
@@ -36,13 +36,15 @@ export default function ConfirmModal({
   message,
   onConfirm,
   onCancel,
-  loading
+  loading,
+  error,
 }) {
-  if (!open) return null
+  if (!open) return null;
 
   return createPortal(
     <div className="modal-overlay">
       <div className="confirm-box">
+        {error && <p className="modal-error">{error}</p>}
         <h3>{title}</h3>
         <p>{message}</p>
 
@@ -50,10 +52,11 @@ export default function ConfirmModal({
           <button onClick={onCancel}>Cancel</button>
 
           <button onClick={onConfirm} disabled={loading}>
-            {loading ? 'Please wait...' : 'Confirm'}
+            {loading ? "Please wait..." : "Confirm"}
           </button>
         </div>
       </div>
-    </div>, document.getElementById('modal-root')
-  )
+    </div>,
+    document.getElementById("modal-root"),
+  );
 }

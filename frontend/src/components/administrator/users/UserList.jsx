@@ -1,5 +1,4 @@
 import React, { use, useEffect, useState } from "react";
-import Promote from "./PromoteUser";
 import Ban from "./BanUser";
 import { DeleteUser } from "../../../utils/administrator/funcs";
 import { API } from "../../../api/general";
