@@ -37,7 +37,7 @@ const AddComments = ({ postId, comments, setComments }) => {
       avatar: info.avatar,
       hasAvatar: info.HasAvatar
     }
-    setComments([...comments, enriched])
+    setComments([enriched, ...comments])
     setInput('')
     setImage(null)
   }

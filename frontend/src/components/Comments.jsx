@@ -79,8 +79,8 @@ const Comments = ({
   useEffect(() => {
     const asyncEffect = async () => {
       setLoading(true)
-      const data = (await API('/comments', 'PUT', { postId, steps: commentsPerBatch })).Comments
-      setComments(data.reverse())
+      const data = (await API('/comments', 'PUT', { postId, steps: -commentsPerBatch })).Comments
+      setComments(data)
       const info = await userInfo(data, setComments)
       await enrichComments(info, setComments)
       setLoading(false)
@@ -92,21 +92,22 @@ const Comments = ({
     if (!commentsRef.current || commentsRef.current?.length == 0 || loadingRef.current) return;
       setLoading(true)
 	    const targetId = commentsRef.current[commentsRef.current.length-1].ID
-	    const data = (await API('/comments', 'PUT', { postId, steps: commentsPerBatch, targetId })).Comments
+	    const data = (await API('/comments', 'PUT', { postId, steps: -commentsPerBatch, targetId })).Comments
       if (data.length != 0) {
         const info = await userInfo(data)
         const enriched = await enrichCommentsBetter(info)
-        enriched.reverse()
         setComments(prev => [...prev, ...enriched])
       }
 	    setLoading(false)
 	    return targetId
 	  };
   const scrollHandler = (e) => {
-    if (e.target.scrollTop + e.target.clientHeight >= e.target.scrollHeight) {
+    if (e.target.scrollTop + e.target.clientHeight >= e.target.scrollHeight-1) {
       asyncMessageFetch()
     }
   };
+  console.log("COMMENTS:", comments);
+  
   useEffect(() => {
     if (listening.current || !comBoxRef.current) return;
     comBoxRef.current?.addEventListener("scroll", scrollHandler);
