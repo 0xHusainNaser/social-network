@@ -1,28 +1,43 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import defaultPfp from "../../../assets/images/default_pfp.jpg";
+import { getUserAndAvatar } from "../../../utils/helpers";
+import { ImageFromBytes } from "../../ImageFromBytes";
 
 const renderCard = (user, extraClass) => (
   <div className={`cu-card ${extraClass}`}>
     <div className="cu-avatar">
-      <img src={user.Avatar || defaultPfp} alt={user.Username} />
+      {user.HasAvatar ? (
+        <ImageFromBytes bytes={user.avatar} />
+      ) : (
+        <img src={defaultPfp} alt={user.Username} />
+      )}
     </div>
     <span className="cu-username">{user.Username}</span>
   </div>
 );
 
 const UserItem = ({ user, from, overlay = false }) => {
+  const [fulluser, setFulluser] = useState({});
+  useEffect(() => {
+    const asyncEffect = async () => {
+      const data = await getUserAndAvatar(user.ID, true);
+      setFulluser(data);
+    };
+    asyncEffect();
+  }, [user.ID]);
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: user.ID,
       data: {
-        user,
+        user: fulluser,
         from,
       },
     });
+  console.log(typeof fulluser.HasAvatar);
 
   if (overlay) {
-    return renderCard(user, "dragging");
+    return renderCard(fulluser, "dragging");
   }
 
   const style = {
@@ -35,7 +50,7 @@ const UserItem = ({ user, from, overlay = false }) => {
 
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      {renderCard(user, "")}
+      {renderCard(fulluser, "")}
     </div>
   );
 };
