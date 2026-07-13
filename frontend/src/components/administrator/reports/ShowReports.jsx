@@ -2,7 +2,24 @@ import React, { useEffect, useState } from "react";
 import { GetReport } from "../../../utils/reports/funcs";
 import { useNavigate } from "react-router-dom";
 import { API } from "../../../api/general";
-import { formatTimeAgo } from "../../../utils/helpers";
+import { formatTimeAgo, LimitLength } from "../../../utils/helpers";
+import "../css/Reports.css"
+
+const tableHead = [
+  "ID",
+  "Content",
+  "Object ID",
+  "Object Type",
+  "Reporter ID",
+  "Created At",
+  "View Object",
+];
+// 0 : "reportId"
+// 1 :"content"
+// 2 : "objectId"
+// 3 : "objectType"
+// 4 : "reporterId"
+// 5 : "createdAt"
 
 const ShowReports = () => {
   const [reports, setReports] = useState([]);
@@ -32,30 +49,44 @@ const ShowReports = () => {
       state: { commentId },
     });
   };
-
   return (
     <>
-      <div>ShowReports</div>
-      <div className="blue-box">
-        {reports &&
-          reports.map((report) => (
-            <div key={report.reportId} className="red-box">
-              <p>Report ID: {report.reportId}</p>
-              <p>Content: {report.content}</p>
-              <p>Object ID: {report.objectId}</p>
-              <p>Object Type: {report.objectType}</p>
-              <p>Created: {formatTimeAgo(report.createdAt)}</p>
-              <button
-                onClick={() => {
-                  report.objectType === "post_comments"
-                    ? getComment(report.objectId)
-                    : navigate(`${PATHS[report.objectType]}${report.objectId}`);
-                }}
-              >
-                See The Object
-              </button>
-            </div>
-          ))}
+      <div className="reports">
+        {reports.length && (
+          <>
+            <table className="reports-table">
+              <thead>
+                <tr>
+                  {tableHead.map((key) => (
+                    <th key={key}> {key}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {reports.map((report, row) => (
+                  <tr key={row}>
+                    {Object.entries(report).map(([key, value], col) => (
+                      <td key={col}> {LimitLength(value, 30)}</td>
+                    ))}
+                    <td>
+                      <button
+                        onClick={() => {
+                          report.objectType === "post_comments"
+                            ? getComment(report.objectId)
+                            : navigate(
+                                `${PATHS[report.objectType]}${report.objectId}`,
+                              );
+                        }}
+                      >
+                        View Object
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </div>
     </>
   );

@@ -1,0 +1,13 @@
+.reports {
+  border: 1px solid red;
+}
+
+.reports-table {
+  background-color: rgba(0, 0, 0, 0.076);
+}
+
+.reports-table td,
+.reports-table th {
+  padding: 6px;
+  border: 1px solid rgba(248, 248, 248, 0.265);
+}
