@@ -24,6 +24,7 @@
     "@fullcalendar/react": "^6.1.21",
     "@fullcalendar/timegrid": "^6.1.21",
     "@mui/material": "^7.3.11",
+    "@mui/x-data-grid": "^9.9.0",
     "@mui/x-date-pickers": "^9.5.0",
     "@tailwindcss/vite": "^4.2.4",
     "axios": "^1.14.0",

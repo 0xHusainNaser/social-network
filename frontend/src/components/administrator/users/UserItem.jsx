@@ -34,7 +34,6 @@ const UserItem = ({ user, from, overlay = false }) => {
         from,
       },
     });
-  console.log(typeof fulluser.HasAvatar);
 
   if (overlay) {
     return renderCard(fulluser, "dragging");

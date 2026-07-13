@@ -36,7 +36,6 @@ const ControlUsers = () => {
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/admin/users"))["Admin-Users"];
-      console.log(data);
 
       const bannedIds = new Set(data.bannedUsers.map((user) => user.ID));
       const activeUsers = data.users.filter((user) => !bannedIds.has(user.ID));

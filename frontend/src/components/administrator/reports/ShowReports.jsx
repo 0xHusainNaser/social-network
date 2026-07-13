@@ -3,23 +3,8 @@ import { GetReport } from "../../../utils/reports/funcs";
 import { useNavigate } from "react-router-dom";
 import { API } from "../../../api/general";
 import { formatTimeAgo, LimitLength } from "../../../utils/helpers";
-import "../css/Reports.css"
-
-const tableHead = [
-  "ID",
-  "Content",
-  "Object ID",
-  "Object Type",
-  "Reporter ID",
-  "Created At",
-  "View Object",
-];
-// 0 : "reportId"
-// 1 :"content"
-// 2 : "objectId"
-// 3 : "objectType"
-// 4 : "reporterId"
-// 5 : "createdAt"
+import "../css/Reports.css";
+import { DataGrid } from "@mui/x-data-grid";
 
 const ShowReports = () => {
   const [reports, setReports] = useState([]);
@@ -49,43 +34,57 @@ const ShowReports = () => {
       state: { commentId },
     });
   };
+  const columns = [
+    { field: "reportId", headerName: "ID", width: 90 },
+    { field: "content", headerName: "Content", flex: 1 },
+    { field: "objectId", headerName: "Object ID", width: 120 },
+    { field: "objectType", headerName: "Object Type", width: 180 },
+    { field: "reporterId", headerName: "Reporter ID", width: 120 },
+    {
+      field: "createdAt",
+      headerName: "Created At",
+      width: 170,
+      valueGetter: (value) => formatTimeAgo(value),
+    },
+    {
+      field: "view",
+      headerName: "View Object",
+      width: 150,
+      sortable: false,
+      filterable: false,
+      renderCell: (params) => (
+        <button
+          className="view-button"
+          onClick={() => {
+            const report = params.row;
+
+            if (report.objectType === "post_comments") {
+              getComment(report.objectId);
+            } else {
+              navigate(`${PATHS[report.objectType]}${report.objectId}`);
+            }
+          }}
+        >
+          View
+        </button>
+      ),
+    },
+  ];
+
+  const rows = reports.map((report) => ({
+    id: report.reportId,
+    ...report,
+  }));
+
   return (
     <>
       <div className="reports">
-        {reports.length && (
-          <>
-            <table className="reports-table">
-              <thead>
-                <tr>
-                  {tableHead.map((key) => (
-                    <th key={key}> {key}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {reports.map((report, row) => (
-                  <tr key={row}>
-                    {Object.entries(report).map(([key, value], col) => (
-                      <td key={col}> {LimitLength(value, 30)}</td>
-                    ))}
-                    <td>
-                      <button
-                        onClick={() => {
-                          report.objectType === "post_comments"
-                            ? getComment(report.objectId)
-                            : navigate(
-                                `${PATHS[report.objectType]}${report.objectId}`,
-                              );
-                        }}
-                      >
-                        View Object
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
+        {reports.length > 0 && (
+          <DataGrid
+          className="reports-table"
+            rows={rows}
+            columns={columns}
+          />
         )}
       </div>
     </>
