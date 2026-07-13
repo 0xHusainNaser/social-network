@@ -1,21 +1,9 @@
-import React, { use, useEffect, useState } from "react";
-import Ban from "./BanUser";
-import { DeleteUser } from "../../../utils/administrator/funcs";
+import React, { useEffect, useState } from "react";
 import { API } from "../../../api/general";
-import meIcon from "../../../assets/icons/me.svg";
 import UserItem from "./UserItem";
 import { useDroppable } from "@dnd-kit/core";
-import { useNodeRef } from "@dnd-kit/utilities";
 
-const UserList = ({
-  title,
-  users,
-  setter,
-  isBanned = false,
-  type,
-  updateList,
-  setUpdateList,
-}) => {
+const UserList = ({ title, users, setter, isBanned = false, type }) => {
   const { setNodeRef, isOver } = useDroppable({
     id: type,
   });
@@ -26,23 +14,19 @@ const UserList = ({
       const data = (await API("/profile")).Profile;
       setMyProfile(data);
     };
-    if (users.length) {
-      const userIndex = users?.findIndex((user) => user.ID === myProfile?.ID);
-      console.log(userIndex);
-
-      if (userIndex > -1) {
-        users?.unshift(users.splice(userIndex, 1)[0]);
-      }
-    }
     asyncEffect();
-  }, [users]);
+  }, []);
 
   return (
-    <div className={`user-list-container`} ref={setNodeRef}>
-      {users && (
-        <>
-          {title}
-          {users.map((user) => (
+    <div className={`role-section ${isBanned ? "is-banned" : ""}`}>
+      <div className="role-label">{title}</div>
+
+      <div
+        ref={setNodeRef}
+        className={`users-container ${isOver ? "drop-active" : ""}`}
+      >
+        {users && users.length > 0 ? (
+          users.map((user) => (
             <UserItem
               key={user.ID}
               user={user}
@@ -51,12 +35,12 @@ const UserList = ({
               isBanned={isBanned}
               users={users}
               setter={setter}
-              updateList={updateList}
-              setUpdateList={setUpdateList}
             />
-          ))}
-        </>
-      )}
+          ))
+        ) : (
+          <div className="empty-hint">No users</div>
+        )}
+      </div>
     </div>
   );
 };

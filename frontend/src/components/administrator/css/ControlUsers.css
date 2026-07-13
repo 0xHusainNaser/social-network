@@ -1,306 +1,259 @@
 /* ===========================
    PAGE
-=========================== */
+   =========================== */
 
 .control-users-page {
   width: 100%;
-  padding: 30px;
+  height: 100vh;
   box-sizing: border-box;
-  overflow-x: none;
-}
-
-.control-users-page h1 {
-  margin-bottom: 25px;
-  color: white;
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.control-user {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-}
-
-/* ===========================
-   USER LIST
-=========================== */
-
-.user-list-container {
-  flex: 1;
-  min-height: 600px;
+  overflow: hidden;
 
   padding: 20px;
 
-  border-radius: 18px;
-
-  background: #1b1b1b;
-  border: 1px solid rgba(255,255,255,0.08);
-
   display: flex;
   flex-direction: column;
-  gap: 12px;
-
-  box-sizing: border-box;
+  gap: 16px;
 }
 
-.user-list-container > p {
-  margin: 0 0 10px 0;
+.cu-header {
+  flex: 0 0 auto;
+}
 
-  font-size: 22px;
-  font-weight: 700;
-
+.control-users-page h1 {
+  margin: 0;
   color: white;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
 /* ===========================
-   USER ITEM
-=========================== */
+   BODY / TWO COLUMNS
+   =========================== */
 
-.user-item {
+.cu-body {
+  flex: 1 1 auto;
+  min-height: 0;
+
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  gap: 16px;
+}
 
-  width: 100%;
-  box-sizing: border-box;
+.cu-left {
+  width: 75%;
+  min-width: 0;
 
-  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cu-right {
+  width: 25%;
+  min-width: 0;
+
+  display: flex;
+}
+
+/* ===========================
+   ROLE SECTION
+   =========================== */
+
+.role-section {
+  flex: 1 1 0;
+  min-height: 0;
+
+  display: flex;
+  align-items: stretch;
 
   border-radius: 16px;
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
 
-  background: #252525;
-  border: 1px solid rgba(255,255,255,.06);
-
-  transition:
-    background .2s,
-    border-color .2s,
-    transform .2s,
-    box-shadow .2s;
-
-  box-shadow: 0 6px 15px rgba(0,0,0,.25);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.user-item:hover {
-  background: #2d2d2d;
-  border-color: rgba(255,255,255,.12);
-  transform: translateY(-2px);
-}
-
-.user-item-info {
-  flex: 1;
-
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* ===========================
-   USER META
-=========================== */
-
-.user-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.username {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  margin: 0;
-
-  font-size: 17px;
-  font-weight: 600;
-
-  color: white;
-}
-
-.role {
-  margin: 0;
-
-  font-size: 14px;
-
-  color: #a5a5a5;
-}
-
-.expiry {
-  margin: 0;
-
-  font-size: 13px;
-
-  color: #9ca3af;
-}
-
-.expiry span {
-  color: white;
-  font-weight: 500;
-}
-
-/* ===========================
-   ME ICON
-=========================== */
-
-.meIcon {
-  width: 18px;
-  height: 18px;
-
-  filter: brightness(0) invert(1);
-}
-
-/* ===========================
-   BUTTONS
-=========================== */
-
-.item-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-
-  margin-top: 6px;
-}
-
-.user-item button {
-  padding: 8px 14px;
-
-  border: none;
-  border-radius: 10px;
-
-  background: #353535;
-
-  color: white;
-
-  font-size: 13px;
-  font-weight: 500;
-
-  cursor: pointer;
-
-  transition:
-    background .2s,
-    transform .15s;
-}
-
-.user-item button:hover {
-  background: #454545;
-}
-
-.user-item button:active {
-  transform: scale(.96);
-}
-
-/* ===========================
-   DRAG HANDLE
-=========================== */
-
-.grab {
-  width: 42px;
-  height: 42px;
-
-  margin-left: 15px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 10px;
-
-  background: rgba(255,255,255,.05);
-
-  cursor: grab;
-
-  transition:
-    background .2s,
-    transform .15s;
-}
-
-.grab:hover {
-  background: rgba(255,255,255,.1);
-}
-
-.grab:active {
-  cursor: grabbing;
-  transform: scale(.95);
-}
-
-.grab img {
-  width: 16px;
-  height: 16px;
-
-  filter: brightness(.8);
-}
-
-/* ===========================
-   PROMOTE SECTION
-=========================== */
-
-.promote-container {
+.cu-right .role-section {
+  flex: 1 1 auto;
   width: 100%;
+}
+
+/* Fixed role name area */
+.role-label {
+  flex: 0 0 140px;
+  width: 140px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  padding: 12px;
+
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+
+  background: rgba(255, 255, 255, 0.03);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+
+  box-sizing: border-box;
+}
+
+/* ===========================
+   USERS CONTAINER (scroll area)
+   =========================== */
+
+.users-container {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 16px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+
   box-sizing: border-box;
 
-  margin-top: 12px;
-  padding: 14px 16px;
-
-  border-radius: 12px;
-
-  background: #202020;
-  border: 1px solid rgba(255,255,255,.06);
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
+  transition: background 0.2s, box-shadow 0.2s;
 }
 
-.promote-container > div {
+/* Banned: vertical scroll, cards stacked */
+.role-section.is-banned .users-container {
+  flex-direction: column;
+  align-items: stretch;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.users-container.drop-active {
+  background: rgba(124, 92, 255, 0.12);
+  box-shadow: inset 0 0 0 2px rgba(124, 92, 255, 0.6);
+}
+
+.empty-hint {
+  color: #777;
+  font-size: 14px;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+/* ===========================
+   USER CARD
+   =========================== */
+
+.cu-card {
+  flex: 0 0 auto;
+
+  width: 110px;
+  height: 130px;
+
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
+
+  padding: 14px 10px;
+
+  border-radius: 14px;
+  background: #252525;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+  cursor: grab;
+  user-select: none;
+
+  box-sizing: border-box;
+
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    background 0.18s ease;
 }
 
-.promote-container label {
+.cu-card:hover {
+  background: #2d2d2d;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.cu-card:active {
+  cursor: grabbing;
+}
+
+.cu-card.dragging {
+  cursor: grabbing;
+  transform: scale(1.08);
+  opacity: 0.6;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+}
+
+.cu-avatar {
+  width: 64px;
+  height: 64px;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  flex: 0 0 auto;
+
+  background: #3a3a3a;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+
   display: flex;
   align-items: center;
-  gap: 6px;
-
-  padding: 8px 12px;
-
-  border-radius: 8px;
-
-  background: rgba(255,255,255,.05);
-
-  cursor: pointer;
-
-  transition: background .2s;
+  justify-content: center;
 }
 
-.promote-container label:hover {
-  background: rgba(255,255,255,.09);
+.cu-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.promote-container input[type="radio"] {
-  accent-color: #7c5cff;
+.cu-username {
+  max-width: 100%;
+
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.promote-container button {
-  background: #7c5cff;
+/* Banned cards keep identical fixed size */
+.role-section.is-banned .cu-card {
+  width: 100%;
+  height: 130px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 16px;
 }
 
-.promote-container button:hover {
-  background: #6b4cf2;
+.role-section.is-banned .cu-username {
+  text-align: left;
 }
 
 /* ===========================
    BAN MODAL
-=========================== */
+   =========================== */
 
 .ban-modal-overlay {
   position: fixed;
   inset: 0;
 
-  background: rgba(0,0,0,.65);
+  background: rgba(0, 0, 0, 0.65);
 
   display: flex;
   justify-content: center;
@@ -318,7 +271,7 @@
   border-radius: 16px;
 
   background: #1f1f1f;
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 
   color: white;
 
@@ -341,25 +294,19 @@
 
 /* ===========================
    RESPONSIVE
-=========================== */
+   =========================== */
 
 @media (max-width: 900px) {
-
-  .control-user {
+  .cu-body {
     flex-direction: column;
   }
 
-  .user-list-container {
+  .cu-left,
+  .cu-right {
     width: 100%;
   }
 
-  .promote-container {
-    flex-direction: column;
-    align-items: flex-start;
+  .role-section {
+    min-height: 120px;
   }
-
-  .item-buttons {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-} 
+}

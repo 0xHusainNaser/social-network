@@ -30,23 +30,17 @@ const ControlUsers = () => {
       const data = (await API("/admin/users"))["Admin-Users"];
       console.log(data);
 
-      setOwners(data.users.filter((user) => user.Role === "owner"));
-      setAdmins(data.users.filter((user) => user.Role === "admin"));
-      setModerators(data.users.filter((user) => user.Role === "moderator"));
-      setUsers(data.users.filter((user) => user.Role === "user"));
+      const bannedIds = new Set(data.bannedUsers.map((user) => user.ID));
+      const activeUsers = data.users.filter((user) => !bannedIds.has(user.ID));
+      setOwners(activeUsers.filter((user) => user.Role === "owner"));
+      setAdmins(activeUsers.filter((user) => user.Role === "admin"));
+      setModerators(activeUsers.filter((user) => user.Role === "moderator"));
+      setUsers(activeUsers.filter((user) => user.Role === "user"));
       setBannedUsers(data.bannedUsers);
     };
 
     asyncEffect();
   }, []);
-
-  users?.forEach((user, index) => {
-    bannedUsers?.forEach((banned) => {
-      if (banned.Username === user.Username) {
-        users.splice(index, 1);
-      }
-    });
-  });
 
   const roleLists = {
     owner: {
@@ -112,7 +106,7 @@ const ControlUsers = () => {
     try {
       await EditRole(user.ID, to);
     } catch (error) {
-      setRoleError("Ent Muhan"); //! NEED TO CHANGE
+      setRoleError("Ent Muhan");
       setRoleLoading(false);
       return;
     }
@@ -150,44 +144,48 @@ const ControlUsers = () => {
     <>
       <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <div className="control-users-page">
-          <h1>Control Users</h1>
+          <div className="cu-header"></div>
 
-          <div className="control-user">
-            <UserList
-              title="Owners"
-              users={owners}
-              setter={setOwners}
-              type="owner"
-            />
+          <div className="cu-body">
+            <div className="cu-left">
+              <UserList
+                title="Owners"
+                users={owners}
+                setter={setOwners}
+                type="owner"
+              />
 
-            <UserList
-              title="Admins"
-              users={admins}
-              setter={setAdmins}
-              type="admin"
-            />
+              <UserList
+                title="Admins"
+                users={admins}
+                setter={setAdmins}
+                type="admin"
+              />
 
-            <UserList
-              title="Moderators"
-              users={moderators}
-              setter={setModerators}
-              type="moderator"
-            />
+              <UserList
+                title="Moderators"
+                users={moderators}
+                setter={setModerators}
+                type="moderator"
+              />
 
-            <UserList
-              title="Users"
-              users={users}
-              setter={setUsers}
-              type="user"
-            />
+              <UserList
+                title="Users"
+                users={users}
+                setter={setUsers}
+                type="user"
+              />
+            </div>
 
-            <UserList
-              title={"Banned"}
-              users={bannedUsers}
-              setter={setBannedUsers}
-              isBanned
-              type="banned"
-            />
+            <div className="cu-right">
+              <UserList
+                title={"Banned"}
+                users={bannedUsers}
+                setter={setBannedUsers}
+                isBanned
+                type="banned"
+              />
+            </div>
           </div>
         </div>
       </DndContext>
