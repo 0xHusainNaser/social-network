@@ -6,7 +6,8 @@ import UserList from "./UserList";
 import ConfirmModal from "../../ConfirmModal";
 import "../css/ControlUsers.css";
 
-import { DndContext, closestCenter } from "@dnd-kit/core";
+import { DndContext, closestCenter, DragOverlay } from "@dnd-kit/core";
+import UserItem from "./UserItem";
 
 const ROLES = ["owner", "admin", "moderator", "user"];
 const isRole = (r) => ROLES.includes(r);
@@ -24,6 +25,13 @@ const ControlUsers = () => {
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [roleLoading, setRoleLoading] = useState(false);
   const [roleError, setRoleError] = useState("");
+
+  const [activeDrag, setActiveDrag] = useState(null);
+
+  const handleDragStart = (event) => {
+    const { user, from } = event.active.data.current;
+    setActiveDrag({ user, from });
+  };
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -66,6 +74,8 @@ const ControlUsers = () => {
   };
 
   const handleDragEnd = ({ active, over }) => {
+    setActiveDrag(null);
+
     if (!over) return;
 
     const user = active.data.current.user;
@@ -142,7 +152,11 @@ const ControlUsers = () => {
 
   return (
     <>
-      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
         <div className="control-users-page">
           <div className="cu-header"></div>
 
@@ -188,6 +202,12 @@ const ControlUsers = () => {
             </div>
           </div>
         </div>
+
+        <DragOverlay dropAnimation={null}>
+          {activeDrag ? (
+            <UserItem user={activeDrag.user} from={activeDrag.from} overlay />
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
       {showBanModal && pendingAction && (

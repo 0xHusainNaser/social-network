@@ -10,6 +10,9 @@ import Middleware from "./components/Middleware.jsx";
 //* must to add confirm modal when block user
 //*in group invite list complete when user already invited to can cancle invite
 //*must to make admins can delete comments
+//! get real avatar on control users
+//! add delete button to delete user in control user
+//! create tabel on report page
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
