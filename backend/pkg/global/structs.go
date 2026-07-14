@@ -188,7 +188,7 @@ type CommentsReactions struct {
 	CommentID int
 	Likes     int
 	DisLikes  int
-	Reaction int // 1: liked | -1: disliked | 0: No Reaction
+	Reaction  int // 1: liked | -1: disliked | 0: No Reaction
 }
 type CreateReactionRequest struct {
 	PostID    int    `json:"postId"`
@@ -294,12 +294,12 @@ type NotificationAction struct {
 }
 
 type Event struct {
-	ID          int    `json:"eventId"`
-	UserID      int    `json:"userId"`
-	GroupID     int    `json:"groupId"`
-	Title string `json:"title"`
-	Start        string `json:"start"`
-	TimeStamp   string `json:"createdAt"`
+	ID        int    `json:"eventId"`
+	UserID    int    `json:"userId"`
+	GroupID   int    `json:"groupId"`
+	Title     string `json:"title"`
+	Start     string `json:"start"`
+	TimeStamp string `json:"createdAt"`
 }
 
 type EventInteraction struct {
@@ -328,12 +328,13 @@ type DirectMessage struct {
 }
 
 type DMResponse struct {
-	ID        int    `json:"messageId"`
-	Sender    User   `json:"sender"`
-	Receiver  User   `json:"receiver"`
-	Body      string `json:"body"`
-	HasImage  bool   `json:"hasImage"`
-	TimeStamp string `json:"createdAt"`
+	ID         int    `json:"messageId"`
+	Sender     User   `json:"sender"`
+	Receiver   User   `json:"receiver"`
+	Body       string `json:"body"`
+	HasImage   bool   `json:"hasImage"`
+	TimeStamp  string `json:"createdAt"`
+	TimeToEdit string
 }
 
 type Tx interface {

@@ -2,6 +2,7 @@ package directmessages
 
 import (
 	"social-network/pkg/global"
+	"time"
 )
 
 func prepareResponse(dm global.DirectMessage) global.DMResponse {
@@ -12,6 +13,8 @@ func prepareResponse(dm global.DirectMessage) global.DMResponse {
 	res.Receiver = dm.Receiver
 	res.Body = dm.Body
 	res.TimeStamp = dm.TimeStamp
+	sentAt, _ := time.Parse("2006-01-02 15:04:05", dm.TimeStamp)
+	res.TimeToEdit = sentAt.Add(global.TimeToDeleteMessage).Format("2006-01-02 15:04:05")
 	return res
 }
 

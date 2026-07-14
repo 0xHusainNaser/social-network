@@ -11,6 +11,7 @@ import DmsUsersList from "../components/DmsUsersList";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 
 import { X } from "lucide-react";
+import { GetCurrentDateTime } from "../utils/administrator/funcs";
 
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
@@ -180,7 +181,8 @@ const DirectMessages = ({ user }) => {
     });
     console.log("Right Click:", message);
   };
-  // console.log(menu);
+
+  console.log(GetCurrentDateTime());
 
   return (
     <div className="dm-page-layout">
@@ -373,6 +375,10 @@ const DirectMessages = ({ user }) => {
           }}
         >
           <button
+            disabled={
+              new Date(GetCurrentDateTime().replace(" ", "T") + "Z") >
+              new Date(menu.message.TimeToEdit.replace(" ", "T") + "Z")
+            }
             onClick={() => {
               setIsEdit(true);
               setEditingMessage(menu.message);
@@ -382,6 +388,10 @@ const DirectMessages = ({ user }) => {
             Edit
           </button>
           <button
+            disabled={
+              new Date(GetCurrentDateTime().replace(" ", "T") + "Z") >
+              new Date(menu.message.TimeToEdit.replace(" ", "T") + "Z")
+            }
             className="danger"
             onClick={async () => {
               try {
