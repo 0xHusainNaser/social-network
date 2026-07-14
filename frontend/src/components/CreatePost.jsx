@@ -1,7 +1,7 @@
 import './css/CreatePost.css'
 import defaultPfp from '../assets/images/default_pfp.jpg'
 import imgUp from '../assets/icons/img-upload2.svg'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { enrichPosts } from '../utils/helpers'
 import { ImageFromBytes } from './ImageFromBytes'
 import { API, FormAPI } from '../api/general'
@@ -26,6 +26,21 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
   const [userSearch, setUserSearch] = useState('')
   const [loadingUsers, setLoadingUsers] = useState(false)
 
+  const [imageSizeLimit, setImageSizeLimit] = useState(0)
+  const [uploadedSize, setUploadedSize] = useState(0)
+
+  useEffect(()=>{
+    const asyncEffect = async () => {
+      try {
+        setImageSizeLimit((await API('/config/upload')).UploadConfig.maxFileSize)
+      } catch (error) {
+        log('Error fetching image size limit:', error)
+      }
+      
+    }
+    asyncEffect()
+  },[])
+
   const isOverLimit = data.body.length > 250
 
   const handleInput = () => {
@@ -41,6 +56,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
         file,
         url: URL.createObjectURL(file)
       })
+      setUploadedSize(file.size)
     }
   }
   const removeImage = () => {
@@ -88,6 +104,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if(!validateInput())return
     setImage(null)
     const formData = new FormData()
     Object.keys(data).forEach((key) => {
@@ -149,7 +166,19 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
       setErrMsg('Please select at least one user.')
       return false
     }
+    if (uploadedSize > imageSizeLimit) {
+      setErrMsg(`Image size exceeds the limit of ${formatBytes(imageSizeLimit)}.`)
+      return false
+    }
+    setErrMsg('')
+    return true
   }
+  const formatBytes = (bytes) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+};
   return (
     <div className={`create-post-container ${location}`}>
       <form
@@ -201,6 +230,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
               <button type="button" onClick={() => removeImage()}>
                 ✕
               </button>
+              {uploadedSize > imageSizeLimit ? <p className="ereMsg"></p> : nil}
             </div>
           )}
           {data.privacy === 'selected_users' && (
@@ -247,6 +277,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
               Post
             </button>
           </div>
+        {errMsg ? <p className="errMsg">{errMsg}</p>:null}
         </div>
       </form>
 

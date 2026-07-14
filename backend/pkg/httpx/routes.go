@@ -25,6 +25,7 @@ import (
 	"social-network/pkg/posts/comments"
 	"social-network/pkg/posts/post"
 	"social-network/pkg/posts/reactions"
+	"social-network/pkg/posts/uploads"
 	"social-network/pkg/reports"
 	"social-network/pkg/wssec"
 
@@ -54,6 +55,7 @@ func Routes() {
 	http.HandleFunc("/api/ws", middleware.Apply(wssec.HandlerWebSocket))
 	http.HandleFunc("/api/blocks", middleware.Apply(blocks.HandlerBlocks))
 	http.HandleFunc("/api/reports", middleware.Apply(reports.HandlerReports))
+	http.HandleFunc("/api/config/upload", middleware.Apply(uploads.GetUploadConfig))
 
 	http.HandleFunc("/api/users", middleware.Apply(users.GetUsers))
 	http.HandleFunc("/api/profile", middleware.Apply(users.ProfileHandler))

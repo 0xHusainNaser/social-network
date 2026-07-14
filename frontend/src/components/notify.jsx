@@ -4,6 +4,7 @@ import "./css/notify.css";
 import icon from "../assets/icons/mail.svg";
 import { FetchMessageData } from "../utils/helpers";
 import { useNavigate } from "react-router-dom";
+import {MessagesSquare, Users, Calendar }  from "lucide-react";
 
 const Notify = ({ message = {}, setter = () => {} }) => {
   const navigate = useNavigate();
@@ -12,9 +13,6 @@ const Notify = ({ message = {}, setter = () => {} }) => {
   useEffect(() => {
     const asyncEffect = async () => {
       const temp = await FetchMessageData(message);
-      if (temp.message.length > 32) {
-        temp.message = temp.message.slice(0, 30) + "...";
-      }
       setData(temp);
     };
     asyncEffect();
@@ -33,6 +31,14 @@ const Notify = ({ message = {}, setter = () => {} }) => {
       ),
     );
   };
+  // group|direct|notify-group|notify-follow|notify-event|control
+  const icons = {
+    'group': <Users />,
+    'direct': <MessagesSquare />,
+    'notify-group': <Users />,
+    'notify-follow' : <Users />,
+    'notify-event': <Calendar />
+  }
 
   if (!data.message) {
     return null;
@@ -40,31 +46,31 @@ const Notify = ({ message = {}, setter = () => {} }) => {
 
   return (
     <div
-      className="warning"
-      onDoubleClick={() => {
-        navigate(data.url);
-        selfDelete();
-      }}
-    >
-      <img className="warning__icon" src={icon} />
-      <div>
-        <div className="warning__title">{data.username}</div>
-        <div className="warning__body">{data.message}</div>
-      </div>
-      <div className="warning__close" onClick={selfDelete}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width={20}
-          viewBox="0 0 20 20"
-          height={20}
-        >
-          <path
-            fill="#393a37"
-            d="m15.8333 5.34166-1.175-1.175-4.6583 4.65834-4.65833-4.65834-1.175 1.175 4.65833 4.65834-4.65833 4.6583 1.175 1.175 4.65833-4.6583 4.6583 4.6583 1.175-1.175-4.6583-4.6583z"
-          />
-        </svg>
-      </div>
-    </div>
+  className="warning"
+  onDoubleClick={() => {
+    navigate(data.url);
+    selfDelete();
+  }}
+>
+  <div className="warning__icon">
+    {icons[message.category] || ""}
+  </div>
+
+  <div className="warning__content">
+    <div className="warning__title">{data.username}</div>
+    <div className="warning__body">{data.message}</div>
+  </div>
+
+  <button
+    className="warning__close"
+    onClick={(e) => {
+      e.stopPropagation();
+      selfDelete();
+    }}
+  >
+    ✕
+  </button>
+</div>
   );
 };
 
