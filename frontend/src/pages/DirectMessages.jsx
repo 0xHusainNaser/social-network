@@ -114,13 +114,12 @@ const DirectMessages = ({ user }) => {
     text = inputted,
     imageFile = image?.file || undefined,
   ) => {
-    // console.log(typeof text, typeof inputted);
+    const formData = new FormData();
+    formData.append("body", inputted || text || "");
     if (!text) return;
     if (isEdit && editingMessage) {
-      await API("/dms", "PUT", {
-        messageId: editingMessage.messageId,
-        body: inputted,
-      });
+      formData.append("messageId", editingMessage.messageId);
+      await FormAPI("/dms", formData, "PATCH");
 
       setCurrentChat((prev) => ({
         ...prev,
@@ -136,9 +135,7 @@ const DirectMessages = ({ user }) => {
       setInput("");
       return;
     }
-    const formData = new FormData();
     formData.append("userId", messagedId.toString());
-    formData.append("body", inputted || text || "");
     if (imageFile) {
       formData.append("image", imageFile);
     }
@@ -352,7 +349,15 @@ const DirectMessages = ({ user }) => {
                 }
               }}
             />
-
+            {isEdit && (
+              <X
+                onClick={() => {
+                  setIsEdit(false);
+                  setEditingMessage(null);
+                  setInput("");
+                }}
+              ></X>
+            )}
             <button id="submit-btn" type="button" onClick={sendMessage}>
               Send
             </button>
