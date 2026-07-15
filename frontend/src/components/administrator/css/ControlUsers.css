@@ -53,6 +53,8 @@
   min-width: 0;
 
   display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* ===========================
@@ -77,8 +79,9 @@
 }
 
 .cu-right .role-section {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: 100%;
+  min-height: 0;
 }
 
 /* Fixed role name area (left for roles) */
@@ -167,6 +170,48 @@
   font-size: 14px;
   font-style: italic;
   white-space: nowrap;
+}
+
+.delete-zone {
+  flex: 0 0 auto;
+  height: 80px;
+
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: not-allowed;
+  user-select: none;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+
+  box-sizing: border-box;
+}
+
+.delete-zone-enabled {
+  border-color: rgba(255, 80, 80, 0.4);
+  color: rgba(255, 80, 80, 0.8);
+  background: rgba(255, 80, 80, 0.06);
+  cursor: pointer;
+}
+
+.delete-zone-over {
+  border-color: rgba(255, 80, 80, 0.9);
+  background: rgba(255, 80, 80, 0.15);
+  color: rgba(255, 80, 80, 1);
+  box-shadow: inset 0 0 0 1px rgba(255, 80, 80, 0.5);
 }
 
 /* ===========================

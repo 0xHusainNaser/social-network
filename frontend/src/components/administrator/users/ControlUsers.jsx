@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../../../api/general";
-import { EditRole } from "../../../utils/administrator/funcs";
+import { EditRole, DeleteUser } from "../../../utils/administrator/funcs";
 import Ban from "./BanUser";
 import UserList from "./UserList";
 import ConfirmModal from "../../ConfirmModal";
 import "../css/ControlUsers.css";
 
-import { DndContext, closestCenter, DragOverlay } from "@dnd-kit/core";
+import {
+  DndContext,
+  closestCenter,
+  DragOverlay,
+  useDroppable,
+} from "@dnd-kit/core";
 import UserItem from "./UserItem";
 
 const ROLES = ["owner", "admin", "moderator", "user"];
@@ -72,7 +77,7 @@ const ControlUsers = () => {
     },
   };
 
-  const handleDragEnd = ({ active, over }) => {
+  const handleDragEnd = async ({ active, over }) => {
     setActiveDrag(null);
 
     if (!over) return;
@@ -92,6 +97,26 @@ const ControlUsers = () => {
     if (from === "banned" && isRole(to)) {
       setPendingAction({ user, from, to, action: "unban" });
       setShowBanModal(true);
+      return;
+    }
+
+    if (to === "delete-zone" && isRole(from)) {
+      try {
+        await DeleteUser(user.ID);
+        roleLists[from].setter((prev) => prev.filter((u) => u.ID !== user.ID));
+      } catch (e) {
+        console.error("Failed to delete user", e);
+      }
+      return;
+    }
+
+    if (to === "delete-zone" && from === "banned") {
+      try {
+        await DeleteUser(user.ID);
+        setBannedUsers((prev) => prev.filter((u) => u.ID !== user.ID));
+      } catch (e) {
+        console.error("Failed to delete user", e);
+      }
       return;
     }
 
@@ -149,6 +174,23 @@ const ControlUsers = () => {
           toBan: true,
         };
 
+  const DeleteZone = () => {
+    const { setNodeRef, isOver } = useDroppable({
+      id: "delete-zone",
+    });
+
+    return (
+      <div
+        ref={setNodeRef}
+        className={`delete-zone ${
+          activeDrag ? "delete-zone-enabled" : ""
+        } ${isOver ? "delete-zone-over" : ""}`}
+      >
+        {activeDrag ? "Drop here to delete user" : "Delete User"}
+      </div>
+    );
+  };
+
   return (
     <>
       <DndContext
@@ -198,6 +240,7 @@ const ControlUsers = () => {
                 isBanned
                 type="banned"
               />
+              <DeleteZone />
             </div>
           </div>
         </div>
