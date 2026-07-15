@@ -25,11 +25,15 @@ const ControlUsers = () => {
   const [bannedUsers, setBannedUsers] = useState([]);
 
   const [pendingAction, setPendingAction] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const [showBanModal, setShowBanModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [roleLoading, setRoleLoading] = useState(false);
   const [roleError, setRoleError] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const [activeDrag, setActiveDrag] = useState(null);
 
@@ -101,22 +105,14 @@ const ControlUsers = () => {
     }
 
     if (to === "delete-zone" && isRole(from)) {
-      try {
-        await DeleteUser(user.ID);
-        roleLists[from].setter((prev) => prev.filter((u) => u.ID !== user.ID));
-      } catch (e) {
-        console.error("Failed to delete user", e);
-      }
+      setPendingDelete({ user, from });
+      setShowDeleteModal(true);
       return;
     }
 
     if (to === "delete-zone" && from === "banned") {
-      try {
-        await DeleteUser(user.ID);
-        setBannedUsers((prev) => prev.filter((u) => u.ID !== user.ID));
-      } catch (e) {
-        console.error("Failed to delete user", e);
-      }
+      setPendingDelete({ user, from: "banned" });
+      setShowDeleteModal(true);
       return;
     }
 
@@ -140,7 +136,7 @@ const ControlUsers = () => {
     try {
       await EditRole(user.ID, to);
     } catch (error) {
-      setRoleError("Ent Muhan");
+      setRoleError("Ent Muhan"); //! Need To Change
       setRoleLoading(false);
       return;
     }
@@ -152,6 +148,41 @@ const ControlUsers = () => {
     setShowRoleModal(false);
     setPendingAction(null);
     setRoleError("");
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setPendingDelete(null);
+    setDeleteError("");
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+
+    setDeleteLoading(true);
+    setDeleteError("");
+
+    try {
+      await DeleteUser(pendingDelete.user.ID);
+      if (pendingDelete.from === "banned") {
+        setBannedUsers((prev) =>
+          prev.filter((u) => u.ID !== pendingDelete.user.ID),
+        );
+      } else {
+        roleLists[pendingDelete.from].setter((prev) =>
+          prev.filter((u) => u.ID !== pendingDelete.user.ID),
+        );
+      }
+    } catch (e) {
+      setDeleteError("Failed to delete user");
+      setDeleteLoading(false);
+      return;
+    }
+
+    setDeleteLoading(false);
+    setShowDeleteModal(false);
+    setPendingDelete(null);
+    setDeleteError("");
   };
 
   const banProps =
@@ -269,6 +300,18 @@ const ControlUsers = () => {
             setPendingAction(null);
             setRoleError("");
           }}
+        />
+      )}
+
+      {showDeleteModal && pendingDelete && (
+        <ConfirmModal
+          open={showDeleteModal}
+          title="Delete User"
+          message={`Are you sure you want to delete ${pendingDelete.user.Username}?`}
+          loading={deleteLoading}
+          error={deleteError}
+          onConfirm={confirmDelete}
+          onCancel={closeDeleteModal}
         />
       )}
     </>
