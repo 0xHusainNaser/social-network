@@ -90,7 +90,8 @@
   color: #71717a;
 }
 
-.invite-user-row {
+.invite-user-row,
+.user-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -153,4 +154,9 @@
   text-align: center;
 
   color: #a1a1aa;
+}
+
+.search-box.home {
+  width: 130%;
+  margin-right: 10px;
 }

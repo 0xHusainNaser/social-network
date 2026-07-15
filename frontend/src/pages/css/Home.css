@@ -1,8 +1,22 @@
-#home{
-  width: 60%;
+#home {
+  width: 80%;
   height: 100dvh;
-  
+
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.home-layout {
+  display: flex;
+  width: 80%;
+  margin-left: 100px;
+}
+
+.users-list {
+  margin-top: 10px;
+  padding-left: 30px;
+  width: 20%;
+  display: flex;
+  flex-direction: column;
 }
