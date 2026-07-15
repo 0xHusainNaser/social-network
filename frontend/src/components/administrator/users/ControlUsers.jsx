@@ -173,7 +173,7 @@ const ControlUsers = () => {
           prev.filter((u) => u.ID !== pendingDelete.user.ID),
         );
       }
-    } catch (e) {
+    } catch (error) {
       setDeleteError("Failed to delete user");
       setDeleteLoading(false);
       return;
