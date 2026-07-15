@@ -140,7 +140,6 @@ const DirectMessages = ({ user }) => {
     if (imageFile) {
       formData.append("image", imageFile);
     }
-    // console.log("image:", imageFile);
     const messageId = (await FormAPI("/dms", formData)).DirectMessages;
 
     const sent = (await API("/dms", "PUT", { messageId })).DirectMessages;
@@ -179,10 +178,7 @@ const DirectMessages = ({ user }) => {
       y: e.clientY,
       message,
     });
-    console.log("Right Click:", message);
   };
-
-  console.log(GetCurrentDateTime());
 
   return (
     <div className="dm-page-layout">
@@ -361,7 +357,7 @@ const DirectMessages = ({ user }) => {
               ></X>
             )}
             <button id="submit-btn" type="button" onClick={sendMessage}>
-              Send
+              {isEdit ? "Update" : "Send"}
             </button>
           </div>
         </>
