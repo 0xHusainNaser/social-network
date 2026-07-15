@@ -132,7 +132,7 @@ export const Register = () => {
         })
       }
     } catch (error) {
-      console.error(error.response)
+      console.error(error)
       if (error.response.data.Register === 'Invalid Request Input') {
         setErrMsg({
           field: 'existUser',
