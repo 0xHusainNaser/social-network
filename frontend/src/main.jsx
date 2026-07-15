@@ -13,6 +13,7 @@ import Middleware from "./components/Middleware.jsx";
 //* get real avatar on control users
 //! add delete button to delete user in control user
 //! create tabel on report page
+//! show users avatar in search
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
