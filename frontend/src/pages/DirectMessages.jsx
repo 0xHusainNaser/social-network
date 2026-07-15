@@ -8,10 +8,10 @@ import { applyTheme, themes } from "../utils/themes";
 import { ImageFromBytes } from "../components/ImageFromBytes";
 import "./css/DirectMessages.css";
 import DmsUsersList from "../components/DmsUsersList";
-import defaultPfp from '../assets/images/default_pfp.jpg'
+import defaultPfp from "../assets/images/default_pfp.jpg";
 
-import {X} from 'lucide-react';
-import Loading from "../components/Loading";
+import { X } from "lucide-react";
+import { GetCurrentDateTime } from "../utils/administrator/funcs";import Loading from "../components/Loading";
 
 const MessagesPerBatch = 10;
 
@@ -29,7 +29,7 @@ const scrollToElement = (id, timeout = 0) => {
 const enrichMessages = async (messages, setMessage) => {
   if (!messages) return;
   const m = await Promise.all(
-    messages.map(async (msg) => await enrichDirectMessage(msg)),
+    messages?.map(async (msg) => await enrichDirectMessage(msg)),
   );
   setMessage(m);
 
@@ -39,7 +39,7 @@ const enrichMessages = async (messages, setMessage) => {
 const enrichLiveMessages = async (currentChat, setCurrentChat) => {
   if (!currentChat.messages) return;
   const enriched = await Promise.all(
-    currentChat.messages.map(async (msg) => await enrichDirectMessage(msg)),
+    currentChat.messages?.map(async (msg) => await enrichDirectMessage(msg)),
   );
   setCurrentChat((prev) => ({ ...prev, messages: enriched }));
 };
@@ -88,12 +88,10 @@ const DirectMessages = ({ user }) => {
     setSelectedTheme(saved);
     applyTheme(themes[saved]);
   }, []);
-  
+
   const [open, setOpen] = useState(messagedId ? true : false);
-  console.log("user", user);
 
   const navigate = useNavigate();
-
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -118,11 +116,11 @@ const DirectMessages = ({ user }) => {
       await enrichLiveMessages(currentChat, setCurrentChat);
     };
     asyncEffect();
-  }, [messages.length, currentChat.messages?.length]);
+  }, [messages?.length, currentChat.messages?.length]);
 
   useEffect(() => {
     setCurrentChat({ type: "direct", id: messagedId, messages: [] });
-        if (!messagedId) return;
+    if (!messagedId) return;
     const asyncEffect = async () => {
       setLoading(true)
       const prevChat = (
@@ -191,17 +189,16 @@ const DirectMessages = ({ user }) => {
     text = inputted,
     imageFile = image?.file || undefined,
   ) => {
-    // console.log(typeof text, typeof inputted);
+    const formData = new FormData();
+    formData.append("body", inputted || text || "");
     if (!text) return;
     if (isEdit && editingMessage) {
-      await API("/dms", "PUT", {
-        messageId: editingMessage.messageId,
-        body: inputted,
-      });
+      formData.append("messageId", editingMessage.messageId);
+      await FormAPI("/dms", formData, "PATCH");
 
       setCurrentChat((prev) => ({
         ...prev,
-        messages: prev.messages.map((m) =>
+        messages: prev.messages?.map((m) =>
           m.messageId === editingMessage.messageId
             ? { ...m, body: inputted }
             : m,
@@ -213,13 +210,10 @@ const DirectMessages = ({ user }) => {
       setInput("");
       return;
     }
-    const formData = new FormData();
     formData.append("userId", messagedId.toString());
-    formData.append("body", inputted || text || "");
     if (imageFile) {
       formData.append("image", imageFile);
     }
-    // console.log("image:", imageFile);
     const messageId = (await FormAPI("/dms", formData)).DirectMessages;
 
     const sent = (await API("/dms", "PUT", { messageId })).DirectMessages;
@@ -258,12 +252,9 @@ const DirectMessages = ({ user }) => {
       y: e.clientY,
       message,
     });
-    console.log("Right Click:", message);
   };
-  // console.log(menu);
 
-
-return (
+  return (
     <div className="dm-page-layout">
       <DmsUsersList open={open} setOpen={setOpen} />
 
@@ -288,10 +279,7 @@ return (
           <div className="dm-header">
             <div className="dm-received-info">
               {receivedUser?.HasAvatar ? (
-                <ImageFromBytes
-                  cName="main-pfp"
-                  bytes={receivedUser?.avatar}
-                />
+                <ImageFromBytes cName="main-pfp" bytes={receivedUser?.avatar} />
               ) : (
                 <img
                   loading="lazy"
@@ -314,7 +302,7 @@ return (
                 onChange={(e) => changeTheme(e.target.value)}
                 className="theme-select"
               >
-                {Object.keys(themes).map((key) => (
+                {Object.keys(themes)?.map((key) => (
                   <option key={key} value={key}>
                     {themes[key].name}
                   </option>
@@ -325,14 +313,16 @@ return (
 
           <div className="chat-dm" id="messages" ref={chatBoxEle}>
             {loading && <Loading />}
-            {messages.map((message) => {
+            {messages?.map((message) => {
               const isMine = message.sender.userId == user?.ID;
 
               return (
                 <div
                   className={isMine ? "sent-dm" : "received-dm"}
                   key={message.messageId}
-                  onContextMenu={isMine ? (e) => handleRightClick(e, message) : undefined}
+                  onContextMenu={
+                    isMine ? (e) => handleRightClick(e, message) : undefined
+                  }
                   id={`dm-${message.messageId}`}
                 >
                   <div className="message-content">
@@ -361,7 +351,9 @@ return (
                 <div
                   className={isMine ? "sent-dm" : "received-dm"}
                   key={message.messageId}
-                  onContextMenu={isMine ? (e) => handleRightClick(e, message) : undefined}
+                  onContextMenu={
+                    isMine ? (e) => handleRightClick(e, message) : undefined
+                  }
                 >
                   <div className="message-content">
                     {message.body && <p>{message.body}</p>}
@@ -431,38 +423,74 @@ return (
                 }
               }}
             />
-
+            {isEdit && (
+              <X
+                onClick={() => {
+                  setIsEdit(false);
+                  setEditingMessage(null);
+                  setInput("");
+                }}
+              ></X>
+            )}
             <button id="submit-btn" type="button" onClick={sendMessage}>
-              Send
+              {isEdit ? "Update" : "Send"}
             </button>
           </div>
         </>
-        </div>
-        {menu && (
-          <div
-            className="context-menu"
-            style={{
-              top: menu.y,
-              left: menu.x,
+      </div>
+      {menu && (
+        <div
+          className="context-menu"
+          style={{
+            top: menu.y,
+            left: menu.x,
+          }}
+        >
+          <button
+            disabled={
+              new Date(GetCurrentDateTime().replace(" ", "T") + "Z") >
+              new Date(menu.message.TimeToEdit.replace(" ", "T") + "Z")
+            }
+            onClick={() => {
+              setIsEdit(true);
+              setEditingMessage(menu.message);
+              setInput(menu.message.body);
             }}
           >
-            <button
-              onClick={() => {
-                setIsEdit(true);
-                setEditingMessage(menu.message);
-                setInput(menu.message.body);
-              }}
-            >
-              Edit
-            </button>
-            <button className="danger" onClick={() => deleteMsg(menu.message)}>
-              Delete
-            </button>
-          </div>
-        )}
-      </div>
-      
+            Edit
+          </button>
+          <button
+            disabled={
+              new Date(GetCurrentDateTime().replace(" ", "T") + "Z") >
+              new Date(menu.message.TimeToEdit.replace(" ", "T") + "Z")
+            }
+            className="danger"
+            onClick={async () => {
+              try {
+                await deleteMsg(menu.message);
 
-);
-}
+                setMessages((prev) =>
+                  prev.filter(
+                    (msg) => msg.messageId !== menu.message.messageId,
+                  ),
+                );
+
+                setCurrentChat((prev) => ({
+                  ...prev,
+                  messages: prev.messages?.filter(
+                    (msg) => msg.messageId !== menu.message.messageId,
+                  ),
+                }));
+
+                setMenu(null);
+              } catch (error) {}
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 export default DirectMessages;

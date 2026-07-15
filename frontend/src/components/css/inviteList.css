@@ -90,7 +90,8 @@
   color: #71717a;
 }
 
-.invite-user-row {
+.invite-user-row,
+.user-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -110,7 +111,8 @@
   background: #26262c;
 }
 
-.invite-user-row button {
+.invite-btn,
+.invited-btn {
   width: 34px;
   height: 34px;
 
@@ -121,7 +123,7 @@
   border: none;
   border-radius: 8px;
 
-  background: #7c5cff;
+  background: var(--accent);
   color: white;
 
   cursor: pointer;
@@ -129,9 +131,21 @@
   transition: 0.2s;
 }
 
-.invite-user-row button:hover {
-  background: #6d4eff;
+.invite-btn:hover {
   transform: scale(1.05);
+}
+
+.invited-btn {
+  background: red;
+  color: white;
+  cursor: pointer;
+}
+.invited-btn:hover {
+  transform: scale(1.05);
+}
+.loading-btn {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 .invite-empty {
@@ -140,4 +154,9 @@
   text-align: center;
 
   color: #a1a1aa;
+}
+
+.search-box.home {
+  width: 130%;
+  margin-right: 10px;
 }

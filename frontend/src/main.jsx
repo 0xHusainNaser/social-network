@@ -6,9 +6,14 @@ import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
 import Middleware from "./components/Middleware.jsx";
 
+//* groups
 //* must to add confirm modal when block user
-//!groups
-//!must to make admins can delete comments
+//* in group invite list complete when user already invited to can cancle invite
+//* must to make admins can delete comments
+//* get real avatar on control users
+//! add delete button to delete user in control user
+//! create tabel on report page
+//! show users avatar in search
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

@@ -413,3 +413,9 @@
 .context-menu button.danger:hover {
   background: rgba(239, 68, 68, 0.12);
 }
+
+
+.context-menu button:disabled {
+  color: gray;
+  cursor: not-allowed;
+}

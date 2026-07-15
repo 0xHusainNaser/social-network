@@ -17,25 +17,23 @@ export function formatTimeAgo(dateString) {
   const diffDay = Math.floor(diffHour / 24);
   const diffWeek = Math.floor(diffDay / 7);
 
-
   // Less than 1 minute
   if (diffSec < 60) return "Just now";
 
   // Less than 1 hour
-  if (diffMin < 60) return `${diffMin}m`
+  if (diffMin < 60) return `${diffMin}m`;
 
   // Less than 1 day
-  if (diffHour < 24) return `${diffHour}h`
+  if (diffHour < 24) return `${diffHour}h`;
 
   // Less than 1 week
-  if (diffDay < 7) return `${diffDay}d`
-
+  if (diffDay < 7) return `${diffDay}d`;
 
   // Older than 2 weeks → exact date
   return inputDate.toLocaleString("en-GB", {
     day: "2-digit",
     month: "2-digit",
-    year: "numeric"
+    year: "numeric",
   });
 }
 
@@ -83,13 +81,21 @@ export const enrichPost = async (post) => {
   });
 };
 
-export const getUserAndAvatar = async (userId) => {
-  const res = await API("/profile", "PUT", { userId });
-  const user = res.Profile;
+export const getUserAndAvatar = async (userId, isAdmin = false) => {
+  const res = await API(isAdmin ? "/admin/users" : "/profile", "PUT", {
+    userId,
+  });
+  const user = isAdmin ? res["Admin-Users"] : res.Profile;
+  // console.log(user, isAdmin);
 
-  const avatar = user.HasAvatar
-    ? await ImageAPI("/profile", { userId, avatar: true })
+  const avatar = user?.HasAvatar
+    ? await ImageAPI(isAdmin ? "/admin/users" : "/profile", {
+        userId,
+        avatar: true,
+      })
     : defaultPfp;
+  // console.log({ ...user, avatar }, isAdmin);
+
   return { ...user, avatar };
 };
 
@@ -218,7 +224,7 @@ export const enrichGroupMessages = async (messages) => {
       return {
         ...message,
         user: { username: profile.Username, avatar },
-        image
+        image,
       };
     }),
   );

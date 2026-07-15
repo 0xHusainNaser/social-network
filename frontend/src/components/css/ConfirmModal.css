@@ -32,9 +32,20 @@
 }
 
 .confirm-box p {
-  margin: 0 0 18px 0;
+  margin: 0 0 6px 0;
   font-size: 14px;
   color: #a1a1aa;
+  line-height: 1.4;
+}
+
+.confirm-box .modal-error {
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  color: #ff4d4d;
+  background: rgba(255, 61, 61, 0.1);
+  border: 1px solid rgba(255, 61, 61, 0.2);
+  border-radius: 8px;
+  padding: 10px 12px;
   line-height: 1.4;
 }
 

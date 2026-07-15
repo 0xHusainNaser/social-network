@@ -9,7 +9,8 @@ const Ban = ({
   setUpdateList,
   toBan,
   onClose,
-  menuRef
+  menuRef,
+  newRole
 }) => {
   const [isPermanent, setIsPermanent] = useState(true)
   const [expiry, setExpiry] = useState('')
@@ -49,7 +50,7 @@ const Ban = ({
 
     if (userIndex === -1) return
 
-    const user = users[userIndex]
+    const user = { ...users[userIndex], ...(newRole ? { Role: newRole } : {}) }
 
     const newUsers = users.filter((u) => u.ID !== userId)
 

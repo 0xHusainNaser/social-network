@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { GetReport } from "../../../utils/reports/funcs";
 import { useNavigate } from "react-router-dom";
 import { API } from "../../../api/general";
-import { formatTimeAgo } from "../../../utils/helpers";
+import { formatTimeAgo, LimitLength } from "../../../utils/helpers";
+import "../css/Reports.css";
+import { DataGrid } from "@mui/x-data-grid";
 
 const ShowReports = () => {
   const [reports, setReports] = useState([]);
@@ -32,30 +34,58 @@ const ShowReports = () => {
       state: { commentId },
     });
   };
+  const columns = [
+    { field: "reportId", headerName: "ID", width: 90 },
+    { field: "content", headerName: "Content", flex: 1 },
+    { field: "objectId", headerName: "Object ID", width: 120 },
+    { field: "objectType", headerName: "Object Type", width: 180 },
+    { field: "reporterId", headerName: "Reporter ID", width: 120 },
+    {
+      field: "createdAt",
+      headerName: "Created At",
+      width: 170,
+      valueGetter: (value) => formatTimeAgo(value),
+    },
+    {
+      field: "view",
+      headerName: "View Object",
+      width: 150,
+      sortable: false,
+      filterable: false,
+      renderCell: (params) => (
+        <button
+          className="view-button"
+          onClick={() => {
+            const report = params.row;
+
+            if (report.objectType === "post_comments") {
+              getComment(report.objectId);
+            } else {
+              navigate(`${PATHS[report.objectType]}${report.objectId}`);
+            }
+          }}
+        >
+          View
+        </button>
+      ),
+    },
+  ];
+
+  const rows = reports.map((report) => ({
+    id: report.reportId,
+    ...report,
+  }));
 
   return (
     <>
-      <div>ShowReports</div>
-      <div className="blue-box">
-        {reports &&
-          reports.map((report) => (
-            <div key={report.reportId} className="red-box">
-              <p>Report ID: {report.reportId}</p>
-              <p>Content: {report.content}</p>
-              <p>Object ID: {report.objectId}</p>
-              <p>Object Type: {report.objectType}</p>
-              <p>Created: {formatTimeAgo(report.createdAt)}</p>
-              <button
-                onClick={() => {
-                  report.objectType === "post_comments"
-                    ? getComment(report.objectId)
-                    : navigate(`${PATHS[report.objectType]}${report.objectId}`);
-                }}
-              >
-                See The Object
-              </button>
-            </div>
-          ))}
+      <div className="reports">
+        {reports.length > 0 && (
+          <DataGrid
+          className="reports-table"
+            rows={rows}
+            columns={columns}
+          />
+        )}
       </div>
     </>
   );
