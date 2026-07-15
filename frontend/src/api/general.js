@@ -18,7 +18,7 @@ export const API = async (route, method = "PUT", data = {}) => {
     console.log("err: ", errorMsg);
     throw new Error(`${path}: ${err}`);
   }
-}; // i
+};
 
 export const ImageAPI = async (route, data) => {
   const res = await fetch(`${API_URL}${route}`, {
@@ -45,7 +45,11 @@ export const FormAPI = async (route, formData, method = "POST") => {
   if (res.ok) {
     return await res.json();
   } else {
-    throw new Error("somthing bad");
+    const errorMsg = await res.json();
+    const path = Object.keys(errorMsg);
+    const err = Object.values(errorMsg);
+    console.log("err: ", errorMsg);
+    throw new Error(`${path}: ${err}`);
   }
 };
 

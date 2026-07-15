@@ -95,7 +95,7 @@ const Profile = ({ me, setUser }) => {
                     >
                       Activities
                     </button>
-                    <button onClick={() => setTab("blocks")}>Blocks</button>
+                    <button className={tab === "blocks" ? "active" : ""} onClick={() => setTab("blocks")}>Blocks</button>
                   </>
                 )}
                 <button

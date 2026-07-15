@@ -5,7 +5,7 @@
   display: flex;
   gap: 10px;
   width: 100%;
-  padding: 0px 16px;
+  padding: 0px 0px;
 }
 .create-post-container.group {
   display: flex;

@@ -12,6 +12,20 @@ import eventIcon from "../assets/icons/event.svg";
 //      "objectId": 10,
 //      "action": "follow" or "request" or "invite",
 //  }
+
+const formattedDate = (dateString) => {
+  const date = new Date(dateString.replace(" ", "T"));
+
+  return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} - ${date.toLocaleTimeString(
+    "en-US",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  )}`;
+};
+
 export const MessageSelector = async (data) => {
   if (data.sent === true) {
     const receiver = (await API("/profile", "PUT", { userId: data.receiverId }))
@@ -24,7 +38,7 @@ export const MessageSelector = async (data) => {
         .Events;
       const group = (await API("/groups", "PUT", { groupId: event.groupId }))
       .Groups;
-      return `You have created an event in ${group.title} at ${event.time}`
+      return `You have created an event in ${group.title} at ${formattedDate(event.start)}`
     }
     const group = (await API("/groups", "PUT", { groupId: data.objectId }))
       .Groups;
@@ -44,7 +58,9 @@ export const MessageSelector = async (data) => {
         .Events;
       const group = (await API("/groups", "PUT", { groupId: event.groupId }))
       .Groups;
-      return `${sender.Username} have created an event in (${group.title}) at ${event.time}`
+      console.log(event);
+      
+      return `${sender.Username} have created an event in (${group.title}) at ${formattedDate(event.start)}`
     }
     const group = (await API("/groups", "PUT", { groupId: data.objectId }))
       .Groups;

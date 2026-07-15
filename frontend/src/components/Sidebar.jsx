@@ -12,6 +12,8 @@ import notifyOutlineIcon from '../assets/icons/sidebar/notify-outline.png'
 import groupFilledIcon from '../assets/icons/sidebar/group-filled.png'
 import groupOutlineIcon from '../assets/icons/sidebar/group-outline.png'
 
+import { MessageSquare } from 'lucide-react';
+
 import './css/Sidebar.css'
 import { ImageFromBytes } from './ImageFromBytes'
 import { useEffect, useRef, useState } from 'react'
@@ -76,7 +78,7 @@ export const Sidebar = ({ user, setUser }) => {
       outline: `${notifyOutlineIcon}`,
       filled: `${notifyFilledIcon}`
     },
-    { to: '/dms', text: 'Direct Messages' },
+    { to: '/dms', text: 'Direct Messages', outline: `${<MessageSquare color="white" />}`, filled: `${<MessageSquare fill="white" />}` },
     {
       to: '/groups',
       text: 'Groups',
@@ -103,7 +105,7 @@ export const Sidebar = ({ user, setUser }) => {
     <aside className={`sidebar ${isExpanded ? '' : 'collapsed'}`}>
       <nav className="sidebar-nav">
         <div className={isExpanded ? 'expanded' : 'collapsed'}>
-          <Switch set={setIsExpanded} value={isExpanded} />
+          <Switch className="menuBurger" set={setIsExpanded} value={isExpanded} />
         </div>
         {filteredLinks.map((link) => {
           const isActive =
@@ -115,12 +117,13 @@ export const Sidebar = ({ user, setUser }) => {
               className={`sidebar-link ${isExpanded ? '' : 'collapsed'}  ${isActive ? 'active' : ''}`}
               key={link.to}
             >
-              <img
+              {link.to==='/dms'? <MessageSquare size={20} fill={isActive ? "white":"none"}/> : <img
                 loading="lazy"
                 src={isActive ? link.filled : link.outline}
                 alt={`${link.text} icon`}
                 className="sidebar-link-icon"
-              />
+              />}
+              
               <span
                 className={`sidebar-link-text ${isExpanded ? '' : 'collapsed'}`}
               >
