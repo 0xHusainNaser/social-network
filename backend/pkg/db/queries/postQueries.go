@@ -181,6 +181,7 @@ func GetUserPosts(userId, targetId, steps int) ([]global.Post, error) {
 			operation = "<"
 		}
 	}
+	steps = int(math.Abs(float64(steps)))
 	query := `
 		SELECT post_id, user_id, COALESCE(group_id, 0) AS group_id, header, body, COALESCE(image, '') AS image, privacy_level, created_at
 		FROM posts

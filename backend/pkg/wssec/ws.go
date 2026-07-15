@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"social-network/pkg/middleware"
 	"social-network/pkg/responses"
+	"sync"
 
 	"github.com/gorilla/websocket"
 )
@@ -16,12 +17,13 @@ var upgrader = websocket.Upgrader{
 }
 
 var (
-	Connections = make(map[int]Connection) // map[UserID]Connection
+	Connections = make(map[int]*Connection) // map[UserID]Connection
 )
 
 type Connection struct {
 	Chan chan<- Notification
 	Conn *websocket.Conn
+	Mu   sync.Mutex
 }
 
 const (
@@ -68,7 +70,7 @@ func HandlerWebSocket(w http.ResponseWriter, r *http.Request) {
 
 	channel := make(chan Notification)
 	connection := Connection{Chan: channel, Conn: ws}
-	Connections[session.UserID] = connection
+	Connections[session.UserID] = &connection
 
 	go readLoop(&connection)
 
@@ -88,7 +90,9 @@ func HandlerWebSocket(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
+		connection.Mu.Lock()
 		err := ws.WriteJSON(notification)
+		connection.Mu.Unlock()
 		if err != nil {
 			log.Printf("error %s:{ SAD } - %v", path, err)
 			return
