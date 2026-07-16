@@ -5,6 +5,7 @@ import "./index.css";
 import App from "./App.jsx";
 import Global from "./components/GlobalContext.jsx";
 import Middleware from "./components/Middleware.jsx";
+import { ErrorProvider } from "./components/ErrorContext.jsx";
 
 //* groups
 //* must to add confirm modal when block user
@@ -19,7 +20,9 @@ createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <Middleware>
         <Global>
-          <App />
+          <ErrorProvider>
+            <App />
+          </ErrorProvider>
         </Global>
       </Middleware>
     </BrowserRouter>

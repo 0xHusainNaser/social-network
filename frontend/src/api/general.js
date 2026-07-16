@@ -1,3 +1,5 @@
+import { showError } from "../utils/errorService";
+
 const API_URL = "/api";
 
 export const API = async (route, method = "PUT", data = {}) => {
@@ -16,6 +18,7 @@ export const API = async (route, method = "PUT", data = {}) => {
     const path = Object.keys(errorMsg);
     const err = Object.values(errorMsg);
     console.log("err: ", errorMsg);
+    showError(JSON.stringify(err));
     throw new Error(`${path}: ${err}`);
   }
 };
@@ -32,6 +35,7 @@ export const ImageAPI = async (route, data) => {
   if (res.ok) {
     return await res.blob();
   } else {
+    showError("Error");
     throw new Error("somthing bad");
   }
 };
@@ -48,7 +52,7 @@ export const FormAPI = async (route, formData, method = "POST") => {
     const errorMsg = await res.json();
     const path = Object.keys(errorMsg);
     const err = Object.values(errorMsg);
-    console.log("err: ", errorMsg);
+    showError(JSON.stringify(err));
     throw new Error(`${path}: ${err}`);
   }
 };
