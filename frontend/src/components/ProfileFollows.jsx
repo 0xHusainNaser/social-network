@@ -81,7 +81,7 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
             {showfollowers && (
               <div className="profile-follow-box">
                 <div className="profile-follow-head">
-                  Followers: {followers.length}
+                  total: {followers.length}
                 </div>
                 {filteredUsers.length > 0 ? (
                   filteredUsers.map(([key, value]) => (
@@ -97,7 +97,7 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
             {!showfollowers && (
               <div className="profile-follow-box">
                 <div className="profile-follow-head">
-                  Following: {following.length}
+                  total: {following.length}
                 </div>
                 {filteredUsers.length > 0 ? (
                   filteredUsers.map(([key, value]) => (
