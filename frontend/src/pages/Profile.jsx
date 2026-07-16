@@ -45,7 +45,7 @@ const Profile = ({ me, setUser }) => {
           <div>
             <ProfilePosts />
             <ProfileGroups />
-            <ProfileFollows />
+            {/* <ProfileFollows /> */}
           </div>
         );
       case "aboutMe":

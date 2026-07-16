@@ -14,6 +14,7 @@ import publicIcon from "../assets/icons/unlock.svg";
 import EditProfile from "./EditProfile";
 import defaultPfp from "../assets/images/default_pfp.jpg";
 import ConfirmModal from "./ConfirmModal";
+import ProfileFollows from "./ProfileFollows";
 
 const ProfileDetails = ({ id, me, setUser }) => {
   const navigate = useNavigate();
@@ -31,6 +32,8 @@ const ProfileDetails = ({ id, me, setUser }) => {
   const [isEditModal, setIsEditModal] = useState(false);
   const [error, setError] = useState(false);
   const [blockModal, setBlockModal] = useState(false);
+  const [showFollowers, setShowFollowers] = useState(false);
+  const [openFollows, setOpenFollows] = useState(false);
   useEffect(() => {
     const asyncEffect = async () => {
       setError(false);
@@ -149,6 +152,8 @@ const ProfileDetails = ({ id, me, setUser }) => {
       })
     : null;
 
+  console.log(id, ":", me);
+
   if (error) {
     return (
       <div className="profile-details-wrapper">
@@ -218,7 +223,8 @@ const ProfileDetails = ({ id, me, setUser }) => {
                   Report
                 </button>
                 <div className="profile-relationship-actions">
-                {followingUsernames.includes(details.Username) || followerUsernames.includes(details.Username) ? (
+                  {followingUsernames.includes(details.Username) ||
+                  followerUsernames.includes(details.Username) ? (
                     <button
                       onClick={() => {
                         navigate(`/dms/${id}`);
@@ -228,20 +234,36 @@ const ProfileDetails = ({ id, me, setUser }) => {
                     >
                       Message
                     </button>
-                ) : <></>}
-                {followingUsernames.includes(details.Username) ? (
-                  <button onClick={unfollow} className="unfollow-btn" type="button">
-                    Unfollow
-                  </button>
-                ) : isRequested.exists ? (
-                  <button onClick={follow} className="unfollow-btn" type="button">
-                    Requested
-                  </button>
-                ) : (
-                  <button onClick={follow} className="follow-btn" type="button">
-                    {followerUsernames.includes(details.Username) ? "Follow Back" : "Follow"}
-                  </button>
-                )}
+                  ) : (
+                    <></>
+                  )}
+                  {followingUsernames.includes(details.Username) ? (
+                    <button
+                      onClick={unfollow}
+                      className="unfollow-btn"
+                      type="button"
+                    >
+                      Unfollow
+                    </button>
+                  ) : isRequested.exists ? (
+                    <button
+                      onClick={follow}
+                      className="unfollow-btn"
+                      type="button"
+                    >
+                      Requested
+                    </button>
+                  ) : (
+                    <button
+                      onClick={follow}
+                      className="follow-btn"
+                      type="button"
+                    >
+                      {followerUsernames.includes(details.Username)
+                        ? "Follow Back"
+                        : "Follow"}
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -256,7 +278,11 @@ const ProfileDetails = ({ id, me, setUser }) => {
                 <span className="profile-privacy">
                   <img
                     src={details.Privacy === 0 ? publicIcon : privateIcon}
-                    alt={details.Privacy === 0 ? "Public profile" : "Private profile"}
+                    alt={
+                      details.Privacy === 0
+                        ? "Public profile"
+                        : "Private profile"
+                    }
                   />
                   {details.Privacy === 0 ? "Public" : "Private"}
                 </span>
@@ -265,22 +291,40 @@ const ProfileDetails = ({ id, me, setUser }) => {
             </div>
           </div>
 
-          <p className="bio">
-            {details.Bio || "No bio yet."}
-          </p>
+          <p className="bio">{details.Bio || "No bio yet."}</p>
           <div className="profile-meta">
             {joinedDate && <span>Joined {joinedDate}</span>}
             {details.Role && <span>{details.Role}</span>}
           </div>
           {details?.follows != undefined && (
             <div className="profile-stats">
-              <span>
+              <span
+                style={{
+                  cursor: id === 0 || id === me.ID ? "pointer" : "default",
+                }}
+                onClick={() => {
+                  if (id === 0 || id === me.ID) {
+                    setShowFollowers(true);
+                    setOpenFollows(true);
+                  }
+                }}
+              >
                 <strong>
                   {Object.keys(details?.follows?.followers).length}
                 </strong>{" "}
                 Followers
               </span>
-              <span>
+              <span
+                style={{
+                  cursor: id === 0 || id === me.ID ? "pointer" : "default",
+                }}
+                onClick={() => {
+                  if (id === 0 || id === me.ID) {
+                    setShowFollowers(false);
+                    setOpenFollows(true);
+                  }
+                }}
+              >
                 <strong>
                   {Object.keys(details?.follows?.following).length}
                 </strong>{" "}
@@ -314,6 +358,13 @@ const ProfileDetails = ({ id, me, setUser }) => {
             setBlockModal(false);
           }}
           onCancel={() => setBlockModal(false)}
+        />
+      )}
+      {openFollows && showFollowers !== null && (
+        <ProfileFollows
+          id={id}
+          showfollowers={showFollowers}
+          setShowFollowers={setShowFollowers}
         />
       )}
     </div>

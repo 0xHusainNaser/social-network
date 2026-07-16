@@ -392,6 +392,258 @@
   line-height: 1.55;
 }
 
+.profile-follows-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+
+  animation: profile-follows-overlay-in 0.18s ease;
+}
+
+.profile-follows-popout {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 100%);
+  height: min(80vh, 720px);
+  max-height: 90vh;
+
+  color: var(--text);
+  background: rgba(20, 20, 20, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+
+  animation: profile-follows-modal-in 0.2s ease;
+}
+
+.profile-follows-topbar {
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 14px 16px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(20, 20, 20, 0.92);
+}
+
+.profile-follows-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.profile-follows-tabs button {
+  min-height: 38px;
+  padding: 8px 16px;
+
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.profile-follows-tabs button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.profile-follows-tabs button.active {
+  color: #ffffff;
+  background: var(--warning, #f0bb00);
+  border-color: var(--warning, #f0bb00);
+}
+
+.profile-follows-close {
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+
+  color: #d8d8d8;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.profile-follows-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.profile-follows-close:active {
+  transform: scale(0.93);
+}
+
+.profile-follows-popout > .search-box {
+  flex-shrink: 0;
+  margin: 14px 16px 0;
+}
+
+.profile-follows-popout > .profile-follow-box {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  margin: 14px 16px 16px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.profile-follows-popout > .profile-follow-box > .profile-follow-head {
+  flex-shrink: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  background: transparent;
+}
+
+.profile-follows-popout > .profile-follow-box > a {
+  flex-shrink: 0;
+  display: block;
+  text-decoration: none;
+}
+
+.profile-follows-popout > .profile-follow-box > a > .profile-follow-user {
+  padding: 14px 16px;
+
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.profile-follows-popout > .profile-follow-box > a:hover > .profile-follow-user {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.profile-follows-popout > .profile-follow-box > .profile-follow-empty {
+  flex-shrink: 0;
+  padding: 28px 16px;
+
+  text-align: center;
+
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+}
+
+.profile-follows-popout > .profile-follow-loading {
+  flex-shrink: 0;
+  padding: 28px 16px;
+
+  text-align: center;
+
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.92rem;
+}
+
+.profile-follows-popout > .profile-follow-box {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+
+.profile-follows-popout > .profile-follow-box::-webkit-scrollbar {
+  width: 8px;
+}
+
+.profile-follows-popout > .profile-follow-box::-webkit-scrollbar-thumb {
+  background: #3a3a3a;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+
+@keyframes profile-follows-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes profile-follows-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 680px) {
+  .profile-follows-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .profile-follows-popout {
+    width: 100%;
+    max-height: 92dvh;
+
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
 .profile-follows {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
