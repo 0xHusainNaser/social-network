@@ -84,7 +84,7 @@ export const Register = () => {
   const location = useLocation()
   const fromIntra = location.state?.fromIntra || false
   const intra = location.state?.intra || {}
-
+  const [isClicked,setIsClicked] = useState(false)
   const navigate = useNavigate()
   const[loading,setLoading] = useState(false)
   const [errMsg, setErrMsg] = useState({ field: '', msg: '' })
@@ -109,38 +109,45 @@ export const Register = () => {
     setErrMsg({ field: '', msg: '' })
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    const formData = new FormData()
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    Object.keys(data).forEach((key) => {
-      formData.append(key, data[key])
-    })
+  if (loading) return; 
 
-    try {
-      if (fromIntra) {
-        const res = await API('/register/intra', 'POST', {
-          username: data.username
-        })
-        navigate('/login/intra')
-      } else {
-        const response = await FormAPI('/register', formData)
-        console.log('Registration successful:', response)
-        navigate('/verify', {
-          state: { email: data.email }
-        })
-      }
-    } catch (error) {
-      console.error(error)
-      if (error.response.data.Register === 'Invalid Request Input') {
-        setErrMsg({
-          field: 'existUser',
-          msg: 'Email or Username is already in use'
-        })
-      }
+  setLoading(true);
+
+  const formData = new FormData();
+  Object.keys(data).forEach((key) => {
+    formData.append(key, data[key]);
+  });
+
+  try {
+    if (fromIntra) {
+      await API("/register/intra", "POST", {
+        username: data.username,
+      });
+      navigate("/login/intra");
+    } else {
+      const response = await FormAPI("/register", formData);
+      console.log("Registration successful:", response);
+
+      navigate("/verify", {
+        state: { email: data.email },
+      });
     }
+  } catch (error) {
+    console.error(error);
+
+    if (error.response?.data?.Register === "Invalid Request Input") {
+      setErrMsg({
+        field: "existUser",
+        msg: "Email or Username is already in use",
+      });
+    }
+  } finally {
+    setLoading(false);
   }
+};
   const handleInputsChange = (e) => {
     const name = e.target.name
     const value = name === 'avatar' ? e.target.files[0] : e.target.value
@@ -572,7 +579,7 @@ export const Register = () => {
               </>
             )}
             {((fromIntra && step === 2) || step === 3) && (
-              <button type="submit">Register</button>
+              <button type="submit" style={{cursor: loading ? "wait" :"default"}} disabled={loading}>{loading ? "Registering..." : "Register"}</button>
             )}
           </div>
           {step === 1 && !fromIntra && (
