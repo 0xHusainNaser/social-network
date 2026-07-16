@@ -86,7 +86,7 @@ export const Register = () => {
   const intra = location.state?.intra || {}
 
   const navigate = useNavigate()
-
+  const[loading,setLoading] = useState(false)
   const [errMsg, setErrMsg] = useState({ field: '', msg: '' })
   const [data, setData] = useState({
     username: '',
@@ -111,7 +111,7 @@ export const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-
+    setLoading(true)
     const formData = new FormData()
 
     Object.keys(data).forEach((key) => {
@@ -455,6 +455,12 @@ export const Register = () => {
           {!fromIntra && step === 3 && (
             <div className="step3">
               {/* Avatar */}
+              {loading && (
+                <div className="loading-overlay" role="status" aria-live="polite">
+                  <div className="loading-spinner" />
+                  <span className="loading-text">Please wait…</span>
+                </div>
+              )}
               <div className="avatar-input">
                 <label htmlFor="avatar-upload">
                   <img
