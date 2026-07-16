@@ -63,6 +63,7 @@ const GroupCard = ({ data, mine = false, onClick = () => {} }) => {
       });
       setIsInvited(false);
       setInviteNotificationId("");
+      navigate(`/group/${groupId}`);
       return;
     }
 
