@@ -44,16 +44,16 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
         <div className="profile-follows-topbar">
           <div className="profile-follows-tabs">
             <button
-              className={!showfollowers ? "active" : ""}
-              onClick={() => setShowFollowers(false)}
-            >
-              Following
-            </button>
-            <button
               className={showfollowers ? "active" : ""}
               onClick={() => setShowFollowers(true)}
             >
               Followers
+            </button>
+            <button
+              className={!showfollowers ? "active" : ""}
+              onClick={() => setShowFollowers(false)}
+            >
+              Following
             </button>
           </div>
           <button
@@ -65,8 +65,8 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
             <X />
           </button>
         </div>
-        <div className="search-box home">
-          <Search className="search-icon home" />
+        <div className="search-box">
+          <Search className="search-icon" />
           <input
             type="text"
             placeholder="Search users..."
