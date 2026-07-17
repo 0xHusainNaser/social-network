@@ -8,22 +8,11 @@ import (
 	"social-network/pkg/responses"
 )
 
-/*
-	{
-		"userId":1
-	}
-*/
+// ill just make it take nothing, or empty data
+// could this be a security risk? i don't know...
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	var request global.User
-	if err := JsonRequest(w, r, global.Logout, &request); err != nil {
-		return
-	}
 	session, _ := middleware.AuthMW(r)
-	if request.ID != session.UserID {
-		responses.Forbidden(w, global.Logout)
-		return
-	}
-	if err := queries.DeleteSessionByUser(request.ID); err != nil {
+	if err := queries.DeleteSessionByUser(session.UserID); err != nil {
 		responses.DBError(w, err, global.Logout)
 		return
 	}

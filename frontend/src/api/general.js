@@ -1,3 +1,5 @@
+import { GlobalNavigation } from "../components/GlobalContext";
+
 const API_URL = "/api";
 
 export const API = async (route, method = "PUT", data = {}) => {
@@ -12,6 +14,9 @@ export const API = async (route, method = "PUT", data = {}) => {
   if (res.ok) {
     return await res.json();
   } else {
+    if (res.status == 503) {
+      GlobalNavigation("/error/maintenance")
+    }
     const errorMsg = await res.json();
     const path = Object.keys(errorMsg);
     const err = Object.values(errorMsg);
@@ -32,7 +37,7 @@ export const ImageAPI = async (route, data) => {
   if (res.ok) {
     return await res.blob();
   } else {
-    throw new Error("somthing bad");
+    throw new Error("something bad");
   }
 };
 
@@ -66,7 +71,10 @@ export const SafeAPI = async (route, method = "PUT", data = {}) => {
   try {
     return [res.status, await res.json()];
   } catch {
-    console.log(`error{1158564}: [route: ${route}, method:${method}, data: ${data}], status: ${res.status}`)
+    console.log(`error{1158564}: [route: ${route}, method:${method}], status: ${res.status},`, "data:", data)
+    if (res.status == 503) {
+      GlobalNavigation("/error/maintenance")
+    }
     return [res.status, null];
   }
 };
