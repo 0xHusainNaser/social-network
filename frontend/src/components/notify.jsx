@@ -47,7 +47,7 @@ const Notify = ({ message = {}, setter = () => {} }) => {
   return (
     <div
   className="warning"
-  onDoubleClick={() => {
+  onClick={() => {
     navigate(data.url);
     selfDelete();
   }}
