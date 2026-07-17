@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { API } from "../api/general";
 import { useNavigate, useLocation } from "react-router-dom";
+import { formatTimeAgo } from "../utils/helpers";
 
 const DmsUsersList = ({ open, setOpen }) => {
   const [username, setUsername] = useState("");
@@ -50,14 +51,14 @@ const DmsUsersList = ({ open, setOpen }) => {
               id: Number(id),
               username,
               body: `${myUsername.current == lastMessage.sender.username? "You" :  lastMessage.sender.username}: ${lastMessage?.body}` || "No messages yet",
-              createdAt: lastMessage?.createdAt || new Date().toISOString(),
+              createdAt: formatTimeAgo(lastMessage?.createdAt || new Date().toISOString()),
             };
           } catch (error) {
             return {
               id: Number(id),
               username,
-              body: "Error loading chat",
-              createdAt: new Date().toISOString(),
+              body: "No messages",
+              createdAt: "",
             };
           }
         }),
