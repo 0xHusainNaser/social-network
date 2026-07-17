@@ -20,14 +20,35 @@ const WSocket = ({ children, setUnreadCount }) => {
       const wsMessage = JSON.parse(event.data)
       if (currentChat?.type == wsMessage.category) {
         if (currentChat.type == 'direct') {
-          const message = (
-            await API('/dms', 'PUT', { messageId: Number(wsMessage.objectId) })
-          ).DirectMessages
-          if (message.sender.userId == currentChat.id) {
+          const messageId = Number(wsMessage.objectId)
+
+          if (wsMessage.action === 'delete') {
             setCurrentChat((prev) => ({
               ...prev,
-              messages: [...prev.messages, message]
+              messages: prev.messages?.filter(
+                (m) => m.messageId !== messageId,
+              ),
             }))
+            return
+          }
+
+          const message = (
+            await API('/dms', 'PUT', { messageId })
+          ).DirectMessages
+          if (message.sender.userId == currentChat.id) {
+            if (wsMessage.action === 'modify') {
+              setCurrentChat((prev) => ({
+                ...prev,
+                messages: prev.messages?.map((m) =>
+                  m.messageId === messageId ? message : m,
+                ),
+              }))
+            } else {
+              setCurrentChat((prev) => ({
+                ...prev,
+                messages: [...prev.messages, message],
+              }))
+            }
             return
           }
         }
@@ -35,14 +56,14 @@ const WSocket = ({ children, setUnreadCount }) => {
         if (currentChat.type == 'group') {
           const GroupMessage = (
             await API('/chats', 'PUT', {
-              messageId: Number(wsMessage.objectId)
+              messageId: Number(wsMessage.objectId),
             })
           ).GroupChats
           if (GroupMessage.groupId == currentChat.id) {
             const enriched = await enrichGroupMessages([GroupMessage])
             setCurrentChat((prev) => ({
               ...prev,
-              messages: [...prev.messages, enriched[0]]
+              messages: [...prev.messages, enriched[0]],
             }))
             return
           }
