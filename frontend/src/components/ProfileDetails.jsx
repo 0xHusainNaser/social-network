@@ -152,8 +152,6 @@ const ProfileDetails = ({ id, me, setUser }) => {
       })
     : null;
 
-  console.log(id, ":", me);
-
   if (error) {
     return (
       <div className="profile-details-wrapper">
