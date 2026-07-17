@@ -1,4 +1,5 @@
-import { showError } from "../utils/errorService";
+import { showError } from "../utils/errors/errorService";
+import { FormatError } from "../utils/errors/funcs";
 
 const API_URL = "/api";
 
@@ -15,11 +16,10 @@ export const API = async (route, method = "PUT", data = {}) => {
     return await res.json();
   } else {
     const errorMsg = await res.json();
-    const path = Object.keys(errorMsg);
-    const err = Object.values(errorMsg);
+    const readableError = FormatError(errorMsg);
     console.log("err: ", errorMsg);
-    showError(JSON.stringify(err));
-    throw new Error(`${path}: ${err}`);
+    showError(readableError);
+    throw new Error(readableError);
   }
 };
 
@@ -35,7 +35,7 @@ export const ImageAPI = async (route, data) => {
   if (res.ok) {
     return await res.blob();
   } else {
-    showError("Error");
+    showError("Failed to upload image");
     throw new Error("somthing bad");
   }
 };
@@ -50,10 +50,9 @@ export const FormAPI = async (route, formData, method = "POST") => {
     return await res.json();
   } else {
     const errorMsg = await res.json();
-    const path = Object.keys(errorMsg);
-    const err = Object.values(errorMsg);
-    showError(JSON.stringify(err));
-    throw new Error(`${path}: ${err}`);
+    const readableError = FormatError(errorMsg);
+    showError(readableError);
+    throw new Error(readableError);
   }
 };
 
@@ -70,7 +69,9 @@ export const SafeAPI = async (route, method = "PUT", data = {}) => {
   try {
     return [res.status, await res.json()];
   } catch {
-    console.log(`error{1158564}: [route: ${route}, method:${method}, data: ${data}], status: ${res.status}`)
+    console.log(
+      `error{1158564}: [route: ${route}, method:${method}, data: ${data}], status: ${res.status}`,
+    );
     return [res.status, null];
   }
 };

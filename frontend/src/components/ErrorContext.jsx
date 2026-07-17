@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { setErrorHandler } from "../utils/errorService";
+import { setErrorHandler } from "../utils/errors/errorService";
 import "./css/Error.css";
 
 const ErrorContext = createContext();
