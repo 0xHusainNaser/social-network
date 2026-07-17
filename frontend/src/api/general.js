@@ -16,8 +16,7 @@ export const API = async (route, method = "PUT", data = {}) => {
     return await res.json();
   } else {
     const errorMsg = await res.json();
-    const readableError = FormatError(errorMsg);
-    console.log("err: ", errorMsg);
+    const readableError = FormatError(errorMsg, res.status);
     showError(readableError);
     throw new Error(readableError);
   }
@@ -35,7 +34,7 @@ export const ImageAPI = async (route, data) => {
   if (res.ok) {
     return await res.blob();
   } else {
-    showError("Failed to upload image");
+    showError(FormatError(null, res.status));
     throw new Error("somthing bad");
   }
 };
@@ -50,7 +49,7 @@ export const FormAPI = async (route, formData, method = "POST") => {
     return await res.json();
   } else {
     const errorMsg = await res.json();
-    const readableError = FormatError(errorMsg);
+    const readableError = FormatError(errorMsg, res.status);
     showError(readableError);
     throw new Error(readableError);
   }

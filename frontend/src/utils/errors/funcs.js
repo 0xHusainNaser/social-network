@@ -1,34 +1,28 @@
-const FRIENDLY_ERRORS = {
-  "Invalid Request Input":
-    "The information you entered is invalid. Please check and try again.",
-  "Invalid Request": "We couldn't process your request. Please try again.",
-  "Invalid JSON": "Something went wrong with your request. Please try again.",
-  "Method Not Allowed": "This action isn't allowed right now.",
-  "Internal Server Error":
-    "Something went wrong on our side. Please try again later.",
-  "DB error has occurred":
-    "We're having trouble reaching our server. Please try again later.",
-  "Couldn't Find The Resource": "We couldn't find what you were looking for.",
-  "Forbidden Operation": "You don't have permission to do this.",
-  "Operation Blocked": "This action has been blocked.",
+const STATUS_ERRORS = {
+  400: "The information you entered is invalid. Please check and try again.",
+  401: "Your session has expired. Please sign in again.",
+  403: "You don't have permission to do this.",
+  404: "We couldn't find what you were looking for.",
+  405: "This action isn't allowed right now.",
+  409: "This already exists. Try something different.",
+  429: "Too many requests. Please wait a moment and try again.",
+  500: "Something went wrong on our side. Please try again later.",
+  503: "The server is under maintenance. Please try again soon.",
 };
 
-const toFriendly = (message) =>
-  FRIENDLY_ERRORS[message] ||
-  message ||
-  "Something went wrong. Please try again.";
-
-export const FormatError = (errorMsg) => {
-  if (!errorMsg || typeof errorMsg !== "object") {
-    return toFriendly("");
+export const FormatError = (errorMsg, status) => {
+  if (status && STATUS_ERRORS[status]) {
+    return STATUS_ERRORS[status];
   }
-  return Object.entries(errorMsg)
-    .flatMap(([key, value]) => {
-      const messages = Array.isArray(value) ? value : [value];
-      return messages.map((message) =>
-        message ? toFriendly(message) : toFriendly(key),
-      );
-    })
-    .filter(Boolean)
-    .join(" ");
+
+  if (errorMsg && typeof errorMsg === "object") {
+    const messages = Object.values(errorMsg)
+      .flatMap((value) => (Array.isArray(value) ? value : [value]))
+      .filter(Boolean);
+    if (messages.length) {
+      return messages.join(" ");
+    }
+  }
+
+  return "Something went wrong. Please try again.";
 };
