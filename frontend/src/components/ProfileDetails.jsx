@@ -207,6 +207,7 @@ const ProfileDetails = ({ id, me, setUser }) => {
                     e.stopPropagation();
                     setBlockModal(true);
                   }}
+                  className="block-btn"
                 >
                   Block
                 </button>

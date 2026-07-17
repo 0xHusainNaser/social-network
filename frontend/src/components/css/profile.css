@@ -105,6 +105,7 @@
 
 .edit-btn,
 .report-btn,
+.block-btn,
 .follow-btn,
 .unfollow-btn,
 .dm-btn {
@@ -128,7 +129,8 @@
 
 .edit-btn,
 .unfollow-btn,
-.report-btn {
+.report-btn,
+.block-btn {
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: var(--text);
   background: rgba(255, 255, 255, 0.05);
@@ -137,7 +139,8 @@
 
 .edit-btn:hover,
 .unfollow-btn:hover,
-.report-btn:hover {
+.report-btn:hover,
+.block-btn:hover {
   border-color: rgba(255, 255, 255, 0.32);
   background: rgba(255, 255, 255, 0.1);
 }
@@ -163,12 +166,23 @@
   background: rgba(170, 59, 255, 0.24);
 }
 
-.report-btn {
+.report-btn,.block-btn {
   color: var(--error);
+}
+
+.block-btn {
+  border: 1px solid rgba(206, 98, 114, 0.7);
+  background: rgba(206, 98, 114, 0.2);
+}
+
+.block-btn:hover {
+  border-color: #ce6272;
+  background: rgba(206, 98, 114, 0.35);
 }
 
 .edit-btn:active,
 .report-btn:active,
+.block-btn:active,
 .follow-btn:active,
 .unfollow-btn:active,
 .dm-btn:active {
@@ -1494,6 +1508,7 @@
 
   .edit-btn,
   .report-btn,
+  .block-btn,
   .follow-btn,
   .unfollow-btn,
   .dm-btn {
