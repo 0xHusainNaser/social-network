@@ -53,3 +53,15 @@
 .post-report-btn:hover .menu-img.report {
   fill: #ffffff;
 }
+
+.post-buttons{
+  display: flex;
+  flex-direction: row;
+  justify-self: flex-end;
+}
+.user-details{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}

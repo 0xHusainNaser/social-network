@@ -33,10 +33,12 @@
   align-items: center;
   margin-bottom: 14px;
   gap: 12px;
+  justify-content: space-between;
 }
 .post-userInfo a{
   display: flex;
 }
+
 
 .post-middle {
   display: flex;
@@ -313,14 +315,14 @@
 }
 
 .menu-item.delete {
-  color: #ff6b6b;
+  color: #EF4444;
 }
 
 .menu-item.delete:hover {
   background: rgba(255, 80, 80, 0.12);
 }
 .menu-item:hover .menu-img.delete {
-  fill: #ef4444;
+  fill: #EF4444;
 }
 .menu-item:hover .menu-img.report {
   fill: #ffffff;
@@ -333,7 +335,7 @@
   background: rgba(255, 80, 80, 0.12);
 }
 .menu-item:hover .menu-img.delete {
-  fill: #650000;
+  fill: #EF4444;
 }
 .menu-item:hover .menu-img.admin-delete {
   fill: #650000;

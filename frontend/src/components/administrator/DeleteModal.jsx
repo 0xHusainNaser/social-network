@@ -3,6 +3,8 @@ import "./css/DeleteModal.css";
 import { useEffect, useState } from "react";
 import { GetReport } from "../../utils/reports/funcs";
 import { API } from "../../api/general";
+import { useNavigate } from "react-router-dom";
+
 
 export default function DeleteModal({
   open,
@@ -11,12 +13,15 @@ export default function DeleteModal({
   onCancel,
   objType,
   objId,
+  location = "home",
 }) {
   const [reports, setReports] = useState(null);
   const [selectedReport, setSelectedReport] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
+
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await GetReport(objType, objId);
@@ -40,15 +45,16 @@ export default function DeleteModal({
         [objType === "posts" ? "postId" : "commentId"]: objId,
         reason,
       });
-      setter(allObjs.filter((post) => post.ID !== objId));
+      if (location === "home")
+        setter(allObjs.filter((post) => post.ID !== objId));
       onCancel();
+      navigate("/")
     } catch (err) {
       console.log(err);
-      
+
       setError("Something went wrong. Please try again.");
     } finally {
-      setLoading(false);
-    }
+      setLoading(false);    }
   };
 
   if (!open) return null;
