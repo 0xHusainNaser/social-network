@@ -26,7 +26,7 @@ import dots from "../assets/icons/dots.svg";
 import { Trash, Flag } from "lucide-react";
 import DeleteModal from "./administrator/DeleteModal";
 import Loading from "../components/Loading";
-const commentsPerBatch = 5
+const commentsPerBatch = 5;
 
 // bro this is so bad, just return the comments. see enrichCommentsBetter
 const enrichComments = async (comments, setComments) => {
@@ -40,12 +40,12 @@ const enrichComments = async (comments, setComments) => {
 };
 
 const enrichCommentsBetter = async (comments) => {
-  if (!comments) return
+  if (!comments) return;
   const m = await Promise.all(
-    comments.map(async (comment) => await enrichComment(comment))
-  )
-  return m
-}
+    comments.map(async (comment) => await enrichComment(comment)),
+  );
+  return m;
+};
 
 export const userInfo = async (comments) => {
   if (!comments) return [];
@@ -76,6 +76,7 @@ const Comments = ({
   user,
   posterId,
 }) => {
+  if (!postId) return;
   const [openMenu, setOpenMenu] = useState(null);
   const [menuPosition, setMenuPosition] = useState(null);
 
@@ -96,49 +97,70 @@ const Comments = ({
     id: null,
   });
 
-  const [loading, setLoading] = useState(false)
-  const loadingRef = useRef(loading)
+  const [loading, setLoading] = useState(false);
+  const loadingRef = useRef(loading);
   const listening = useRef(false);
-  const comBoxRef = useRef(null)
-  const commentsRef = useRef(comments)
+  const comBoxRef = useRef(null);
+  const commentsRef = useRef(comments);
   useEffect(() => {
-    commentsRef.current = comments
-  }, [comments])
+    commentsRef.current = comments;
+  }, [comments]);
   useEffect(() => {
-    loadingRef.current = loading
-  }, [loading])
+    loadingRef.current = loading;
+  }, [loading]);
   useEffect(() => {
     const asyncEffect = async () => {
-      setLoading(true)
-      const data = (await API('/comments', 'PUT', { postId, steps: -commentsPerBatch })).Comments
-      setComments(data)
-      const info = await userInfo(data, setComments)
-      await enrichComments(info, setComments)
-      setLoading(false)
-    }
-    asyncEffect()
-  }, [])
-  
-  const asyncMessageFetch = async () => {
-    if (!commentsRef.current || commentsRef.current?.length == 0 || loadingRef.current) return;
-      setLoading(true)
-	    const targetId = commentsRef.current[commentsRef.current.length-1].ID
-	    const data = (await API('/comments', 'PUT', { postId, steps: -commentsPerBatch, targetId })).Comments
-      if (data.length != 0) {
-        const info = await userInfo(data)
-        const enriched = await enrichCommentsBetter(info)
-        setComments(prev => [...prev, ...enriched])
+      setLoading(true);
+      // console.log(postId);
+      try {
+        const data = (
+          await API("/comments", "PUT", { postId, steps: -commentsPerBatch })
+        ).Comments;
+        setComments(data);
+        const info = await userInfo(data, setComments);
+        await enrichComments(info, setComments);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
       }
-	    setLoading(false)
-	    return targetId
-	  };
+    };
+    asyncEffect();
+  }, []);
+
+  const asyncMessageFetch = async () => {
+    if (
+      !commentsRef.current ||
+      commentsRef.current?.length == 0 ||
+      loadingRef.current
+    )
+      return;
+    setLoading(true);
+    const targetId = commentsRef.current[commentsRef.current.length - 1].ID;
+    const data = (
+      await API("/comments", "PUT", {
+        postId,
+        steps: -commentsPerBatch,
+        targetId,
+      })
+    ).Comments;
+    if (data.length != 0) {
+      const info = await userInfo(data);
+      const enriched = await enrichCommentsBetter(info);
+      setComments((prev) => [...prev, ...enriched]);
+    }
+    setLoading(false);
+    return targetId;
+  };
   const scrollHandler = (e) => {
-    if (e.target.scrollTop + e.target.clientHeight >= e.target.scrollHeight-1) {
-      asyncMessageFetch()
+    if (
+      e.target.scrollTop + e.target.clientHeight >=
+      e.target.scrollHeight - 1
+    ) {
+      asyncMessageFetch();
     }
   };
-  console.log("COMMENTS:", comments);
-  
+
   useEffect(() => {
     if (listening.current || !comBoxRef.current) return;
     comBoxRef.current?.addEventListener("scroll", scrollHandler);
@@ -146,28 +168,29 @@ const Comments = ({
     return () => {
       comBoxRef.current?.removeEventListener("scroll", scrollHandler);
       listening.current = false;
-    }
+    };
   }, [listening.current, comBoxRef.current]);
 
+  const [deleteComment, setDeleteComment] = useState({
+    open: false,
+    id: null,
+  });
+  useEffect(() => {
+    if (!deleteComment.open) return;
+    const asyncEffect = async () => {
+      try {
+        const res = await API("/comments", "DELETE", { commentId });
 
-  const  [deleteComment, setDeleteComment] = useState({
-  open: false,
-  id: null
-})
-useEffect(() => {
-  if (!deleteComment.open) return
-  const asyncEffect = async () => {
-    try {
-      const res = await API("/comments", "DELETE", { commentId });
+        setComments((prev) =>
+          prev.filter((comment) => comment.ID !== commentId),
+        );
 
-      setComments((prev) => prev.filter((comment) => comment.ID !== commentId));
-
-      console.log(res);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
+        // console.log(res);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+  });
   const showDeleteModal = (commentId) => {
     setDeleteModal({
       open: true,
@@ -263,8 +286,6 @@ useEffect(() => {
 
   return (
     <>
-      <div className="post-comments" ref={comBoxRef} >
-      
       {deleteModal.open && (
         <ConfirmModal
           open={deleteModal.open}
@@ -301,14 +322,13 @@ useEffect(() => {
         />
       )}
 
-      <div className="post-comments">
-        
-         {!comments || comments.length === 0 && 
-           <p className="no-comments">No comments yet.</p>
+      <div className="post-comments" ref={comBoxRef}>
+        {!comments ||
+          (comments.length === 0 && (
+            <p className="no-comments">No comments yet.</p>
+          ))}
 
-} 
-        
-         {comments?.map((comment) => (
+        {comments?.map((comment) => (
           <div
             key={comment.ID}
             className={reportedComment === comment.ID ? "red-border" : ""}
@@ -422,8 +442,7 @@ useEffect(() => {
           </div>,
           document.body,
         )}
-        {loading && <Loading />}
-      </div>
+      {loading && <Loading />}
     </>
   );
 };

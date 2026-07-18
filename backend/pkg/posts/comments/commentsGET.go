@@ -1,6 +1,7 @@
 package comments
 
 import (
+	"log"
 	"net/http"
 	"social-network/pkg/auth"
 	"social-network/pkg/db/queries"
@@ -27,6 +28,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	session, _ := middleware.AuthMW(r)
+	log.Println(request)
 	if request.CommentID != 0 && request.PostID == 0 {
 		commentFetch, err := queries.GetComment(request.CommentID)
 		if err != nil {
@@ -45,6 +47,7 @@ func handleGet(w http.ResponseWriter, r *http.Request) {
 		getPostComments(w, request, session.UserID)
 		return
 	}
+	// log.Println("test")
 	responses.InvalidRequest(w, path)
 }
 

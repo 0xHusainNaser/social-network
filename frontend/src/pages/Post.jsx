@@ -69,6 +69,8 @@ const Post = ({ user }) => {
 
     setPost(enriched[0]);
   };
+console.log(post.ID);
+
 
   return (
     <div className=" post-page-container">
@@ -105,7 +107,7 @@ const Post = ({ user }) => {
                 <Flag className="menu-img report" />
                 Report
               </button>
-              {user.Id !== "user" && (
+              {user?.Id !== "user" && (
                 <button
                   className="menu-item admin-delete"
                   onClick={(e) => {
@@ -146,14 +148,14 @@ const Post = ({ user }) => {
       <div className="comment-section">
         <Comments
           user={user}
-          posterId={post.UserID}
-          postId={post.ID}
+          posterId={post?.UserID}
+          postId={post?.ID}
           comments={comments}
           setComments={setComments}
           reportedComment={reportedComment}
         />
         <AddComments
-          postId={post.ID}
+          postId={post?.ID}
           comments={comments}
           setComments={setComments}
         />
