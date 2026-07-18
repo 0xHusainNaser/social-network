@@ -18,7 +18,7 @@ export const API = async (route, method = "PUT", data = {}) => {
     return await res.json();
   } else {
     if (res.status == 503) {
-      GlobalNavigation("/error/maintenance")
+      GlobalNavigation("/error/maintenance");
     }
     const errorMsg = await res.json();
     const readableError = FormatError(errorMsg, res.status);
@@ -39,7 +39,12 @@ export const ImageAPI = async (route, data) => {
   if (res.ok) {
     return await res.blob();
   } else {
-    showError(FormatError(null, res.status));
+    if (res.status == 503) {
+      GlobalNavigation("/error/maintenance");
+    }
+    const errorMsg = await res.json();
+    const readableError = FormatError(errorMsg, res.status);
+    showError(readableError);
     throw new Error("somthing bad");
   }
 };
@@ -53,6 +58,9 @@ export const FormAPI = async (route, formData, method = "POST") => {
   if (res.ok) {
     return await res.json();
   } else {
+    if (res.status == 503) {
+      GlobalNavigation("/error/maintenance");
+    }
     const errorMsg = await res.json();
     const readableError = FormatError(errorMsg, res.status);
     showError(readableError);
@@ -73,10 +81,17 @@ export const SafeAPI = async (route, method = "PUT", data = {}) => {
   try {
     return [res.status, await res.json()];
   } catch {
-    console.log(`error{1158564}: [route: ${route}, method:${method}], status: ${res.status},`, "data:", data)
+    console.log(
+      `error{1158564}: [route: ${route}, method:${method}], status: ${res.status},`,
+      "data:",
+      data,
+    );
     if (res.status == 503) {
-      GlobalNavigation("/error/maintenance")
+      GlobalNavigation("/error/maintenance");
     }
+    const errorMsg = await res.json();
+    const readableError = FormatError(errorMsg, res.status);
+    showError(readableError);
     return [res.status, null];
   }
 };
