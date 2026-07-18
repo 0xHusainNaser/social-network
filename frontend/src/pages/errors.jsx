@@ -1,11 +1,29 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
+import { API } from "../api/general";
 
-const ErrorNotFound = ({ statusCode, message }) => {
+const ErrorNotFound = ({ statusCode, message, canReturn = true , user }) => {
   const navigate = useNavigate()
   const [isTrainLeaving, setIsTrainLeaving] = useState(false)
   const delayTiming = 1000
+
+  const logout = async () => {
+    if (isTrainLeaving) return
+    try {
+      const res = await API('/logout', 'POST')
+      user.set(null)
+      localStorage.removeItem('sidebar')
+      localStorage.removeItem('dmTheme')
+      console.log(res)
+      setIsTrainLeaving(true)
+      setTimeout(() => {
+        navigate("/login")
+      }, delayTiming)
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   const delayBtn = () => {
     if (isTrainLeaving) return
@@ -1023,7 +1041,7 @@ const ErrorNotFound = ({ statusCode, message }) => {
                       {statusCode}
                     </text>
                     <text
-                      transform="translate(659.5 213.994)"
+                      transform="translate(629.5 213.994)"
                       className="not_found_st8 not_found_st10"
                       fontSize="24.025"
                     >
@@ -1077,9 +1095,14 @@ const ErrorNotFound = ({ statusCode, message }) => {
           </div>
         </div>
       </div>
-      <div onClick={delayBtn} className="back-home-btn">
-        <button className="" disabled={isTrainLeaving}>Back Home</button>
-      </div>
+      {canReturn ? 
+        <div onClick={delayBtn} className="back-home-btn">
+          <button className="" disabled={isTrainLeaving}>Back Home</button>
+        </div> :
+        <div onClick={logout} className="back-home-btn">
+          <button className="" disabled={isTrainLeaving}>Logout</button>
+        </div>
+      }
     </StyledWrapper>
   );
 };

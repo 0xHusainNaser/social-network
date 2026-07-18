@@ -45,6 +45,10 @@ function App() {
         path="/error"
         element={<ErrorNotFound statusCode={404} message={"Page Not Found."} />}
       />
+      <Route
+        path="/error/maintenance"
+        element={<ErrorNotFound statusCode={503} message={"Under Maintenance."} canReturn={false} user={{set:setUser, get:user}} />}
+      />
       {/* ✅ With sidebar */}
       {permit && (
         <>

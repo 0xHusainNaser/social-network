@@ -1,6 +1,8 @@
 import { showError } from "../utils/errors/errorService";
 import { FormatError } from "../utils/errors/funcs";
 
+import { GlobalNavigation } from "../components/GlobalContext";
+
 const API_URL = "/api";
 
 export const API = async (route, method = "PUT", data = {}) => {
@@ -15,6 +17,9 @@ export const API = async (route, method = "PUT", data = {}) => {
   if (res.ok) {
     return await res.json();
   } else {
+    if (res.status == 503) {
+      GlobalNavigation("/error/maintenance")
+    }
     const errorMsg = await res.json();
     const readableError = FormatError(errorMsg, res.status);
     showError(readableError);
@@ -68,9 +73,10 @@ export const SafeAPI = async (route, method = "PUT", data = {}) => {
   try {
     return [res.status, await res.json()];
   } catch {
-    console.log(
-      `error{1158564}: [route: ${route}, method:${method}, data: ${data}], status: ${res.status}`,
-    );
+    console.log(`error{1158564}: [route: ${route}, method:${method}], status: ${res.status},`, "data:", data)
+    if (res.status == 503) {
+      GlobalNavigation("/error/maintenance")
+    }
     return [res.status, null];
   }
 };
