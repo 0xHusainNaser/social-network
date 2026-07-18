@@ -431,6 +431,7 @@
 }
 
 .profile-follows-popout {
+  position: absolute;
   display: flex;
   flex-direction: column;
   width: min(380px, 100%);

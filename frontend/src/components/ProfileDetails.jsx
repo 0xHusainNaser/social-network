@@ -16,7 +16,7 @@ import defaultPfp from "../assets/images/default_pfp.jpg";
 import ConfirmModal from "./ConfirmModal";
 import ProfileFollows from "./ProfileFollows";
 
-const ProfileDetails = ({ id, me, setUser }) => {
+const ProfileDetails = ({ id, me, setUser,error,setError }) => {
   const navigate = useNavigate();
   const [details, setDetails] = useState({});
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -30,7 +30,6 @@ const ProfileDetails = ({ id, me, setUser }) => {
   });
   const info = useRef([]);
   const [isEditModal, setIsEditModal] = useState(false);
-  const [error, setError] = useState(false);
   const [blockModal, setBlockModal] = useState(false);
   const [showFollowers, setShowFollowers] = useState(false);
   const [openFollows, setOpenFollows] = useState(false);
@@ -156,16 +155,17 @@ const ProfileDetails = ({ id, me, setUser }) => {
     return (
       <div className="profile-details-wrapper">
         <div className="profile-card">
-          <div className="profile-avatar-wrapper">
+          <div
+            className="profile-avatar-wrapper"
+            style={{ display: "flex", alignItems: "center", gap: "12px" }}
+          >
             <img
               loading="lazy"
               className="profile-avatar"
               src={defaultPfp}
               alt="profile"
             />
-          </div>
-          <div className="profile-information">
-            <div className="profile-actions">User Not Found</div>
+            <p className="nickname">User Not Found</p>
           </div>
         </div>
       </div>

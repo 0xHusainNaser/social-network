@@ -4,6 +4,7 @@ import { ImageFromBytes } from "./ImageFromBytes";
 import "./css/profile.css";
 import { Link } from "react-router-dom";
 import { Search, X } from "lucide-react";
+import { createPortal } from "react-dom";
 
 const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -38,8 +39,8 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
     user.toLowerCase().startsWith(username.toLowerCase()),
   );
 
-  return (
-    <div className="profile-follows-overlay" role="dialog" aria-modal="true">
+  return createPortal(
+    <div className="profile-follows-overlay modal-overlay" role="dialog" aria-modal="true">
       <div className="profile-follows-popout">
         <div className="profile-follows-topbar">
           <div className="profile-follows-tabs">
@@ -117,7 +118,7 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
           </>
         )}
       </div>
-    </div>
+    </div>, document.getElementById("modal-root"),
   );
 };
 

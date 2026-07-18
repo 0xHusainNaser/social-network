@@ -10,16 +10,18 @@ import ProfileAboutme from "../components/ProfileAboutme";
 import BlockedUsers from "../components/BlockedUsers";
 import "../components/css/profile.css";
 
-const Profile = ({ me, setUser }) => {  
+const Profile = ({ me, setUser }) => {
   const [myId, setMyId] = useState();
   const id = Number(useParams().id) || 0;
   const [tab, setTab] = useState("");
   const [userPr, setUserPr] = useState(null);
   const [followings, setFollowings] = useState([]);
   const [details, setDetails] = useState({});
+  const [error, setError] = useState(false);
+
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API("/profile", "PUT",  { userId: id })).Profile;
+      const data = (await API("/profile", "PUT", { userId: id })).Profile;
       setDetails(data);
       const userId = data.ID;
       const userPrivacy = await GetUserPrivacy(id);
@@ -33,7 +35,7 @@ const Profile = ({ me, setUser }) => {
         }),
       );
 
-      setTab(id === userId || id === 0 ? "activities" : "aboutMe");
+      setTab(me?.ID === userId || id === 0 ? "activities" : "aboutMe");
     };
     asyncEffect();
   }, [id, myId]);
@@ -75,39 +77,50 @@ const Profile = ({ me, setUser }) => {
             setUser={setUser}
             details={details}
             setDetails={setDetails}
+            error={error}
+            setError={setError}
           />
-          {(userPr === 0 ||
-            id === me?.ID ||
-            id === 0 ||
-            followings.includes(id)) && (
-            <div className="profile-content">
-              <div
-                className="profile-tabs"
-                role="tablist"
-                aria-label="Profile sections"
-              >
-                {(!id || id === me?.ID) && (
-                  <>
+          {!error && (
+            <>
+              {(userPr === 0 ||
+                id === me?.ID ||
+                id === 0 ||
+                followings.includes(id)) && (
+                <div className="profile-content">
+                  <div
+                    className="profile-tabs"
+                    role="tablist"
+                    aria-label="Profile sections"
+                  >
+                    {(!id || id === me?.ID) && (
+                      <>
+                        <button
+                          className={tab === "activities" ? "active" : ""}
+                          onClick={() => setTab("activities")}
+                          type="button"
+                        >
+                          Activities
+                        </button>
+                        <button
+                          className={tab === "blocks" ? "active" : ""}
+                          onClick={() => setTab("blocks")}
+                        >
+                          Blocks
+                        </button>
+                      </>
+                    )}
                     <button
-                      className={tab === "activities" ? "active" : ""}
-                      onClick={() => setTab("activities")}
+                      className={tab === "aboutMe" ? "active" : ""}
+                      onClick={() => setTab("aboutMe")}
                       type="button"
                     >
-                      Activities
+                      About me
                     </button>
-                    <button className={tab === "blocks" ? "active" : ""} onClick={() => setTab("blocks")}>Blocks</button>
-                  </>
-                )}
-                <button
-                  className={tab === "aboutMe" ? "active" : ""}
-                  onClick={() => setTab("aboutMe")}
-                  type="button"
-                >
-                  About me
-                </button>
-              </div>
-              <div className="profile-tab-panel">{currentTab()}</div>
-            </div>
+                  </div>
+                  <div className="profile-tab-panel">{currentTab()}</div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
