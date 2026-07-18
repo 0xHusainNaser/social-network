@@ -296,12 +296,15 @@ type NotificationAction struct {
 }
 
 type Event struct {
-	ID        int    `json:"eventId"`
-	UserID    int    `json:"userId"`
-	GroupID   int    `json:"groupId"`
-	Title     string `json:"title"`
-	Start     string `json:"start"`
-	TimeStamp string `json:"createdAt"`
+	ID              int    `json:"eventId"`
+	UserID          int    `json:"userId"`
+	GroupID         int    `json:"groupId"`
+	Title           string `json:"title"`
+	Start           string `json:"start"`
+	TimeStamp       string `json:"createdAt"`
+	GoingCount      int
+	InterestedCount int
+	NotGoingCount   int
 }
 
 type EventInteraction struct {

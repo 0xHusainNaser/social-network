@@ -15,7 +15,6 @@ type eventRequest struct {
 	UserID  int
 }
 
-
 // ! Deprecated: requires further work. // dev
 // and kinda useless.
 
@@ -38,7 +37,6 @@ type eventRequest struct {
 //	}
 //
 // ---
-//
 //
 // get all events in a group
 //

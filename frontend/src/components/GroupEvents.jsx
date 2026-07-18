@@ -1,48 +1,52 @@
-import React, { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { API } from '../api/general'
-import EventsCalendar from './EventsCalendar'
-import './css/GroupEvents.css'
-import { EventInteractionModal } from './EventsCalendar'
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { API } from "../api/general";
+import EventsCalendar from "./EventsCalendar";
+import "./css/GroupEvents.css";
+import { EventInteractionModal } from "./EventsCalendar";
 
 const GroupEvents = ({ groupId, onCancel }) => {
-  const [showEventModal, setShowEventModal] = useState(false)
-  const [showModal, setShowModal] = useState(false)
-  const [selectedEvent, setSelectedEvent] = useState(null)
-  const [events, setEvents] = useState([])
+  const [showEventModal, setShowEventModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [events, setEvents] = useState([]);
   const upComingEvents = events?.filter(
-    (event) => new Date(event.start) > new Date()
-  )
+    (event) => new Date(event.start) > new Date(),
+  );
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API('/events', 'PUT', { groupId })).Events
+      const data = (await API("/events", "PUT", { groupId })).Events;
+      const me = (await API("/profile")).Profile.ID;
 
       const formatted = await Promise.all(
         data.map(async (event) => {
-          const inter = (
-            await API('/events/interactions', 'PUT', {
-              eventId: event.eventId
+          const interactions = (
+            await API("/events/interactions", "PUT", {
+              eventId: event.eventId,
             })
-          ).EventInteractions[0]
+          ).EventInteractions;
+
+          const myInteraction =
+            interactions?.find((i) => i.userId === me)?.action || "none";
 
           return {
             ...event,
             time: new Date(event.start).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: true
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
             }),
-            start: event.start.replace(' ', 'T'),
-            interaction: inter || 'none'
-          }
-        })
-      )
+            start: event.start.replace(" ", "T"),
+            interaction: myInteraction,
+          };
+        }),
+      );
 
-      setEvents(formatted)
-    }
+      setEvents(formatted);
+    };
 
-    asyncEffect()
-  }, [groupId])
+    asyncEffect();
+  }, [groupId]);
   return (
     <>
       <div className="group-events-page">
@@ -57,25 +61,6 @@ const GroupEvents = ({ groupId, onCancel }) => {
             <EventsCalendar events={events} setEvents={setEvents} />
           </div>
 
-          {/* <div className="upComing-events-list">
-            {upComingEvents?.map((event) => (
-              <div
-                key={event.eventId}
-                onClick={() => {
-                  console.log(event)
-                  setSelectedEvent({
-                    id: event.eventId,
-                    title: event.title,
-                    start: new Date(event.start)
-                  })
-                  setShowModal(true)
-                }}
-              >
-                <p>{event.title}</p>
-                <span>{event.time}</span>
-              </div>
-            ))}
-          </div> */}
           <UpComingEvent
             events={upComingEvents}
             setShowModal={setShowModal}
@@ -100,53 +85,53 @@ const GroupEvents = ({ groupId, onCancel }) => {
         )}
       </div>
     </>
-  )
-}
-export default GroupEvents
+  );
+};
+export default GroupEvents;
 
 export const CreateGroupEventModal = ({ groupId, onCancel, setEvents }) => {
-  const [title, setTitle] = useState('')
-  const [start, setStart] = useState('')
-  const [errMsg, setErrMsg] = useState('')
+  const [title, setTitle] = useState("");
+  const [start, setStart] = useState("");
+  const [errMsg, setErrMsg] = useState("");
 
   const formatDateTime = (value) => {
-    return value.replace('T', ' ') + ':00'
-  }
+    return value.replace("T", " ") + ":00";
+  };
 
   const handleCreate = async () => {
-    const now = new Date()
-    const eventStart = new Date(start.replace(' ', 'T'))
+    const now = new Date();
+    const eventStart = new Date(start.replace(" ", "T"));
 
     if (eventStart < now) {
-      setErrMsg('Event start time must be in the future.')
-      return
+      setErrMsg("Event start time must be in the future.");
+      return;
     }
     const eventId = (
-      await API('/events', 'POST', {
+      await API("/events", "POST", {
         groupId,
         title,
-        start: formatDateTime(start)
+        start: formatDateTime(start),
       })
-    ).Events
-    setErrMsg('')
+    ).Events;
+    setErrMsg("");
 
-    const get = (await API('/events', 'PUT', { eventId })).Events
+    const get = (await API("/events", "PUT", { eventId })).Events;
 
     const eventInfo = {
       ...get,
-      start: new Date(get.start).toISOString().split('T')[0],
+      start: new Date(get.start).toISOString().split("T")[0],
       time: new Date(get.start).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
       }),
-      interaction: { action: '' }
-    }
+      interaction: { action: "" },
+    };
 
-    setEvents((prev) => [...prev, eventInfo])
+    setEvents((prev) => [...prev, eventInfo]);
 
-    onCancel()
-  }
+    onCancel();
+  };
 
   return createPortal(
     <div className="modal-overlay" onClick={onCancel}>
@@ -180,52 +165,50 @@ export const CreateGroupEventModal = ({ groupId, onCancel, setEvents }) => {
         </div>
       </div>
     </div>,
-    document.getElementById('modal-root')
-  )
-}
+    document.getElementById("modal-root"),
+  );
+};
 
 export const UpComingEvent = ({ events, setShowModal, setSelectedEvent }) => {
-  const [filter, setFilter] = useState('all')
-  console.log('events', events)
+  const [filter, setFilter] = useState("all");
 
   const filteredEvents = events?.filter((event) => {
-    if (filter === 'all') return true
+    if (filter === "all") return true;
 
-    if (filter === 'accepted') return event.interaction.action === 'going'
-    if (filter === 'interested')
-      return event.interaction.action === 'interested'
-    if (filter === 'not_going') return event.interaction.action === 'not_going'
+    if (filter === "accepted") return event.interaction === "going";
+    if (filter === "interested") return event.interaction === "interested";
+    if (filter === "not_going") return event.interaction === "not_going";
 
-    return true
-  })
+    return true;
+  });
   return (
     <>
       <div className="upComing-events-list">
         <div className="event-filters">
           <button
-            className={filter === 'all' ? 'active' : ''}
-            onClick={() => setFilter('all')}
+            className={filter === "all" ? "active" : ""}
+            onClick={() => setFilter("all")}
           >
             All
           </button>
 
           <button
-            className={filter === 'accepted' ? 'active' : ''}
-            onClick={() => setFilter('accepted')}
+            className={filter === "accepted" ? "active" : ""}
+            onClick={() => setFilter("accepted")}
           >
             Going
           </button>
 
           <button
-            className={filter === 'interested' ? 'active' : ''}
-            onClick={() => setFilter('interested')}
+            className={filter === "interested" ? "active" : ""}
+            onClick={() => setFilter("interested")}
           >
             Interested
           </button>
 
           <button
-            className={filter === 'not_going' ? 'active' : ''}
-            onClick={() => setFilter('not_going')}
+            className={filter === "not_going" ? "active" : ""}
+            onClick={() => setFilter("not_going")}
           >
             Not Going
           </button>
@@ -235,14 +218,14 @@ export const UpComingEvent = ({ events, setShowModal, setSelectedEvent }) => {
             <div
               key={event.eventId}
               onClick={() => {
-                console.log(event)
+                console.log(event);
 
                 setSelectedEvent({
                   id: event.eventId,
                   title: event.title,
-                  start: new Date(event.start)
-                })
-                setShowModal(true)
+                  start: new Date(event.start),
+                });
+                setShowModal(true);
               }}
             >
               <p>{event.title}</p>
@@ -252,5 +235,5 @@ export const UpComingEvent = ({ events, setShowModal, setSelectedEvent }) => {
         </div>
       </div>
     </>
-  )
-}
+  );
+};

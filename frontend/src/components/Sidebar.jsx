@@ -24,7 +24,7 @@ import dots from '../assets/icons/dots.svg'
 import { API } from '../api/general.js'
 import WSocket from '../pages/WSocket.jsx'
 
-export const Sidebar = ({ user, setUser, unreadCount }) => {
+export const Sidebar = ({ user, setUser, unreadCount,setUnreadCount }) => {
   const location = useLocation()
   const navigate = useNavigate()
   const logout = async () => {

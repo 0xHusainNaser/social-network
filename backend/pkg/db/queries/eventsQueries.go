@@ -7,13 +7,42 @@ import (
 
 func GetEvent(eventID int) (global.Event, error) {
 	query := `
-		SELECT *
-		FROM events
-		WHERE event_id = ?
+		SELECT
+			e.*,
+			(
+				SELECT COUNT(*)
+				FROM event_interactions ei
+				WHERE ei.event_id = e.event_id
+				AND ei.interaction = 'going'
+			) AS going_count,
+			(
+				SELECT COUNT(*)
+				FROM event_interactions ei
+				WHERE ei.event_id = e.event_id
+				AND ei.interaction = 'interested'
+			) AS interested_count,
+			(
+				SELECT COUNT(*)
+				FROM event_interactions ei
+				WHERE ei.event_id = e.event_id
+				AND ei.interaction = 'not_going'
+			) AS not_going_count
+		FROM events e
+		WHERE e.event_id = ?;
 	`
 
 	var event global.Event
-	err := global.DB.QueryRow(query, eventID).Scan(&event.ID, &event.UserID, &event.GroupID, &event.Title, &event.Start, &event.TimeStamp)
+	err := global.DB.QueryRow(query, eventID).Scan(
+		&event.ID,
+		&event.UserID,
+		&event.GroupID,
+		&event.Title,
+		&event.Start,
+		&event.TimeStamp,
+		&event.GoingCount,
+		&event.InterestedCount,
+		&event.NotGoingCount,
+	)
 	if err != nil {
 		return global.Event{}, err
 	}

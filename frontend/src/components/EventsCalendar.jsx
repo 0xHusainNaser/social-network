@@ -1,15 +1,16 @@
-import FullCalendar from '@fullcalendar/react'
-import dayGridPlugin from '@fullcalendar/daygrid'
-import timeGridPlugin from '@fullcalendar/timegrid'
-import interactionPlugin from '@fullcalendar/interaction'
-import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { API } from '../api/general'
-import './css/GroupEvents.css'
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import timeGridPlugin from "@fullcalendar/timegrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { API } from "../api/general";
+import "./css/GroupEvents.css";
 
 const EventsCalendar = ({ events, setEvents }) => {
-  const [showModal, setShowModal] = useState(false)
-  const [selectedEvent, setSelectedEvent] = useState(null)
+  const [showModal, setShowModal] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  // console.log("events",events);
 
   return (
     <>
@@ -17,9 +18,9 @@ const EventsCalendar = ({ events, setEvents }) => {
         plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         headerToolbar={{
-          left: 'prev,next today',
-          center: 'title',
-          right: 'dayGridMonth,dayGridWeek'
+          left: "prev,next today",
+          center: "title",
+          right: "dayGridMonth,dayGridWeek",
         }}
         dayMaxEvents={true}
         fixedWeekCount={false}
@@ -28,36 +29,36 @@ const EventsCalendar = ({ events, setEvents }) => {
         displayEventTime={false}
         timeZone="local"
         eventClick={(info) => {
-          const eventDate = new Date(info.event.start)
+          const eventDate = new Date(info.event.start);
 
           if (eventDate > new Date()) {
             setSelectedEvent({
               id: info.event.extendedProps.eventId,
               title: info.event.title,
-              start: info.event.start
-            })
+              start: info.event.start,
+            });
 
-            setShowModal(true)
+            setShowModal(true);
           }
         }}
         eventContent={(arg) => {
-          const date = new Date('2026-06-11T20:42:00+03:00')
+          const date = new Date("2026-06-11T20:42:00+03:00");
 
           const time = new Date(arg.event.startStr).toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          })
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
 
           return (
             <div
-              className={`event-item ${arg?.event?._def.extendedProps?.interaction?.action}`}
+              className={`event-item ${arg?.event?._def.extendedProps?.interaction}`}
             >
               <span className="event-title">{arg.event.title}</span>
 
               <span className="event-time">{time}</span>
             </div>
-          )
+          );
         }}
       />
       {showModal && (
@@ -69,58 +70,67 @@ const EventsCalendar = ({ events, setEvents }) => {
         />
       )}
     </>
-  )
-}
+  );
+};
 
-export default EventsCalendar
+export default EventsCalendar;
 
 export const EventInteractionModal = ({
   selectedEvent,
   onCancel,
   events,
-  setEvents
+  setEvents,
 }) => {
+  const [event, setEvent] = useState(null);
+  const [action, setAction] = useState("");
 
-  const [action, setAction] = useState('')
+  useEffect(() => {
+    const asyncEffect = async () => {
+      const interactions = (
+        await API("/events", "PUT", {
+          eventId: selectedEvent.id,
+        })
+      ).Events;
+      setEvent(interactions);
+    };
+    asyncEffect();
+  }, []);
 
   const formatDateTime = (value) => {
-    return value.replace('T', ' ') + ':00'
-  }
+    return value.replace("T", " ") + ":00";
+  };
 
   const handleInteraction = async () => {
-    const res = await API('/events/interactions', 'POST', {
+    const res = await API("/events/interactions", "POST", {
       eventId: selectedEvent.id,
-      action
-    })
+      action,
+    });
+
     setEvents((prev) =>
       prev.map((event) =>
         event.eventId === selectedEvent.id
           ? {
               ...event,
-              interaction: {
-                ...event.interaction,
-                action: action
-              }
+              interaction: action,
             }
-          : event
-      )
-    )
+          : event,
+      ),
+    );
 
-    onCancel()
-  }
+    onCancel();
+  };
 
   return createPortal(
     <div className="modal-overlay" onClick={onCancel}>
       <div className="confirm-box" onClick={(e) => e.stopPropagation()}>
         <div className="rsvp-event-info">
           <h4 className="rsvp-event-title">{selectedEvent.title}</h4>
-
           <div className="rsvp-event-time">
-            🗓️ {selectedEvent.start.toLocaleDateString()} &nbsp;•&nbsp; 🕒{' '}
+            🗓️ {selectedEvent.start.toLocaleDateString()} &nbsp;•&nbsp; 🕒{" "}
             {selectedEvent.start.toLocaleTimeString([], {
-              hour: 'numeric',
-              minute: '2-digit',
-              hour12: true
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
             })}
           </div>
         </div>
@@ -131,24 +141,27 @@ export const EventInteractionModal = ({
 
         <div className="rsvp-options">
           <button
-            className={action === 'going' ? 'active going' : ''}
-            onClick={() => setAction('going')}
+            className={action === "going" ? "active going" : ""}
+            onClick={() => setAction("going")}
           >
-            🟢 Going
+            <span>🟢 Going</span>{" "}
+            <span className="count">{event?.GoingCount}</span>
           </button>
 
           <button
-            className={action === 'interested' ? 'active interested' : ''}
-            onClick={() => setAction('interested')}
+            className={action === "interested" ? "active interested" : ""}
+            onClick={() => setAction("interested")}
           >
-            🟡 Interested
+            <span>🟡 Interested</span>
+            <span className="count">{event?.InterestedCount}</span>
           </button>
 
           <button
-            className={action === 'not_going' ? 'active not-going' : ''}
-            onClick={() => setAction('not_going')}
+            className={action === "not_going" ? "active not-going" : ""}
+            onClick={() => setAction("not_going")}
           >
-            ⚪ Not Going
+            <span>⚪ Not Going </span>
+            <span className="count">{event?.NotGoingCount}</span>
           </button>
         </div>
         <div className="event-confirm-actions">
@@ -157,6 +170,6 @@ export const EventInteractionModal = ({
         </div>
       </div>
     </div>,
-    document.getElementById('modal-root')
-  )
-}
+    document.getElementById("modal-root"),
+  );
+};

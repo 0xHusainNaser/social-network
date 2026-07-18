@@ -3,152 +3,151 @@ import React, {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState
-} from 'react'
-import { createPortal } from 'react-dom'
-import { API } from '../api/general'
-import { Link, useNavigate } from 'react-router-dom'
-import { ImageFromBytes } from './ImageFromBytes'
-import { enrichPosts, formatTimeAgo } from '../utils/helpers'
-import defaultPfp from '../assets/images/default_pfp.jpg'
-import dots from '../assets/icons/dots.svg'
-import ConfirmModal from './ConfirmModal'
-import AddReport from './AddReport'
-import Reactions from './Reactions'
-import { CreatePost } from './CreatePost'
-import { Flag, ShieldX, Trash, MoveRight} from 'lucide-react'
-import './css/GroupPosts.css'
-import './css/ViewPost.css'
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import { API } from "../api/general";
+import { Link, useNavigate } from "react-router-dom";
+import { ImageFromBytes } from "./ImageFromBytes";
+import { enrichPosts, formatTimeAgo } from "../utils/helpers";
+import defaultPfp from "../assets/images/default_pfp.jpg";
+import dots from "../assets/icons/dots.svg";
+import ConfirmModal from "./ConfirmModal";
+import AddReport from "./AddReport";
+import Reactions from "./Reactions";
+import { CreatePost } from "./CreatePost";
+import { Flag, ShieldX, Trash, MoveRight } from "lucide-react";
+import "./css/GroupPosts.css";
+import "./css/ViewPost.css";
 
 const GroupPosts = ({ groupId, user, groupMember }) => {
-  const [posts, setPosts] = useState([])
-  const [openMenu, setOpenMenu] = useState(null)
-  const [menuPosition, setMenuPosition] = useState(null)
-  const activeMenuButtonRef = useRef(null)
-  const menuRef = useRef(null)
-  const [pager, setPager] = useState({ trigger: false, steps: -2 })
-  const navigate = useNavigate()
+  const [posts, setPosts] = useState([]);
+  const [openMenu, setOpenMenu] = useState(null);
+  const [menuPosition, setMenuPosition] = useState(null);
+  const activeMenuButtonRef = useRef(null);
+  const menuRef = useRef(null);
+  const [pager, setPager] = useState({ trigger: false, steps: -2 });
+  const navigate = useNavigate();
   const [deleteModal, setDeleteModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
   const [showReportModel, setShowReportModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
   const deletePost = async (postId) => {
     try {
-      const res = await API('/posts', 'DELETE', { postId })
-      setPosts(posts.filter((post) => post.ID !== postId))
-      console.log(res)
+      const res = await API("/posts", "DELETE", { postId });
+      setPosts(posts.filter((post) => post.ID !== postId));
+      console.log(res);
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
+  };
   const showDeleteModal = async (postId) => {
     setDeleteModal({
       open: true,
-      id: postId
-    })
-  }
+      id: postId,
+    });
+  };
   const hideDeleteModal = () => {
     setDeleteModal({
       open: false,
-      id: null
-    })
-  }
+      id: null,
+    });
+  };
 
   useEffect(() => {
     const asyncEffect = async () => {
-      let targetId = 0
+      let targetId = 0;
       if (posts.length != 0)
-        targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID
+        targetId = pager.steps < 0 ? posts[posts.length - 1].ID : posts[0].ID;
 
       const data = (
-        await API('/posts', 'PUT', { groupId, targetId, steps: pager.steps })
-      ).Posts
-      const enriched = await enrichPosts(data)
-      setPosts(enriched)
-    }
-    asyncEffect()
-  }, [pager.trigger])
+        await API("/posts", "PUT", { groupId, targetId, steps: pager.steps })
+      ).Posts;
+      const enriched = await enrichPosts(data);
+      setPosts(enriched);
+    };
+    asyncEffect();
+  }, [pager.trigger]);
   const nextPage = () =>
-    setPager((prev) => ({ ...prev, trigger: !prev.trigger }))
-  console.log('Posts:', posts)
+    setPager((prev) => ({ ...prev, trigger: !prev.trigger }));
   const canModerateGroupPosts =
-    groupMember?.role === 'owner' || groupMember?.role === 'admin'
-  const activePost = posts.find((post) => post.ID === openMenu)
+    groupMember?.role === "owner" || groupMember?.role === "admin";
+  const activePost = posts.find((post) => post.ID === openMenu);
 
   const closeMenu = useCallback(() => {
-    setOpenMenu(null)
-    setMenuPosition(null)
-    activeMenuButtonRef.current = null
-  }, [])
+    setOpenMenu(null);
+    setMenuPosition(null);
+    activeMenuButtonRef.current = null;
+  }, []);
 
   const updateMenuPosition = useCallback(() => {
-    const button = activeMenuButtonRef.current
-    if (!button) return
+    const button = activeMenuButtonRef.current;
+    if (!button) return;
 
-    const buttonRect = button.getBoundingClientRect()
-    const menuRect = menuRef.current?.getBoundingClientRect()
-    const menuWidth = menuRect?.width || 210
-    const menuHeight = menuRect?.height || 0
-    const gap = 6
-    const viewportPadding = 8
+    const buttonRect = button.getBoundingClientRect();
+    const menuRect = menuRef.current?.getBoundingClientRect();
+    const menuWidth = menuRect?.width || 210;
+    const menuHeight = menuRect?.height || 0;
+    const gap = 6;
+    const viewportPadding = 8;
 
     const maxLeft = Math.max(
       viewportPadding,
-      window.innerWidth - menuWidth - viewportPadding
-    )
+      window.innerWidth - menuWidth - viewportPadding,
+    );
     const left = Math.max(
       viewportPadding,
-      Math.min(maxLeft, buttonRect.right - menuWidth)
-    )
-    const preferredTop = buttonRect.bottom + gap
+      Math.min(maxLeft, buttonRect.right - menuWidth),
+    );
+    const preferredTop = buttonRect.bottom + gap;
     const top =
       menuHeight &&
       preferredTop + menuHeight > window.innerHeight - viewportPadding
         ? Math.max(viewportPadding, buttonRect.top - menuHeight - gap)
-        : preferredTop
+        : preferredTop;
 
-    setMenuPosition({ left, top })
-  }, [])
+    setMenuPosition({ left, top });
+  }, []);
 
   useLayoutEffect(() => {
-    if (openMenu === null) return
+    if (openMenu === null) return;
 
-    updateMenuPosition()
-    const frame = requestAnimationFrame(updateMenuPosition)
+    updateMenuPosition();
+    const frame = requestAnimationFrame(updateMenuPosition);
 
-    return () => cancelAnimationFrame(frame)
-  }, [openMenu, updateMenuPosition])
+    return () => cancelAnimationFrame(frame);
+  }, [openMenu, updateMenuPosition]);
 
   useEffect(() => {
-    if (openMenu === null) return
+    if (openMenu === null) return;
 
     const handlePointerDown = (event) => {
-      const target = event.target
+      const target = event.target;
 
       if (
         menuRef.current?.contains(target) ||
         activeMenuButtonRef.current?.contains(target)
       ) {
-        return
+        return;
       }
 
-      closeMenu()
-    }
+      closeMenu();
+    };
 
-    document.addEventListener('pointerdown', handlePointerDown, true)
-    window.addEventListener('resize', updateMenuPosition)
-    window.addEventListener('scroll', updateMenuPosition, true)
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
 
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown, true)
-      window.removeEventListener('resize', updateMenuPosition)
-      window.removeEventListener('scroll', updateMenuPosition, true)
-    }
-  }, [closeMenu, openMenu, updateMenuPosition])
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [closeMenu, openMenu, updateMenuPosition]);
 
   return (
     <>
@@ -160,7 +159,7 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
               posts={posts}
               setPosts={setPosts}
               groupId={groupId}
-              location={'group'}
+              location={"group"}
             />
           )}
         </div>
@@ -170,8 +169,8 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
               key={post.ID}
               className="group-post-card"
               onClick={() => {
-                if (openMenu !== null) return
-                navigate(`/post/${post.ID}`)
+                if (openMenu !== null) return;
+                navigate(`/post/${post.ID}`);
               }}
             >
               <div className="group-post-userInfo">
@@ -193,7 +192,7 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
                     @{post?.user?.Profile?.Username}
                   </p>
                   <p className="group-post-date">
-                    {' '}
+                    {" "}
                     • {formatTimeAgo(post.CreatedAt)}
                   </p>
                 </div>
@@ -201,14 +200,14 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
                   <button
                     className="post-menu-btn"
                     onClick={(e) => {
-                      e.stopPropagation()
+                      e.stopPropagation();
                       if (openMenu === post.ID) {
-                        closeMenu()
-                        return
+                        closeMenu();
+                        return;
                       }
 
-                      activeMenuButtonRef.current = e.currentTarget
-                      setOpenMenu(post.ID)
+                      activeMenuButtonRef.current = e.currentTarget;
+                      setOpenMenu(post.ID);
                     }}
                   >
                     <img src={dots} alt="Menu" />
@@ -228,8 +227,8 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
               title="Delete Post"
               message="Are you sure you want to delete this post?"
               onConfirm={() => {
-                deletePost(deleteModal.id)
-                hideDeleteModal()
+                deletePost(deleteModal.id);
+                hideDeleteModal();
               }}
               onCancel={hideDeleteModal}
             />
@@ -237,13 +236,13 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
           {showReportModel.open && (
             <AddReport
               objectId={showReportModel.id}
-              objectType={'posts'}
+              objectType={"posts"}
               onCancel={() => setShowReportModal(false, null)}
             />
           )}
         </div>
         <button className="pagerBtn-group" onClick={nextPage}>
-          <MoveRight/>
+          <MoveRight />
         </button>
       </div>
       {activePost &&
@@ -254,7 +253,7 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
             className="post-menu post-menu-portal"
             style={{
               left: `${menuPosition.left}px`,
-              top: `${menuPosition.top}px`
+              top: `${menuPosition.top}px`,
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -262,9 +261,9 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
               <button
                 className="menu-item delete"
                 onClick={(e) => {
-                  e.stopPropagation()
-                  showDeleteModal(activePost.ID)
-                  closeMenu()
+                  e.stopPropagation();
+                  showDeleteModal(activePost.ID);
+                  closeMenu();
                 }}
               >
                 <Trash className="menu-img delete" color="#EF4444" />
@@ -275,9 +274,9 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
               <button
                 className="menu-item delete"
                 onClick={(e) => {
-                  e.stopPropagation()
-                  showDeleteModal(activePost.ID)
-                  closeMenu()
+                  e.stopPropagation();
+                  showDeleteModal(activePost.ID);
+                  closeMenu();
                 }}
               >
                 <ShieldX className="menu-img delete" color="#EF4444" />
@@ -288,19 +287,19 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
             <button
               className="menu-item report"
               onClick={(e) => {
-                e.stopPropagation()
-                closeMenu()
-                setShowReportModal({ open: true, id: activePost.ID })
+                e.stopPropagation();
+                closeMenu();
+                setShowReportModal({ open: true, id: activePost.ID });
               }}
             >
               <Flag className="menu-img report" />
               Report
             </button>
           </div>,
-          document.body
+          document.body,
         )}
     </>
-  )
-}
+  );
+};
 
-export default GroupPosts
+export default GroupPosts;
