@@ -1,0 +1,5 @@
+data
+uploads
+.git
+.gitignore
+*.md
