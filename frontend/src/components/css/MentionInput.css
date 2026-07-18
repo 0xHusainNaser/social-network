@@ -1,0 +1,62 @@
+.mention-input {
+  position: relative;
+  width: 100%;
+}
+
+.mention-input__suggestions {
+  position: fixed;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  min-width: 190px;
+  max-width: min(320px, 90vw);
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 12, 24, 0.95);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.mention-input__suggestions::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mention-input__suggestions::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.mention-input__suggestion {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: transparent;
+  color: #f5f7ff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.mention-input__suggestion:hover,
+.mention-input__suggestion.selected {
+  background: rgba(124, 92, 255, 0.24);
+  transform: translateX(1px);
+}
+
+.mention-input__mention {
+  color: #f5c96b;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.mention-input__mention:hover {
+  color: #ffd98a;
+  opacity: 0.95;
+}

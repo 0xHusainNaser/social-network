@@ -10,7 +10,7 @@ import ProfileAboutme from "../components/ProfileAboutme";
 import BlockedUsers from "../components/BlockedUsers";
 import "../components/css/profile.css";
 
-const Profile = ({ me, setUser }) => {
+const Profile = ({ me, setUser }) => {  
   const [myId, setMyId] = useState();
   const id = Number(useParams().id) || 0;
   const [tab, setTab] = useState("");
@@ -19,7 +19,7 @@ const Profile = ({ me, setUser }) => {
   const [details, setDetails] = useState({});
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API("/profile", "PUT")).Profile;
+      const data = (await API("/profile", "PUT",  { userId: id })).Profile;
       setDetails(data);
       const userId = data.ID;
       const userPrivacy = await GetUserPrivacy(id);
@@ -77,7 +77,7 @@ const Profile = ({ me, setUser }) => {
             setDetails={setDetails}
           />
           {(userPr === 0 ||
-            id === myId ||
+            id === me?.ID ||
             id === 0 ||
             followings.includes(id)) && (
             <div className="profile-content">
@@ -86,7 +86,7 @@ const Profile = ({ me, setUser }) => {
                 role="tablist"
                 aria-label="Profile sections"
               >
-                {(!id || id === myId) && (
+                {(!id || id === me?.ID) && (
                   <>
                     <button
                       className={tab === "activities" ? "active" : ""}
