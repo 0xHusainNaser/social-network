@@ -3,15 +3,14 @@ import { API } from "../../../api/general";
 import { LimitLength } from "../../../utils/helpers";
 import "../css/Logs.css";
 
-import Box from "@mui/material/Box";
 import { DataGrid } from "@mui/x-data-grid";
+
+const excludedKeys = ["note", "response", "headers", "createdAt"];
 
 const ShowLogs = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [timer, setTimer] = useState(5);
-
-  const excludedKeys = ["note", "response", "headers", "createdAt"];
 
   const fetchLogs = async () => {
     try {
@@ -70,89 +69,20 @@ const ShowLogs = () => {
     <div className="logs">
       <p>Next Update In {timer}s</p>
 
-      <Box
-        className="logs-grid-container"
-        sx={{
-          height: 650,
-          width: "100%",
-          borderRadius: "18px",
-          overflow: "hidden",
-
-          background: "rgba(36,36,40,.82)",
-          backdropFilter: "blur(18px)",
-          WebkitBackdropFilter: "blur(18px)",
-
-          border: "1px solid #ffffff0d",
-
-          
-        }}
-      >
+      <div className="logs-grid-container">
         <DataGrid
           rows={rows}
           columns={columns}
           loading={loading}
-          pageSizeOptions={[10, 25, 50]}
-          sx={{
-            border: "none",
-            background: "transparent",
-            color: "#e4e4e7",
-
-            "& .MuiDataGrid-main": {
-              background: "transparent",
-            },
-
-            "& .MuiDataGrid-columnHeaders": {
-              background: "#ac1d1d08",
-              backdropFilter: "blur(18px)",
-              borderBottom: "1px solid rgba(255,255,255,.05)",
-            },
-
-            "& .MuiDataGrid-columnHeaderTitle": {
-              fontWeight: 600,
-              color: "#1a191c",
-              letterSpacing: ".3px",
-            },
-
-            "& .MuiDataGrid-row": {
-              background: "transparent",
-              transition: ".2s",
-            },
-
-            "& .MuiDataGrid-row:hover": {
-              background: "rgba(255,255,255,.03)",
-            },
-
-            "& .MuiDataGrid-cell": {
-              borderBottom: "1px solid rgba(255,255,255,.035)",
-            },
-
-            "& .MuiDataGrid-footerContainer": {
-              borderTop: "1px solid rgba(255,255,255,.05)",
-              background: "rgba(255,255,255,.02)",
-            },
-
-            "& .MuiTablePagination-root": {
-              color: "#d4d4d8",
-            },
-
-            "& .MuiSvgIcon-root": {
-              color: "#bcbcbc",
-            },
-
-            "& .MuiDataGrid-columnSeparator": {
-              display: "none",
-            },
-
-            "& .MuiDataGrid-cell:focus, & .MuiDataGrid-columnHeader:focus": {
-              outline: "none",
-            },
-
-            "& .MuiDataGrid-scrollbarFiller": {
-              background: "transparent",
+          pagination
+          initialState={{
+            pagination: {
+              paginationModel: { page: 0, pageSize: 5 },
             },
           }}
+          pageSizeOptions={[5, 10, 25, 50]}
         />
-      </Box>
+      </div>
     </div>
   );
 };

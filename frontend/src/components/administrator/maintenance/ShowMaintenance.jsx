@@ -1,9 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { API } from "../../../api/general";
 import { ChangeMaintenance } from "../../../utils/administrator/funcs";
 import "../css/Maintenance.css";
+import Button from "@mui/material/Button";
+import SendIcon from "@mui/icons-material/Send";
+import SyncIcon from "@mui/icons-material/Sync";
+import ShowConfig from "../config/ShowConfig";
+
 const ShowMaintenance = ({ sync, syncValue, isOwner }) => {
   const [mode, setMode] = useState(false);
+  const configSubmitRef = useRef(null);
   useEffect(() => {
     const asyncEffect = async () => {
       const data = (await API("/admin/maintenance")).Maintenance["maintenance"];
@@ -15,8 +21,21 @@ const ShowMaintenance = ({ sync, syncValue, isOwner }) => {
   return (
     <>
       <div className="maintenance">
-        <p>Maintenance Mode</p>
-        <button onClick={sync}>Sync</button>
+        <div className="maintenance-header">
+          <p>Maintenance Mode</p>
+          <div className="maintenance-header-actions">
+            <Button variant="outlined" endIcon={<SyncIcon />} onClick={sync}>
+              Sync
+            </Button>
+            <Button
+              variant="contained"
+              endIcon={<SendIcon />}
+              onClick={() => configSubmitRef.current?.()}
+            >
+              Send
+            </Button>
+          </div>
+        </div>
         <div
           onClick={() => {
             if (!isOwner) return;
@@ -27,6 +46,7 @@ const ShowMaintenance = ({ sync, syncValue, isOwner }) => {
         >
           <div className="maintenance-toggle-circle" />
         </div>
+        <ShowConfig syncValue={syncValue} submitRef={configSubmitRef} />
       </div>
     </>
   );

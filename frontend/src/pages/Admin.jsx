@@ -5,12 +5,12 @@ import ControlUsers from "../components/administrator/users/ControlUsers";
 
 const Admin = () => {
   return (
-    <>
-      <div>Admin</div>
+    <main className="admin-page">
+      <h1 className="admin-title">Admin</h1>
       <Dashboard />
       {/* <ControlUsers /> */}
       {/* <ShowReports /> */}
-    </>
+    </main>
   );
 };
 

@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../../../api/general";
+import "../css/Maintenance.css";
+import Button from "@mui/material/Button";
+import RestoreIcon from '@mui/icons-material/Restore';
+
 import {
   BytesConvertor,
   ConfigModify,
@@ -14,7 +18,7 @@ import {
     Life = hours
     Number = k
 */
-const ShowConfig = ({syncValue}) => {
+const ShowConfig = ({ syncValue, submitRef }) => {
   const [config, setConfig] = useState({});
   const [volatile, setVolatile] = useState({});
   const [banner, setBanner] = useState({});
@@ -35,17 +39,28 @@ const ShowConfig = ({syncValue}) => {
     asyncEffect();
   }, [syncValue]);
 
+  useEffect(() => {
+    if (!submitRef) return;
+
+    submitRef.current = () => ConfigModify(volatile);
+
+    return () => {
+      submitRef.current = null;
+    };
+  }, [submitRef, volatile]);
+
   return (
-    <>
-      <div>
-        ShowConfig
+    <div className="config-panel">
+      <div className="config-list">
         {Object.entries(config).map(([key, value]) => {
           const { min, max } = SetConfigMaxMin(key);
 
           return (
-            <>
-              <div key={key}>
-                <label>{key}: </label>
+            <div className="config-item" key={key}>
+              <label className="config-label" htmlFor={key}>
+                {key}
+              </label>
+              <div className="config-control">
                 <input
                   id={key}
                   type="range"
@@ -60,7 +75,7 @@ const ShowConfig = ({syncValue}) => {
                   }}
                   title={volatile[key]}
                 />
-                <p>
+                <p className="config-value">
                   {key == "maxFileSize" && BytesConvertor(volatile[key])}
                   {key == "numberOfMaxLogs" && NumberConvertor(volatile[key])}
                   {key == "logsLifeSpan" &&
@@ -68,18 +83,12 @@ const ShowConfig = ({syncValue}) => {
                   {["timeToDeleteMessage", "timeToCleanLogs"].includes(key) &&
                     MinutesConvertor(volatile[key])}
                 </p>
-                <button
-                  onClick={(e) => {
-                    setVolatile((prev) => ({
-                      ...prev,
-                      [key]: -1,
-                    }));
-                  }}
-                >
-                  set to default
-                </button>
+              </div>
+              <div className="config-actions">
                 {key == "timeToDeleteMessage" && (
-                  <button
+                  <Button
+                    variant="outlined"
+                    endIcon={<RestoreIcon />}
                     onClick={(e) => {
                       setVolatile((prev) => ({
                         ...prev,
@@ -88,15 +97,25 @@ const ShowConfig = ({syncValue}) => {
                     }}
                   >
                     zero
-                  </button>
+                  </Button>
                 )}
+                <Button
+                  variant="contained"
+                  onClick={(e) => {
+                    setVolatile((prev) => ({
+                      ...prev,
+                      [key]: -1,
+                    }));
+                  }}
+                >
+                  set to default
+                </Button>
               </div>
-            </>
+            </div>
           );
         })}
-        <button onClick={() => ConfigModify(volatile)}>Send</button>
       </div>
-    </>
+    </div>
   );
 };
 
