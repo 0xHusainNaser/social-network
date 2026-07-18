@@ -44,6 +44,9 @@
 .text-body {
   color: rgba(255, 255, 255, 0.82);
   font-size: 1rem;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+  overflow-y: auto;
 }
 
 .text-title {

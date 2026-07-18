@@ -1,11 +1,14 @@
 .inbox {
-  position: absolute;
-  left: calc(100% + 12px);
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  padding: 30px;
+  padding-right: 60px;
   z-index: 1000;
 }
 
 .warning {
-  width: 360px;
+  width: 335px;
   min-height: 72px;
 
   display: flex;

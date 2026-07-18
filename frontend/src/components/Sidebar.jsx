@@ -24,7 +24,7 @@ import dots from '../assets/icons/dots.svg'
 import { API } from '../api/general.js'
 import WSocket from '../pages/WSocket.jsx'
 
-export const Sidebar = ({ user, setUser }) => {
+export const Sidebar = ({ user, setUser, unreadCount }) => {
   const location = useLocation()
   const navigate = useNavigate()
   const logout = async () => {
@@ -44,7 +44,6 @@ export const Sidebar = ({ user, setUser }) => {
   const [isExpanded, setIsExpanded] = useState(
     localStorage.getItem('sidebar') === 'true' || false
   )
-  const [unreadCount, setUnreadCount] = useState(0)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -204,7 +203,6 @@ export const Sidebar = ({ user, setUser }) => {
           </div>
         </div>
       )}
-      <WSocket setUnreadCount={setUnreadCount} />
     </aside>
   )
 }

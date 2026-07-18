@@ -11,9 +11,10 @@ import commentIcon from "../assets/icons/comment.svg";
 import AddComments from "../components/AddComments";
 import "./css/post.css";
 import AddReport from "../components/AddReport";
-import { Trash, Flag } from "lucide-react";
+import { Trash, Flag, X } from "lucide-react";
 import DeleteModal from "../components/administrator/DeleteModal";
 import ConfirmModal from "../components/ConfirmModal";
+import RenderMentions from "../components/RenderMentions";
 const Post = ({ user }) => {
   const id = Number(useParams().id) || useNavigate()("/error");
   const [post, setPost] = useState({});
@@ -34,8 +35,24 @@ const Post = ({ user }) => {
     id: null,
   });
 
+  const [users, setUsers] = useState({});
+
   const location = useLocation();
   const reportedComment = location.state?.commentId;
+
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        const res = await API("/users");
+        setUsers(res.Users || {});
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    loadUsers();
+  }, []);
+
   const deletePost = async (postId) => {
     try {
       const res = await API("/posts", "DELETE", { postId });
@@ -69,11 +86,23 @@ const Post = ({ user }) => {
 
     setPost(enriched[0]);
   };
-console.log(post.ID);
-
+  console.log(post.ID);
 
   return (
     <div className=" post-page-container">
+      <X
+      title="back home"
+        style={{
+          position: "absolute",
+          top: "45%",
+          left: "-100px",
+          backgroundColor: "red",
+          borderRadius: "50%",
+          padding: "4px",
+          cursor: "pointer",
+        }}
+        onClick={()=>{navigate("/")}}
+      />
       <div key={post.ID} className="post-page">
         <div>
           <div className="post-userInfo">
@@ -91,7 +120,7 @@ console.log(post.ID);
                 )}
               </Link>
               <div className="post-middle">
-                <p className="post-username">{post?.user?.Profile?.Username}</p>
+                <p className="post-username">@{post?.user?.Profile?.Username}</p>
                 <p className="post-date">{formatTimeAgo(post.CreatedAt)}</p>
               </div>
             </div>
@@ -136,7 +165,7 @@ console.log(post.ID);
             </div>
           </div>
 
-          <pre className="post-body">{post.Body}</pre>
+          <pre className="post-body">{<RenderMentions text={post.Body} users={users} />}</pre>
           {post.image && (
             <ImageFromBytes bytes={post.image} cName="full-post-image" />
           )}

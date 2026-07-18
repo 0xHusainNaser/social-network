@@ -32,7 +32,6 @@ const Users = () => {
 
   return (
     <>
-      <div>
         <div className="search-box home">
           <Search className="search-icon home" />
           <input
@@ -57,7 +56,6 @@ const Users = () => {
         ) : (
           <></>
         )}
-      </div>
     </>
   );
 };

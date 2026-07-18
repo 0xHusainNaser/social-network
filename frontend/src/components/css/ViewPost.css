@@ -35,10 +35,9 @@
   gap: 12px;
   justify-content: space-between;
 }
-.post-userInfo a{
+.post-userInfo a {
   display: flex;
 }
-
 
 .post-middle {
   display: flex;
@@ -63,8 +62,6 @@
   font-size: 14px;
   color: #9b9b9b;
 }
-
-
 
 /* body text */
 .post-body {
@@ -201,7 +198,8 @@
   --icon-fill: #ef4444;
   --icon-stroke-width: 1;
 }
-.reaction-btn:hover.disliked,.reaction-btn:hover.liked {
+.reaction-btn:hover.disliked,
+.reaction-btn:hover.liked {
   --icon-stroke: #34363c;
 }
 
@@ -315,14 +313,14 @@
 }
 
 .menu-item.delete {
-  color: #EF4444;
+  color: #ef4444;
 }
 
 .menu-item.delete:hover {
   background: rgba(255, 80, 80, 0.12);
 }
 .menu-item:hover .menu-img.delete {
-  fill: #EF4444;
+  fill: #ef4444;
 }
 .menu-item:hover .menu-img.report {
   fill: #ffffff;
@@ -335,7 +333,7 @@
   background: rgba(255, 80, 80, 0.12);
 }
 .menu-item:hover .menu-img.delete {
-  fill: #EF4444;
+  fill: #ef4444;
 }
 .menu-item:hover .menu-img.admin-delete {
   fill: #650000;
@@ -351,4 +349,33 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.pagerBtn {
+  /* padding: 12px; */
+  height: 40px;
+  width: 40px;
+  background: #41414158;
+  border: 1px solid rgba(71, 71, 71, 0.466);
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  top: 50vh;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  color: grey;
+  transition: all 0.1s ease-in;
+  /* background: red; */
+}
+.pagerBtn:hover {
+  border: 1px solid rgba(155, 155, 155, 0.466);
+  color: white;
+}
+.pagerBtn.prev {
+  left: 80px;
+}
+.pagerBtn.next {
+  right: 290px;
 }

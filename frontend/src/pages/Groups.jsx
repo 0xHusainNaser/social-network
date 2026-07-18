@@ -28,8 +28,10 @@ const GroupsRibbon = ({ title, groups, getKey, mine }) => {
 
     const firstItem = ribbon.querySelector(".groups-ribbon__item");
     const gap = Number.parseInt(
-      getComputedStyle(ribbon).columnGap || getComputedStyle(ribbon).gap || "24",
-      10
+      getComputedStyle(ribbon).columnGap ||
+        getComputedStyle(ribbon).gap ||
+        "24",
+      10,
     );
     const itemWidth = firstItem?.getBoundingClientRect().width || 240;
     const amount = Math.min(itemWidth + gap, 320);
@@ -194,7 +196,7 @@ const Groups = () => {
               title: data.title,
               desc: data.description,
             };
-          })
+          }),
         );
 
         const data = (await API("/groups")).Groups || [];
@@ -204,8 +206,8 @@ const Groups = () => {
         setMyGroups(temp);
         setExploreGroups(
           data.filter(
-            (group) => !temp.some((myGroup) => myGroup.id === group.groupId)
-          )
+            (group) => !temp.some((myGroup) => myGroup.id === group.groupId),
+          ),
         );
       } catch (error) {
         if (isMounted) {

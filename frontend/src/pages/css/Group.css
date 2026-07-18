@@ -62,10 +62,13 @@
 
   font-size: 16px;
   line-height: 1.6;
+  width: 100%;
 
   color: #cfcfcf;
 
-  max-width: 900px;
+    overflow-wrap: break-word;
+  white-space: pre-line;
+  overflow-y: auto;
 }
 
 .group-date {
@@ -248,4 +251,24 @@
   font-size: 11px;
   opacity: 0.7;
   margin-top: 4px;
+}
+
+.pagerBtn-group{
+  height: 40px;
+  width: 40px;
+  background: #41414158;
+  border: 1px solid rgba(71, 71, 71, 0.466);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  color: grey;
+  transition: all 0.1s ease-in;
+}
+
+.pagerBtn-group:hover {
+  border: 1px solid rgba(155, 155, 155, 0.466);
+  color: white;
 }

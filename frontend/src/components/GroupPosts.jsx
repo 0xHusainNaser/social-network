@@ -16,7 +16,7 @@ import ConfirmModal from './ConfirmModal'
 import AddReport from './AddReport'
 import Reactions from './Reactions'
 import { CreatePost } from './CreatePost'
-import { Flag, ShieldX, Trash } from 'lucide-react'
+import { Flag, ShieldX, Trash, MoveRight} from 'lucide-react'
 import './css/GroupPosts.css'
 import './css/ViewPost.css'
 
@@ -242,8 +242,8 @@ const GroupPosts = ({ groupId, user, groupMember }) => {
             />
           )}
         </div>
-        <button className="next-btn" onClick={nextPage}>
-          Next
+        <button className="pagerBtn-group" onClick={nextPage}>
+          <MoveRight/>
         </button>
       </div>
       {activePost &&

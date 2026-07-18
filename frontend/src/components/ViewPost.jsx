@@ -27,9 +27,13 @@ import "./css/ViewPost.css";
 // ICONS
 import dots from "../assets/icons/dots.svg";
 import defaultPfp from "../assets/images/default_pfp.jpg";
-import { Trash, Flag, ShieldX } from "lucide-react";
+import { Trash, Flag, ShieldX , MoveRight, MoveLeft} from "lucide-react";
 
 import DeleteModal from "./administrator/DeleteModal";
+
+
+
+const postsPerPage = 5;
 
 export const ViewPost = ({ user, posts, setPosts }) => {
   const navigate = useNavigate();
@@ -38,7 +42,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   const [menuPosition, setMenuPosition] = useState(null);
   const activeMenuButtonRef = useRef(null);
   const menuRef = useRef(null);
-  const [pager, setPager] = useState({ trigger: false, steps: -5 });
+  const [pager, setPager] = useState({ trigger: false, steps: -postsPerPage });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
     id: null,
@@ -76,7 +80,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     console.log("TARGET", targetId);
     const res = await API("/posts", "PUT", { steps: pager.steps, targetId });
     console.log(res);
-
+    if (res.Posts.length == 0) return;
     const enriched = await enrichPosts(res.Posts);
     setPosts(enriched);
   };
@@ -109,7 +113,11 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     navigate(`/post/${postId}`);
   };
   const nextPage = () => {
-    setPager((prev) => ({ ...prev, trigger: !prev.trigger }));
+    setPager({ trigger: !pager.trigger, steps: -postsPerPage });
+  };
+
+  const prevPage = () => {
+    setPager({ trigger: !pager.trigger, steps: postsPerPage });
   };
 
   const closeMenu = useCallback(() => {
@@ -188,6 +196,10 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   return (
     <>
       <div className="posts-containers">
+        <button className="pagerBtn prev" onClick={prevPage}>
+            <MoveLeft />
+          </button>
+
         {posts.length === 0
           ? Array.from({ length: 5 }, (_, i) => <PostSkeleton key={i} />)
           : posts?.map((post) => (
@@ -197,7 +209,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                 onClick={(e) => handlePostClick(post.ID)}
               >
                 <div className="post-userInfo">
-                  <Link to={`/profile/${post.UserID}`}>
+                  <Link onClick={(e) => e.stopPropagation()} to={`/profile/${post.UserID}`}>
                     {post.userImage ? (
                       <ImageFromBytes bytes={post.userImage} cName="main-pfp" />
                     ) : (
@@ -235,46 +247,6 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                     >
                       <img src={dots} alt="Menu" />
                     </button>
-{/* 
-                    {openMenu === post.ID && (
-                      <div className="post-menu">
-                        {user && post?.user?.Profile?.ID === user.ID && (
-                          <button
-                            className="menu-item delete"
-                            onClick={(e) => {
-                              showDeleteModal(post.ID);
-                              setOpenMenu(null);
-                              e.stopPropagation();
-                            }}
-                          >
-                            <Trash
-                              className="menu-img delete"
-                              color="#EF4444"
-                            />
-                            Delete
-                          </button>
-                        )}
-
-                        <button
-                          className="menu-item report"
-                          onClick={(e) => {
-                            setOpenMenu(null);
-                            setShowReportModal({ open: true, id: post.ID });
-                          }}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="24px"
-                            viewBox="0 -960 960 960"
-                            width="24px"
-                            fill="#e3e3e3"
-                          >
-                            <path d="M280-80q-33 0-56.5-23.5T200-160v-640q0-33 23.5-56.5T280-880h247q16 0 30.5 6t25.5 17l154 154q11 11 17 25.5t6 30.5v487q0 33-23.5 56.5T680-80H280Zm160-720H280v640h400v-400H560q-50 0-85-35t-35-85v-120Zm80 0v120q0 17 11.5 28.5T560-640h120v-7L527-800h-7ZM400-200q-17 0-28.5-11.5T360-240q0-17 11.5-28.5T400-280h80q17 0 28.5 11.5T520-240q0 17-11.5 28.5T480-200h-80Zm0-160q-17 0-28.5-11.5T360-400q0-17 11.5-28.5T400-440h160q17 0 28.5 11.5T600-400q0 17-11.5 28.5T560-360H400Z" />
-                          </svg>
-                          Report
-                        </button>
-                      </div>
-                    )} */}
                   </div>
                 </div>
                 <pre className="post-body">
@@ -284,7 +256,10 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                 <Reactions data={post.Reactions} />
               </div>
             ))}
-        <button onClick={nextPage}>NEXT</button>
+          
+          <button className="pagerBtn next" onClick={nextPage}>
+            <MoveRight />
+          </button>
 
         {deleteModal.open && (
           <ConfirmModal
@@ -355,17 +330,15 @@ export const ViewPost = ({ user, posts, setPosts }) => {
             </button>
             {user.Role !== "user" && (
               <button
-                 className="menu-item admin-delete"
-
+                className="menu-item admin-delete"
                 onClick={(e) => {
                   e.stopPropagation();
                   setAdminModal({ open: true, id: activePost.ID });
                 }}
               >
-                 <Trash className="menu-img delete" color="#870000" />
+                <Trash className="menu-img delete" color="#870000" />
                 Admin Delete
               </button>
-            
             )}
           </div>,
           document.body,
