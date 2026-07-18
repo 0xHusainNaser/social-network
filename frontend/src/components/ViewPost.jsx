@@ -19,6 +19,7 @@ import ConfirmModal from "./ConfirmModal";
 import Reactions from "./Reactions";
 import AddReport from "./AddReport";
 import PostSkeleton from "./PostSkeleton";
+import RenderMentions from "./RenderMentions";
 
 // CSS
 import "./css/ViewPost.css";
@@ -46,6 +47,7 @@ export const ViewPost = ({ user, posts, setPosts }) => {
     open: false,
     id: null,
   });
+  const [usersMap, setUsersMap] = useState({});
   const [adminModel, setAdminModal] = useState({
     open: false,
     id: null,
@@ -54,6 +56,19 @@ export const ViewPost = ({ user, posts, setPosts }) => {
   useEffect(() => {
     fetchPosts();
   }, [pager.trigger]);
+
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        const res = await API("/users");
+        setUsersMap(res.Users || {});
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    loadUsers();
+  }, []);
   const fetchPosts = async () => {
     let targetId = 0;
     if (posts.length != 0)
@@ -262,7 +277,9 @@ export const ViewPost = ({ user, posts, setPosts }) => {
                     )} */}
                   </div>
                 </div>
-                <pre className="post-body">{post.Body}</pre>
+                <pre className="post-body">
+                  <RenderMentions text={post.Body} users={usersMap} />
+                </pre>
                 {post.image && <ImageFromBytes bytes={post.image} />}
                 <Reactions data={post.Reactions} />
               </div>

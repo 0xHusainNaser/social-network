@@ -7,6 +7,7 @@ import { ImageFromBytes } from './ImageFromBytes'
 import { API, FormAPI } from '../api/general'
 import { createPortal } from 'react-dom'
 import { X, Search, ImageUp  } from 'lucide-react'
+import MentionInput from './MentionInput'
 
 export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
   const [image, setImage] = useState(null)
@@ -40,6 +41,10 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
     }
     asyncEffect()
   },[])
+
+  useEffect(() => {
+    fetchUsers()
+  }, [])
 
   const isOverLimit = data.body.length > 250
 
@@ -208,12 +213,13 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
           </>)}
           
           <div className="textarea-container">
-            <textarea
-              ref={textareaRef}
+            <MentionInput
+              textareaRef={textareaRef}
               className={`content ${isOverLimit ? 'overLimit' : ''}`}
               placeholder="Write Here"
               name="body"
               value={data.body}
+              users={allUsers}
               onInput={(e) => {
                 handleInput(e)
                 handleInputsChange(e)
