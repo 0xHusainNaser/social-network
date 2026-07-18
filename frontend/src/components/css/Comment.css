@@ -1,9 +1,9 @@
 /* =========================
         COMMENT SECTION WRAPPER
-        ========================= */
+========================= */
 .comment-section {
   width: 100%;
-  max-width: 300px;
+  max-width: 400px;
 
   display: flex;
   flex-direction: column;
@@ -12,12 +12,28 @@
   align-self: stretch;
 
   height: 80vh;
+
+  background: var(--post-card);
+  background-color: #2a282850;
+
+  border: 1px solid #3d3d3d;
+  border-radius: 16px;
+
+  padding: 16px;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+  transition: 0.2s ease;
+
+  overflow: hidden;
 }
 
 /* =========================
         COMMENTS LIST
 ========================= */
 .post-comments {
+  flex: 1;
+
   display: flex;
   flex-direction: column;
 
@@ -25,11 +41,13 @@
 
   overflow-y: auto;
   padding-right: 6px;
+
+  min-height: 0;
 }
 
 /* =========================
-        COMMENT ITEM (MINIMAL)
-        ========================= */
+        COMMENT ITEM
+========================= */
 .post-comments > div {
   display: flex;
   flex-direction: column;
@@ -52,18 +70,30 @@
 
 /* =========================
         REPORTED STATE
-        ========================= */
+========================= */
 .red-border {
   border: 1px solid #ff4d4d !important;
   background: rgba(255, 77, 77, 0.05) !important;
 }
 
 /* =========================
+        COMMENT HEADER
+========================= */
+.comment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+}
+
+/* =========================
         USER INFO ROW
-        ========================= */
+========================= */
 .comment-userInfo {
   display: flex;
   align-items: center;
+
   gap: 8px;
 
   text-decoration: none;
@@ -71,6 +101,8 @@
 }
 
 .comment-userInfo p {
+  margin: 0;
+
   font-size: 12px;
   color: #cfcfcf;
   font-weight: 500;
@@ -78,7 +110,7 @@
 
 /* =========================
         AVATAR
-        ========================= */
+========================= */
 .comment-pfp {
   width: 26px;
   height: 26px;
@@ -89,55 +121,31 @@
 
 /* =========================
         COMMENT TEXT
-        ========================= */
+========================= */
 .post-comments > div > p:nth-of-type(1) {
+  margin: 0;
+
   font-size: 13px;
   line-height: 1.4;
 
   color: #e5e7eb;
 
-  margin: 0;
-
   word-break: break-word;
 }
 
 /* =========================
-        REPORT BUTTON
-        ========================= */
-.post-comments button {
-  align-self: flex-start;
-
-  font-size: 11px;
-
-  background: transparent;
-  border: none;
-
-  color: #777;
-
-  padding: 0;
-
-  cursor: pointer;
-
-  transition: 0.15s ease;
-}
-
-.post-comments button:hover {
-  color: #ff4d4d;
-}
-
-/* =========================
         TIMESTAMP
-        ========================= */
+========================= */
 .post-comments > div > p:last-of-type {
+  margin: 0;
+
   font-size: 10px;
   color: #666;
-
-  margin: 0;
 }
 
 /* =========================
         COMMENT IMAGE
-        ========================= */
+========================= */
 .comment-img {
   max-width: 240px;
   width: 100%;
@@ -147,9 +155,27 @@
 }
 
 /* =========================
+        ADD COMMENT SECTION
+========================= */
+.add-comments-section {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  margin-top: auto;
+
+  flex-shrink: 0;
+}
+
+/* =========================
         ADD COMMENT BOX
-        ========================= */
+========================= */
 .add-comment {
+  width: 100%;
+
   display: flex;
   align-items: center;
 
@@ -161,11 +187,17 @@
 
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid #2a2a2a;
+
+  box-sizing: border-box;
 }
 
-/* input */
-.add-comment input {
+/* =========================
+        ADD COMMENT INPUT
+========================= */
+.add-comment input[type="text"] {
   flex: 1;
+
+  min-width: 0;
 
   background: transparent;
   border: none;
@@ -175,16 +207,25 @@
   font-size: 13px;
 }
 
-/* upload icon */
+.add-comment input[type="text"]::placeholder {
+  color: #777;
+  font-size: 13px;
+}
+
+/* =========================
+        UPLOAD ICON
+========================= */
 .add-comment .upload-icon {
   width: 34px;
   height: 34px;
+
+  flex-shrink: 0;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border-radius: 50%;
+  border-radius: 8px;
 
   cursor: pointer;
 
@@ -195,18 +236,28 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-/* submit button */
+.add-comment .upload-icon img {
+  width: 22px;
+  height: 22px;
+}
+
+/* =========================
+        SUBMIT BUTTON
+========================= */
 .add-comment button {
-  background: #2a2a2a;
+  flex-shrink: 0;
+
+  background: transparent;
   border: none;
 
-  color: #e5e7eb;
+  color: #ffffff;
 
   padding: 6px 10px;
 
   border-radius: 6px;
 
   font-size: 12px;
+  font-weight: 500;
 
   cursor: pointer;
 
@@ -214,15 +265,215 @@
 }
 
 .add-comment button:hover {
-  background: #3a3a3a;
+  background: rgba(255, 255, 255, 0.06);
 }
 
-/* image preview */
+/* =========================
+        IMAGE PREVIEW
+========================= */
 .image-preview {
   max-width: 120px;
+
+  flex-shrink: 0;
+}
+
+.image-box {
+  position: relative;
 }
 
 .image-box img {
   width: 100%;
+
   border-radius: 6px;
+}
+
+.image-box button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+
+  width: 20px;
+  height: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+
+  font-size: 12px;
+}
+
+/* =========================
+        COMMENT MENU BUTTON
+========================= */
+.comment-menu-btn {
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+
+  cursor: pointer;
+
+  filter: brightness(0) invert(1);
+
+  transition: 0.2s ease;
+}
+
+.comment-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.comment-menu-btn img {
+  width: 16px;
+  height: 16px;
+}
+
+/* =========================
+        COMMENT MENU
+========================= */
+.comment-menu {
+  position: absolute;
+
+  min-width: 180px;
+  height: auto;
+
+  background: rgba(20, 20, 20, 0.96);
+  backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  padding: 6px;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    0 2px 10px rgba(0, 0, 0, 0.2);
+
+  z-index: 500;
+
+  animation: menuFade 0.16s ease;
+}
+
+.comment-menu-portal {
+  position: fixed;
+  right: auto;
+
+  max-width: calc(100vw - 16px);
+
+  z-index: 1000;
+}
+
+.comment-item {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+
+  padding: 12px 14px;
+
+  color: #f3f4f6;
+
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.comment-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.comment-item:active {
+  transform: scale(0.98);
+}
+
+.comment-item.delete {
+  color: #ff6b6b;
+}
+
+.comment-item.delete:hover {
+  background: rgba(255, 80, 80, 0.12);
+}
+
+.comment-menu-img {
+  width: 18px;
+  height: 18px;
+
+  object-fit: contain;
+}
+
+.comment-item:hover .comment-menu-img.report {
+  fill: #ffffff;
+}
+
+.comment-item:hover .comment-menu-img.delete {
+  fill: #ef4444;
+}
+
+/* =========================
+        OLD DELETE BUTTON SUPPORT
+========================= */
+.post-comments button.comment-delete-btn {
+  color: #ff6b6b;
+  background: rgba(255, 80, 80, 0.12);
+}
+
+.post-comments button.comment-delete-btn:hover {
+  background: rgba(255, 80, 80, 0.12);
+}
+
+.post-comments .menu-img.delete {
+  fill: #ef4444;
+}
+
+.post-comments .menu-img.report {
+  fill: #ffffff;
+}
+
+.no-comments {
+  font-size: 14px;
+  color: #999;
+  text-align: center;
+  margin-top: 16px;
+  text-decoration:  underline ;
+  text-decoration-color: #999;
+}
+
+/* =========================
+        ANIMATION
+========================= */
+@keyframes menuFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

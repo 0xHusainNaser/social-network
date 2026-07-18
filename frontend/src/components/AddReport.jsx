@@ -1,37 +1,63 @@
 import React, { useState } from "react";
 import { SendReport } from "../utils/reports/funcs";
-import { createPortal } from 'react-dom'
-
+import { createPortal } from "react-dom";
 
 const AddReport = ({ objectId, objectType, onCancel }) => {
   const [content, setContent] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleConfirm = async () => {
+    if (!content.trim() || loading) return;
+
+    try {
+      setLoading(true);
+
+      await SendReport(content, objectId, objectType);
+
+      setContent("");
+      onCancel();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return createPortal(
-    <div className="modal-overlay">
-      <div className="confirm-box">
+    <div className="modal-overlay" onClick={onCancel}>
+      <div
+        className="confirm-box"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
         <h3>Submit Your Report</h3>
+
         <p>Please enter the details of your report below</p>
+
         <textarea
           autoFocus
           placeholder="Write your report here..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
-        ></textarea>
+        />
+
         <div className="confirm-actions">
-          <button onClick={onCancel}>Cancel</button>
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
 
           <button
-            onClick={() => {
-              SendReport(content, objectId, objectType);
-              onCancel();
-            }}
-            disabled={!content.trim()}
+            type="button"
+            onClick={handleConfirm}
+            disabled={!content.trim() || loading}
           >
-            Confirm
+            {loading ? "Sending..." : "Confirm"}
           </button>
         </div>
       </div>
-    </div>, document.getElementById('modal-root')
+    </div>,
+    document.getElementById("modal-root"),
   );
 };
 

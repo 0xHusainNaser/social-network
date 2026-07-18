@@ -3,6 +3,8 @@ import "./css/DeleteModal.css";
 import { useEffect, useState } from "react";
 import { GetReport } from "../../utils/reports/funcs";
 import { API } from "../../api/general";
+import { useNavigate } from "react-router-dom";
+
 
 export default function DeleteModal({
   open,
@@ -11,12 +13,14 @@ export default function DeleteModal({
   onCancel,
   objType,
   objId,
+  location = "home",
 }) {
   const [reports, setReports] = useState(null);
   const [selectedReport, setSelectedReport] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
   useEffect(() => {
     const asyncEffect = async () => {
@@ -26,9 +30,9 @@ export default function DeleteModal({
     asyncEffect();
   }, []);
 
-  const deletePost = async () => {
+  const deletePC = async () => {
     setError("");
-
+    const route = objType === "posts" ? "/admin/posts" : "/admin/comments";
     if (!selectedReport && !reason.trim()) {
       setError("Please select a report or provide a reason before deleting.");
       return;
@@ -36,20 +40,21 @@ export default function DeleteModal({
 
     setLoading(true);
     try {
-      await API("/admin/posts", "DELETE", {
+      await API(route, "DELETE", {
         reportId: Number(selectedReport),
-        postId: objId,
+        [objType === "posts" ? "postId" : "commentId"]: objId,
         reason,
       });
-      setter(allObjs.filter((post) => post.ID !== objId));
+      if (location === "home")
+        setter(allObjs.filter((post) => post.ID !== objId));
       onCancel();
+      navigate("/")
     } catch (err) {
       console.log(err);
-      
+
       setError("Something went wrong. Please try again.");
     } finally {
-      setLoading(false);
-    }
+      setLoading(false);    }
   };
 
   if (!open) return null;
@@ -57,7 +62,7 @@ export default function DeleteModal({
   return createPortal(
     <div className="modal-overlay">
       <div className="delete-modal-box">
-        <h3>Delete Post</h3>
+        <h3>{objType === "posts" ? "Delete Post" : "Delete Comment"}</h3>
         <p>Give a reason to delete</p>
 
         <div className="delete-form">
@@ -96,7 +101,7 @@ export default function DeleteModal({
           <button onClick={onCancel} disabled={loading}>
             Cancel
           </button>
-          <button onClick={deletePost} disabled={loading}>
+          <button onClick={deletePC} disabled={loading}>
             {loading ? "Please wait..." : "Delete"}
           </button>
         </div>

@@ -237,14 +237,14 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
             <div className="selected-users-area">
               <div className="selected-users-tags">
                 {data.selected_users.length === 0 && (
-                  <span className="no-users-selected">Click to select users</span>
+                  <span className="no-users-selected"></span>
                 )}
                 {data.selected_users.map(id => {
                   const name = allUsers[id] || `User ${id}`
                   return (
                     <span key={id} className="user-tag">
                       {name}
-                      <button type="button" className="user-tag-remove" onClick={() => removeSelectedUser(id)}>×</button>
+                      <button type="button" className="user-tag-remove" onClick={() => removeSelectedUser(id)}> x</button>
                     </span>
                   )
                 })}
@@ -320,7 +320,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
                   ))
               )}
             </div>
-            <button className="" onClick={() => setShowUserModal(false)}>
+            <button className="confirm-btn" onClick={() => setShowUserModal(false)}>
                 Confirm
               </button>
           </div>
