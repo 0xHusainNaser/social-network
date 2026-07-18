@@ -1,12 +1,207 @@
-.logs {
-  border: 1px solid red;
+.logs-grid-container {
+  height: clamp(360px, 58vh, 650px);
+  width: 100%;
+  min-width: 0;
+
+  border-radius: 18px;
+  overflow: hidden;
+
+  background: linear-gradient(
+    180deg,
+    rgba(45,45,50,.54) 0%,
+    rgba(36,36,40,.62) 100%
+  );
+
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
 }
 
-.logs-table {
-  background-color: rgba(0, 0, 0, 0.076);
+/* DataGrid itself, scoped to this page's grid only.
+   MUI injects the grid's own default styles at runtime (after this
+   stylesheet), so background/color need !important to reliably win —
+   without it, MUI's defaults silently take back over on equal specificity. */
+.logs-grid-container .MuiDataGrid-root {
+  border: none;
+  height: 100%;
+  background: transparent !important;
+  color: #e4e4e7 !important;
 }
-.logs-table td,
-.logs-table th {
-  padding: 6px;
-  border: 1px solid rgba(248, 248, 248, 0.265);
+
+.logs-grid-container .MuiDataGrid-main {
+  min-height: 0;
+  background: transparent !important;
+}
+
+.logs-grid-container .MuiDataGrid-columnHeaders {
+  background: rgba(255,255,255,.04) !important;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.logs-grid-container .MuiDataGrid-columnHeader {
+  background: rgba(24, 24, 27, 0.72) !important;
+}
+
+.logs-grid-container .MuiDataGrid-columnHeaderTitle {
+  font-weight: 600;
+  color: #e4e4e7 !important;
+  letter-spacing: .3px;
+}
+
+.logs-grid-container .MuiDataGrid-menuIcon,
+.logs-grid-container .MuiDataGrid-sortIcon,
+.logs-grid-container .MuiDataGrid-iconButtonContainer button {
+  color: #bcbcbc !important;
+}
+
+.logs-grid-container .MuiDataGrid-row {
+  background: transparent !important;
+  transition: .2s;
+}
+
+.logs-grid-container .MuiDataGrid-row:hover {
+  background: rgba(255,255,255,.03) !important;
+}
+
+.logs-grid-container .MuiDataGrid-row.Mui-selected {
+  background: rgba(172,29,29,.12) !important;
+}
+
+.logs-grid-container .MuiDataGrid-row.Mui-selected:hover {
+  background: rgba(172,29,29,.18) !important;
+}
+
+.logs-grid-container .MuiDataGrid-cell.Mui-selected {
+  background: rgba(172,29,29,.12) !important;
+}
+
+.logs-grid-container .MuiDataGrid-cell {
+  border-bottom: 1px solid rgba(255,255,255,.035);
+  color: #e4e4e7 !important;
+}
+
+.logs-grid-container .MuiDataGrid-footerContainer {
+  display: flex !important;
+  flex-shrink: 0;
+  min-height: 52px;
+  border-top: 1px solid rgba(255,255,255,.05);
+  background: rgba(255,255,255,.02) !important;
+}
+
+.logs-grid-container .MuiTablePagination-root {
+  color: #d4d4d8 !important;
+}
+
+.logs-grid-container .MuiTablePagination-toolbar {
+  min-height: 52px;
+}
+
+.logs-grid-container .MuiSvgIcon-root {
+  color: #bcbcbc !important;
+}
+
+.logs-grid-container .MuiDataGrid-columnSeparator {
+  display: none;
+}
+
+.logs-grid-container .MuiDataGrid-cell:focus,
+.logs-grid-container .MuiDataGrid-columnHeader:focus {
+  outline: none;
+}
+
+.logs-grid-container .MuiDataGrid-scrollbarFiller {
+  background: transparent;
+}
+
+/* DataGrid renders its column menu and filter/columns panel in a portal, so
+   they need to be styled globally rather than through the DataGrid's sx prop.
+   The column-header hover menu (Sort/Filter/Manage columns) wraps its content
+   in a real MUI Paper (.MuiPaper-root), but the filter/columns panel content
+   (.MuiDataGrid-panel) is a plain div carrying the .MuiDataGrid-paper class
+   instead — no .MuiPaper-root there, which is why it stayed white before. */
+.MuiDataGrid-menu .MuiPaper-root,
+.MuiDataGrid-panel .MuiDataGrid-paper {
+  background: rgba(36,36,40,.97);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #e4e4e7;
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.MuiDataGrid-menu .MuiMenuItem-root:hover,
+.MuiDataGrid-menu .MuiListItemIcon-root {
+  color: inherit;
+}
+
+.MuiDataGrid-menu .MuiMenuItem-root:hover {
+  background: rgba(255,255,255,.06);
+}
+
+.MuiDataGrid-panel .MuiInputBase-root,
+.MuiDataGrid-panel .MuiFormLabel-root,
+.MuiDataGrid-panel .MuiSelect-icon,
+.MuiDataGrid-panel .MuiSvgIcon-root {
+  color: #d4d4d8;
+}
+
+.MuiDataGrid-panel .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(255,255,255,.15);
+}
+
+.MuiDataGrid-panel .MuiDataGrid-filterFormDeleteIcon {
+  color: #bcbcbc;
+}
+
+/* Manage columns panel: search field, column toggle rows, footer actions */
+.MuiDataGrid-columnsManagementHeader {
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.MuiDataGrid-columnsManagementSearchInput .MuiInputBase-input {
+  color: #e4e4e7;
+}
+
+.MuiDataGrid-columnsManagementRow,
+.MuiDataGrid-columnsManagementRow .MuiFormControlLabel-label {
+  color: #e4e4e7;
+}
+
+.MuiDataGrid-columnsManagementRow:hover {
+  background: rgba(255,255,255,.05);
+}
+
+.MuiDataGrid-columnsManagementFooter {
+  border-top: 1px solid rgba(181, 32, 32, 0.08);
+}
+
+.MuiDataGrid-columnsManagementFooter .MuiFormControlLabel-label {
+  color: #e4e4e7;
+}
+
+.MuiDataGrid-columnsManagementFooter .MuiButtonBase-root {
+  color: #d4d4d8;
+}
+
+.MuiDataGrid-panel .MuiCheckbox-root {
+  color: #bcbcbc;
+}
+
+.MuiDataGrid-panel .MuiCheckbox-root.Mui-checked {
+  color: #432424;
+}
+
+@media (max-width: 760px) {
+  .logs-grid-container {
+    height: 480px;
+    border-radius: 8px;
+  }
+
+  .logs-grid-container .MuiDataGrid-cell,
+  .logs-grid-container .MuiDataGrid-columnHeader {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
 }

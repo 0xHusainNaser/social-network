@@ -1,28 +1,28 @@
-import React, { useEffect, useState } from 'react'
-import { API } from '../../api/general'
-import ShowLogs from './logs/ShowLogs'
-import ShowMaintenance from './maintenance/ShowMaintenance'
-import ShowConfig from './config/ShowConfig'
-import UsersSVGs from './users/UsersSVGs'
-import './css/Dashboard.css'
+import React, { useEffect, useState } from "react";
+import { API } from "../../api/general";
+import ShowLogs from "./logs/ShowLogs";
+import ShowMaintenance from "./maintenance/ShowMaintenance";
+import ShowConfig from "./config/ShowConfig";
+import UsersSVGs, { AgesChart } from "./users/UsersSVGs";
+import "./css/Dashboard.css";
 
 const Dashboard = () => {
-  const [users, setUsers] = useState([])
-  const [syncValue, setSync] = useState(false)
-  const [isOwner, setIsOwner] = useState(false)
+  const [users, setUsers] = useState([]);
+  const [syncValue, setSync] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   const sync = () => {
-    setSync(!syncValue)
-  }
+    setSync(!syncValue);
+  };
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API('/admin/users'))['Admin-Users'].users
-      setUsers(data)
-      const profileData = (await API('/profile')).Profile.Role
+      const data = (await API("/admin/users"))["Admin-Users"].users;
+      setUsers(data);
+      const profileData = (await API("/profile")).Profile.Role;
 
-      setIsOwner(profileData == 'owner')
-    }
-    asyncEffect()
-  }, [])
+      setIsOwner(profileData == "owner");
+    };
+    asyncEffect();
+  }, []);
 
   return (
     <div className="dashboard-container">
@@ -33,10 +33,13 @@ const Dashboard = () => {
 
       <div className="dashboard-right">
         <ShowMaintenance sync={sync} syncValue={syncValue} isOwner={isOwner} />
-        <ShowConfig sync={sync} syncValue={syncValue} />
+        <div className="age-chart-row">
+          <AgesChart usersAge={users?.map((u) => u.DateOfBirth)} />
+        </div>
+        {/* <ShowConfig sync={sync} syncValue={syncValue} /> */}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Dashboard
+export default Dashboard;

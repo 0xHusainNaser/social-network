@@ -1,62 +1,90 @@
-import React, { useEffect, useState } from 'react'
-import { API } from '../../../api/general'
-import { LimitLength } from '../../../utils/helpers'
-import '../css/Logs.css'
+import React, { useEffect, useState } from "react";
+import { API } from "../../../api/general";
+import { LimitLength } from "../../../utils/helpers";
+import "../css/Logs.css";
+
+import { DataGrid } from "@mui/x-data-grid";
+
+const excludedKeys = ["note", "response", "headers", "createdAt"];
 
 const ShowLogs = () => {
-  const [logs, setLogs] = useState([])
-  const [timer, setTimer] = useState(5)
-  const excludedKeys = ['note', 'response']
-  useEffect(() => {
-    const asyncEffect = async () => {
-      const data = (await API('/admin/logs')).Logs
-      setLogs(data.slice(0, 5))
-      setTimer(5)
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [timer, setTimer] = useState(5);
+
+  const fetchLogs = async () => {
+    try {
+      setLoading(true);
+
+      const data = await API("/admin/logs");
+
+      setLogs(data.Logs.slice(0, 100));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+      setTimer(5);
     }
-    asyncEffect()
-    const interval = setInterval(asyncEffect, 5000)
+  };
+
+  useEffect(() => {
+    fetchLogs();
+
+    const interval = setInterval(fetchLogs, 5000);
+
     const timerInterval = setInterval(() => {
-      setTimer((prev) => (prev > 0 ? prev - 1 : 0))
-    }, 1000)
+      setTimer((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
 
     return () => {
-      clearInterval(interval)
-      clearInterval(timerInterval)
-    }
-  }, [])
-  if (!logs.length) return
+      clearInterval(interval);
+      clearInterval(timerInterval);
+    };
+  }, []);
+
+  const columns =
+    logs.length > 0
+      ? Object.keys(logs[0])
+          .filter((key) => !excludedKeys.includes(key))
+          .map((key) => ({
+            field: key,
+            headerName: key.toUpperCase(),
+            flex: 1,
+            minWidth: 150,
+            sortable: true,
+            renderCell: (params) => (
+              <span title={String(params.value ?? "")}>
+                {LimitLength(params.value)}
+              </span>
+            ),
+          }))
+      : [];
+
+  const rows = logs.map((log, index) => ({
+    id: log.id ?? index,
+    ...log,
+  }));
 
   return (
-    <>
-      <div className="logs">
-        <p>Next Update In {timer}s</p>
+    <div className="logs">
+      <p>Next Update In {timer}s</p>
 
-        <table className="logs-table">
-          <thead>
-            <tr>
-              {Object.keys(logs[0])
-                .filter((key) => !excludedKeys.includes(key))
-                .map((key) => (
-                  <th key={key}>{key}</th>
-                ))}
-            </tr>
-          </thead>
-
-          <tbody>
-            {logs.map((log, row) => (
-              <tr key={row}>
-                {Object.entries(log)
-                  .filter(([key]) => !excludedKeys.includes(key))
-                  .map(([key, value], col) => (
-                    <td key={col}>{LimitLength(value, 30)}</td>
-                  ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="logs-grid-container">
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          pagination
+          initialState={{
+            pagination: {
+              paginationModel: { page: 0, pageSize: 5 },
+            },
+          }}
+          pageSizeOptions={[5, 10, 25, 50]}
+        />
       </div>
-    </>
-  )
-}
+    </div>
+  );
+};
 
-export default ShowLogs
+export default ShowLogs;

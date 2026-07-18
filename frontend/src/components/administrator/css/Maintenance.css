@@ -1,5 +1,29 @@
 .maintenance {
-  border: 1px solid red;
+  background: rgba(31, 31, 35, 0.58);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 0;
+  container-type: inline-size;
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+}
+
+.maintenance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  /* margin-bottom: 20px; */
+}
+
+.maintenance-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
 }
 
 .maintenance-toggle {
@@ -9,6 +33,7 @@
   cursor: pointer;
   position: relative;
   transition: background 0.3s ease;
+  margin-bottom: 20px;
 }
 
 .maintenance-toggle.on {
@@ -36,3 +61,137 @@
 .maintenance-disabled:hover {
   cursor: not-allowed;
 }
+
+/* --------  Config  -------- */
+
+.config-panel {
+  min-width: 0;
+}
+
+.config-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-item {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(140px, 1.4fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.config-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #e4e4e7;
+}
+
+.config-control {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(58px, auto);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.config-control input[type="range"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.config-value {
+  color: #a1a1aa;
+  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.config-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.config-actions .MuiButton-root,
+.config-submit .MuiButton-root,
+.maintenance-header-actions .MuiButton-root {
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.config-submit {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .maintenance {
+    padding: 16px;
+  }
+
+  .config-item {
+    grid-template-columns: 1fr;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .config-actions,
+  .config-submit,
+  .maintenance-header-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@container (max-width: 620px) {
+  .config-item {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .config-actions,
+  .config-submit,
+  .maintenance-header-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@container (max-width: 380px) {
+  .config-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .config-value {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 420px) {
+  .maintenance-header,
+  .config-control {
+    grid-template-columns: 1fr;
+  }
+
+  .maintenance-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .config-value {
+    white-space: normal;
+  }
+}
+
+
+/* .config-actions button{ 
+  background-color: var(--Intra-btn);
+} */

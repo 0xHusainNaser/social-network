@@ -77,17 +77,11 @@ const ShowReports = () => {
   }));
 
   return (
-    <>
-      <div className="reports">
-        {reports.length > 0 && (
-          <DataGrid
-          className="reports-table"
-            rows={rows}
-            columns={columns}
-          />
-        )}
-      </div>
-    </>
+    <div className="reports">
+      {reports.length > 0 && (
+        <DataGrid className="reports-table" rows={rows} columns={columns} />
+      )}
+    </div>
   );
 };
 

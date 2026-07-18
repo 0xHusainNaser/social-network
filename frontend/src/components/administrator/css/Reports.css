@@ -6,6 +6,15 @@
   color: #e5e7eb !important;
   font-family: 'Inter', system-ui, Roboto, sans-serif !important;
 }
+.reports{
+  width: 100% !important; 
+  padding: 30px;
+  height: 100%;
+}
+.reports-table{
+  width: 80% !important; 
+  margin: 0 auto;
+}
 
 .reports-table .MuiDataGrid-columnHeaders {
   background-color: #272529 !important;
@@ -173,7 +182,15 @@
 
 .reports-table {
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 16px !important;
+  border-radius: 10px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
+}
+
+.reports-table .MuiDataGrid-columnHeader span *{
+  color: black;
+}
+
+.MuiDataGrid-menuIcon *{
+  color: white;
 }
