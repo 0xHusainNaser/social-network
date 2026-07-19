@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { API } from "../../../api/general";
 import "../css/Maintenance.css";
 import Button from "@mui/material/Button";
-import RestoreIcon from '@mui/icons-material/Restore';
+import RestoreIcon from "@mui/icons-material/Restore";
 
 import {
   BytesConvertor,
@@ -19,6 +19,15 @@ import { color } from "@mui/system";
     Life = hours
     Number = k
 */
+
+const header = [
+  "Maximum Log File Size",
+  "Log Cleanup Interval",
+  "Message Retention Period",
+  "Log Retention Period",
+  "Maximum Log Files",
+];
+
 const ShowConfig = ({ syncValue, submitRef }) => {
   const [config, setConfig] = useState({});
   const [volatile, setVolatile] = useState({});
@@ -53,13 +62,13 @@ const ShowConfig = ({ syncValue, submitRef }) => {
   return (
     <div className="config-panel">
       <div className="config-list">
-        {Object.entries(config).map(([key, value]) => {
+        {Object.entries(config).map(([key, value], i) => {
           const { min, max } = SetConfigMaxMin(key);
 
           return (
             <div className="config-item" key={key}>
               <label className="config-label" htmlFor={key}>
-                {key}
+                {header[i]}
               </label>
               <div className="config-control">
                 <input
@@ -88,7 +97,7 @@ const ShowConfig = ({ syncValue, submitRef }) => {
               <div className="config-actions">
                 {key == "timeToDeleteMessage" && (
                   <Button
-                  sx={{color: '#9969ff' , border: "1px solid #9969ff"}}
+                    sx={{ color: "#9969ff", border: "1px solid #9969ff" }}
                     variant="outlined"
                     endIcon={<RestoreIcon />}
                     onClick={(e) => {
@@ -103,8 +112,7 @@ const ShowConfig = ({ syncValue, submitRef }) => {
                 )}
                 <Button
                   variant="contained"
-                  sx={{ backgroundColor: '#9969ff', color: '#FFFFFF' }}
-
+                  sx={{ backgroundColor: "#9969ff", color: "#FFFFFF" }}
                   onClick={(e) => {
                     setVolatile((prev) => ({
                       ...prev,
