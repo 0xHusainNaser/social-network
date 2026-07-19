@@ -87,9 +87,7 @@
   gap: 8px;
 }
 
-/* =========================
-        USER INFO ROW
-========================= */
+
 .comment-userInfo {
   display: flex;
   align-items: center;
@@ -108,12 +106,9 @@
   font-weight: 500;
 }
 
-/* =========================
-        AVATAR
-========================= */
 .comment-pfp {
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
 
   border-radius: 50%;
   object-fit: cover;

@@ -71,7 +71,8 @@
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  background: #1e1f22;
+  overflow-x: hidden;
+  background: #1f1e22ae;
   border-right: 1px solid #2b2d31;
   transition: width 0.4s ease;
 }
@@ -81,19 +82,44 @@
   transition: width 0.1s ease;
 }
 
-.dm-UsersList input {
-  width: calc(100% - 20px);
-  margin: 10px;
-  padding: 10px;
-  border: none;
-  outline: none;
-  border-radius: 8px;
+.dm-search {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+
+  margin: 10px ;
+  padding: 0 12px;
+
+  border-radius: 10px;
   background: #2b2d31;
-  color: white;
-  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.05);
 }
 
-.dm-UsersList > div {
+.dm-search__icon {
+  flex-shrink: 0;
+  color: #8f949c;
+}
+
+.dm-search input {
+  flex: 1;
+
+  padding: 10px 10px 10px 8px;
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: white;
+  font-size: 14px;
+}
+
+.dm-search input::placeholder {
+  color: #8f949c;
+}
+
+.dm-UsersList > .userList {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -103,7 +129,7 @@
   border-bottom: 1px solid #2b2d31;
 }
 
-.dm-UsersList > div:hover {
+.dm-UsersList > .userList:hover {
   background: #313338;
 }
 
@@ -111,7 +137,7 @@
   background: #404249;
 }
 
-.dm-UsersList > div p {
+.dm-UsersList > .userList p {
   margin: 0;
 }
 
@@ -121,7 +147,7 @@
   font-weight: 600;
 }
 
-.dm-UsersList > div p:nth-child(2) {
+.dm-UsersList > .userList p:nth-child(2) {
   color: #b5bac1;
   font-size: 13px;
   white-space: nowrap;
@@ -129,7 +155,7 @@
   text-overflow: ellipsis;
 }
 
-.dm-UsersList > div p:nth-child(3) {
+.dm-UsersList > .userList p:nth-child(3) {
   color: #949ba4;
   font-size: 11px;
   align-self: flex-end;

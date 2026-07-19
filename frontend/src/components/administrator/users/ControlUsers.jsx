@@ -17,7 +17,7 @@ import UserItem from "./UserItem";
 const ROLES = ["owner", "admin", "moderator", "user"];
 const isRole = (r) => ROLES.includes(r);
 
-const ControlUsers = () => {
+const ControlUsers = ({me}) => {
   const [owners, setOwners] = useState([]);
   const [admins, setAdmins] = useState([]);
   const [moderators, setModerators] = useState([]);
@@ -239,6 +239,7 @@ const ControlUsers = () => {
                 users={owners}
                 setter={setOwners}
                 type="owner"
+                me={me}
               />
 
               <UserList
@@ -246,6 +247,7 @@ const ControlUsers = () => {
                 users={admins}
                 setter={setAdmins}
                 type="admin"
+                me={me}
               />
 
               <UserList
@@ -253,6 +255,7 @@ const ControlUsers = () => {
                 users={moderators}
                 setter={setModerators}
                 type="moderator"
+                me={me}
               />
 
               <UserList
@@ -260,6 +263,7 @@ const ControlUsers = () => {
                 users={users}
                 setter={setUsers}
                 type="user"
+                me={me}
               />
             </div>
 
@@ -270,6 +274,7 @@ const ControlUsers = () => {
                 setter={setBannedUsers}
                 isBanned
                 type="banned"
+                me={me}
               />
               <DeleteZone />
             </div>
@@ -278,7 +283,7 @@ const ControlUsers = () => {
 
         <DragOverlay dropAnimation={null}>
           {activeDrag ? (
-            <UserItem user={activeDrag.user} from={activeDrag.from} overlay />
+            <UserItem user={activeDrag.user} from={activeDrag.from} me={me} overlay />
           ) : null}
         </DragOverlay>
       </DndContext>

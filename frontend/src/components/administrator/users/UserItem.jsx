@@ -17,8 +17,9 @@ const renderCard = (user, extraClass) => (
   </div>
 );
 
-const UserItem = ({ user, from, overlay = false }) => {
+const UserItem = ({ user, from, overlay = false, me}) => {
   const [fulluser, setFulluser] = useState({});
+  const [draggable, setDraggable] = useState(me?.ID !== user.ID);
   useEffect(() => {
     const asyncEffect = async () => {
       const data = await getUserAndAvatar(user.ID, true);
@@ -39,19 +40,29 @@ const UserItem = ({ user, from, overlay = false }) => {
     return renderCard(fulluser, "dragging");
   }
 
-  const style = {
-    transform: transform
-      ? `translate3d(${transform.x}px, ${transform.y}px, 0)`
-      : undefined,
-    opacity: isDragging ? 0.4 : 1,
-    zIndex: isDragging ? 1000 : "auto",
-  };
+const style = {
+  transform: transform
+    ? `translate3d(${transform.x}px, ${transform.y}px, 0)`
+    : undefined,
+  opacity: isDragging ? 0.4 : 1,
+  zIndex: isDragging ? 1000 : "auto",
+  cursor: draggable ? (isDragging ? "grabbing" : "grab") : "not-allowed",
+};
 
-  return (
-    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      {renderCard(fulluser, "")}
-    </div>
-  );
+return (
+  <div
+    ref={setNodeRef}
+    style={style}
+    {...(draggable
+      ? {
+          ...attributes,
+          ...listeners,
+        }
+      : {})}
+  >
+    {renderCard(fulluser, "")}
+  </div>
+);
 };
 
 export default UserItem;

@@ -69,7 +69,7 @@ function App() {
             <Route path="/post/:id" element={<Post user={user} />} />
             <Route path="/dms/" element={<DirectMessages user={user} />} />
             <Route path="/dms/:id" element={<DirectMessages user={user} />} />
-            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin" element={<Admin me={user} />} />
           </Route>
         </>
       )}

@@ -9,7 +9,7 @@ import dislikeOutlineIcon from '../assets/icons/dislike-outline.svg'
 
 import { ThumbsUp, ThumbsDown } from 'lucide-react'
 
-const Reactions = ({ data = {} }) => {
+const Reactions = ({ data = {}, variant = 'post' }) => {
   const [reactions, setReactions] = useState(data)
   const addReaction = async (data) => {
     const res = await API('/reactions', 'POST', data)
@@ -28,7 +28,10 @@ const Reactions = ({ data = {} }) => {
   const disliked = reactions?.Reaction === 2
 
   return (
-    <div className="reactions" onClick={(e) => e.stopPropagation()}>
+    <div
+      className={`reactions reactions--${variant}`}
+      onClick={(e) => e.stopPropagation()}
+    >
       <button
         className={`reaction-btn ${liked ? 'liked' : ''}`}
         onClick={() =>
@@ -40,12 +43,12 @@ const Reactions = ({ data = {} }) => {
         }
       >
         <ThumbsUp
-        size={20}
+          className="reaction-icon"
           color="var(--icon-stroke)"
           fill="var(--icon-fill)"
           strokeWidth="var(--icon-stroke-width)"
         />
-        {reactions.Likes}
+        <span>{reactions.Likes}</span>
       </button>
 
       <button
@@ -59,12 +62,12 @@ const Reactions = ({ data = {} }) => {
         }
       >
         <ThumbsDown
-        size={20}
+          className="reaction-icon"
           color="var(--icon-stroke)"
           fill="var(--icon-fill)"
           strokeWidth="var(--icon-stroke-width)"
         />
-        {reactions.DisLikes}
+        <span>{reactions.DisLikes}</span>
       </button>
     </div>
   )

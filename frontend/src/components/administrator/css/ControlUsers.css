@@ -237,7 +237,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 
-  cursor: grab;
+  
   user-select: none;
 
   box-sizing: border-box;
@@ -250,17 +250,14 @@
 
 .cu-card:hover {
   background: #2d2d2d;
-  transform: translateY(-2px);
+  /* transform: translateY(-2px); */
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
 }
 
-.cu-card:active {
-  cursor: grabbing;
-}
 
 .cu-card.dragging {
   cursor: grabbing;
-  transform: scale(1.08);
+  /* transform: scale(1.08); */
   opacity: 0.6;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
 }

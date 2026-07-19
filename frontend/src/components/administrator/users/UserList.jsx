@@ -3,7 +3,7 @@ import { API } from "../../../api/general";
 import UserItem from "./UserItem";
 import { useDroppable } from "@dnd-kit/core";
 
-const UserList = ({ title, users, setter, isBanned = false, type }) => {
+const UserList = ({ title, users, setter, isBanned = false, type, me}) => {
   const { setNodeRef, isOver } = useDroppable({
     id: type,
   });
@@ -35,6 +35,7 @@ const UserList = ({ title, users, setter, isBanned = false, type }) => {
               isBanned={isBanned}
               users={users}
               setter={setter}
+              me = {me}
             />
           ))
         ) : (

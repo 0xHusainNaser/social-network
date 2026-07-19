@@ -87,7 +87,7 @@
 .create-submit-btn {
   align-self: flex-end;
 
-  background: #5c0e6b;
+background: #8660e8; 
   border: none;
   color: white;
 
@@ -103,9 +103,8 @@
 }
 
 .create-submit-btn:hover {
-  background: #430739;
-  transform: translateY(-1px);
-}
+ background: #8c6be2; 
+  box-shadow: 0 6px 18px rgba(153, 105, 255, 0.18);}
 
 .create-submit-btn:disabled {
   opacity: 0.6;

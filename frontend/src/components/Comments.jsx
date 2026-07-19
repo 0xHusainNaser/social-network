@@ -341,7 +341,7 @@ const Comments = ({
                 {comment?.user?.hasAvatar ? (
                   <ImageFromBytes
                     bytes={comment.user.avatar}
-                    cName="main-pfp comment-pfp"
+                    cName="comment-pfp"
                   />
                 ) : (
                   <img
@@ -381,7 +381,7 @@ const Comments = ({
 
             <p>{formatTimeAgo(comment.TimeStamp)}</p>
 
-            <Reactions data={comment.Reactions} />
+            <Reactions data={comment.Reactions} variant="comment" />
           </div>
         ))}
       </div>

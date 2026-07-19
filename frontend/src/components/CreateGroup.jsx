@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { API } from "../api/general";
 import { CapitalizeFirstAlpha } from "../utils/helpers";
 import "./css/CreateGroup.css";
+import { createPortal } from "react-dom";
 
 const CreateGroup = ({ setGroups, onClose }) => {
   const [data, setData] = useState({
@@ -41,7 +42,7 @@ const CreateGroup = ({ setGroups, onClose }) => {
     onClose();
   };
 
-  return (
+  return createPortal (
     <div className="create-group-overlay" onClick={onClose}>
       <div className="create-group-form" onClick={(e) => e.stopPropagation()}>
         <button
@@ -85,10 +86,10 @@ const CreateGroup = ({ setGroups, onClose }) => {
         </label>
 
         <button type="button" className="create-submit-btn" onClick={onCreate}>
-          Create Group
+          Create
         </button>
       </div>
-    </div>
+    </div>, document.getElementById("modal-root")
   );
 };
 
