@@ -476,24 +476,4 @@
     width: calc(100% - 1rem);
   }
 
-  /* .posts-nav-column {
-    position: fixed;
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    top: auto;
-    transform: none;
-    z-index: 45;
-  } */
-
-  /* .posts-nav-column--prev {
-    left: max(0.75rem, env(safe-area-inset-left));
-  }
-
-  .posts-nav-column--next {
-    right: max(0.75rem, env(safe-area-inset-right));
-  }
-
-  .pagerBtn {
-    height: 42px;
-    width: 42px;
-  } */
 }

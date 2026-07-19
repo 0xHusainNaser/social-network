@@ -43,12 +43,15 @@
   padding-right: 6px;
 
   min-height: 0;
+  height: 100px;
+  /* background: red; */
 }
 
 /* =========================
-        COMMENT ITEM
+COMMENT ITEM
 ========================= */
 .post-comments > div {
+  background: green;
   display: flex;
   flex-direction: column;
 
@@ -200,6 +203,7 @@
 
   color: #e5e7eb;
   font-size: 13px;
+  height:100%;
 }
 
 .add-comment input[type="text"]::placeholder {
@@ -471,4 +475,8 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.comment-load{
+  margin-bottom: 100px;
 }

@@ -47,18 +47,19 @@ const AddComments = ({ postId, comments, setComments }) => {
     <div className="add-comments-section">
       <div className="add-comment">
        <input
-  type="text"
-  value={input}
-  onChange={(e) => {
-    setInput(e.target.value)
-  }}
-  onKeyDown={(e) => {
-    if (e.key === 'Enter' && input.trim()) {
-      sendComment()
-    }
-  }}
-  placeholder="Add a comment"
-/>
+          type="text"
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && input.trim()) {
+              sendComment()
+            }
+          }}
+          className="comment-input"
+          placeholder="Add a comment"
+        />
         {image && (
           <div className="image-preview">
             <div className="image-box">

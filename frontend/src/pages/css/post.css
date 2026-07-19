@@ -144,7 +144,7 @@
 .post-page .comment-section {
   width: 100%;
   max-width: none;
-  height: auto;
+  max-height: 800px;
   min-height: 0;
   padding: clamp(16px, 3vw, 24px);
   gap: 14px;
@@ -154,6 +154,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0;
   box-shadow: none;
+  padding-bottom:50px;
 }
 
 @media (max-width: 768px) {
@@ -194,11 +195,6 @@
   .post-page .main-pfp {
     width: 42px;
     height: 42px;
-  }
-
-  .post-page .comment-pfp {
-    width: 24px;
-    height: 24px;
   }
 
   .post-page .post-comments > div {
