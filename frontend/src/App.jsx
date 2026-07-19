@@ -41,13 +41,17 @@ function App() {
       <Route path="/login/intra" element={<LoginIntra setUser={setUser} />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyEmail />} />
-      <Route
-        path="/error"
-        element={<ErrorNotFound statusCode={404} message={"Page Not Found."} />}
-      />
+
       <Route
         path="/error/maintenance"
-        element={<ErrorNotFound statusCode={503} message={"Under Maintenance."} canReturn={false} user={{set:setUser, get:user}} />}
+        element={
+          <ErrorNotFound
+            statusCode={503}
+            message={"Under Maintenance."}
+            canReturn={false}
+            user={{ set: setUser, get: user }}
+          />
+        }
       />
       {/* ✅ With sidebar */}
       {permit && (
@@ -71,6 +75,12 @@ function App() {
             <Route path="/dms/:id" element={<DirectMessages user={user} />} />
             <Route path="/admin" element={<Admin me={user} />} />
           </Route>
+          <Route
+            path="*"
+            element={
+              <ErrorNotFound statusCode={404} message={"Page Not Found."} />
+            }
+          />
         </>
       )}
     </Routes>
