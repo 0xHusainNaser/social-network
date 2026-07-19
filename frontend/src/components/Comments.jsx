@@ -175,22 +175,14 @@ const Comments = ({
     open: false,
     id: null,
   });
-  useEffect(() => {
-    if (!deleteComment.open) return;
-    const asyncEffect = async () => {
-      try {
-        const res = await API("/comments", "DELETE", { commentId });
 
-        setComments((prev) =>
-          prev.filter((comment) => comment.ID !== commentId),
-        );
-
-        // console.log(res);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-  });
+  const deleteComm = async (commentId) => {
+    try {
+      const res = await API("/comments", "DELETE", { commentId });
+    } catch (error) {
+      console.error(error);
+    }
+  };
   const showDeleteModal = (commentId) => {
     setDeleteModal({
       open: true,
@@ -292,7 +284,11 @@ const Comments = ({
           title="Delete Comment"
           message="Are you sure you want to delete this comment?"
           onConfirm={() => {
-            deleteComment(deleteModal.id);
+            // deleteComment(deleteModal.id);
+            deleteComm(deleteModal.id);
+            setComments((prev) =>
+              prev.filter((comment) => comment.ID !== deleteModal.id),
+            );
             hideDeleteModal();
           }}
           onCancel={hideDeleteModal}
