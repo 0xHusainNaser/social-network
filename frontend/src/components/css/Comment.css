@@ -1,6 +1,6 @@
 /* =========================
-        COMMENT SECTION WRAPPER
-========================= */
+         COMMENT SECTION WRAPPER
+   ========================= */
 .comment-section {
   width: 100%;
   max-width: 400px;
@@ -29,8 +29,8 @@
 }
 
 /* =========================
-        COMMENTS LIST
-========================= */
+         COMMENTS LIST
+   ========================= */
 .post-comments {
   flex: 1;
 
@@ -48,8 +48,8 @@
 }
 
 /* =========================
-COMMENT ITEM
-========================= */
+   COMMENT ITEM
+   ========================= */
 .post-comments > div {
   background: green;
   display: flex;
@@ -72,16 +72,16 @@ COMMENT ITEM
 }
 
 /* =========================
-        REPORTED STATE
-========================= */
+         REPORTED STATE
+   ========================= */
 .red-border {
   border: 1px solid #ff4d4d !important;
   background: rgba(255, 77, 77, 0.05) !important;
 }
 
 /* =========================
-        COMMENT HEADER
-========================= */
+         COMMENT HEADER
+   ========================= */
 .comment-header {
   display: flex;
   align-items: center;
@@ -118,8 +118,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        COMMENT TEXT
-========================= */
+         COMMENT TEXT
+   ========================= */
 .post-comments > div > p:nth-of-type(1) {
   margin: 0;
 
@@ -132,8 +132,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        TIMESTAMP
-========================= */
+         TIMESTAMP
+   ========================= */
 .post-comments > div > p:last-of-type {
   margin: 0;
 
@@ -142,8 +142,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        COMMENT IMAGE
-========================= */
+         COMMENT IMAGE
+   ========================= */
 .comment-img {
   max-width: 240px;
   width: 100%;
@@ -153,8 +153,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        ADD COMMENT SECTION
-========================= */
+         ADD COMMENT SECTION
+   ========================= */
 .add-comments-section {
   width: 100%;
 
@@ -169,8 +169,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        ADD COMMENT BOX
-========================= */
+         ADD COMMENT BOX
+   ========================= */
 .add-comment {
   width: 100%;
 
@@ -190,8 +190,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        ADD COMMENT INPUT
-========================= */
+         ADD COMMENT INPUT
+   ========================= */
 .add-comment input[type="text"] {
   flex: 1;
 
@@ -212,8 +212,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        UPLOAD ICON
-========================= */
+         UPLOAD ICON
+   ========================= */
 .add-comment .upload-icon {
   width: 34px;
   height: 34px;
@@ -241,8 +241,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        SUBMIT BUTTON
-========================= */
+         SUBMIT BUTTON
+   ========================= */
 .add-comment button {
   flex-shrink: 0;
 
@@ -268,8 +268,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        IMAGE PREVIEW
-========================= */
+         IMAGE PREVIEW
+   ========================= */
 .image-preview {
   max-width: 120px;
 
@@ -309,8 +309,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        COMMENT MENU BUTTON
-========================= */
+         COMMENT MENU BUTTON
+   ========================= */
 .comment-menu-btn {
   width: 24px;
   height: 24px;
@@ -340,8 +340,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        COMMENT MENU
-========================= */
+         COMMENT MENU
+   ========================= */
 .comment-menu {
   position: absolute;
 
@@ -434,8 +434,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        OLD DELETE BUTTON SUPPORT
-========================= */
+         OLD DELETE BUTTON SUPPORT
+   ========================= */
 .post-comments button.comment-delete-btn {
   color: #ff6b6b;
   background: rgba(255, 80, 80, 0.12);
@@ -463,8 +463,8 @@ COMMENT ITEM
 }
 
 /* =========================
-        ANIMATION
-========================= */
+         ANIMATION
+   ========================= */
 @keyframes menuFade {
   from {
     opacity: 0;
@@ -479,4 +479,49 @@ COMMENT ITEM
 
 .comment-load{
   margin-bottom: 100px;
+}
+
+/* =========================
+   MOBILE
+   ========================= */
+@media (max-width: 600px) {
+  .comment-section {
+    max-width: 100%;
+    height: auto;
+    max-height: 70vh;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .post-comments {
+    gap: 6px;
+  }
+
+  .post-comments > div {
+    padding: 6px 8px;
+  }
+
+  .comment-pfp {
+    width: 32px;
+    height: 32px;
+  }
+
+  .comment-userInfo p {
+    font-size: 11px;
+  }
+
+  .add-comment {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .add-comment .upload-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .add-comment .upload-icon img {
+    width: 18px;
+    height: 18px;
+  }
 }

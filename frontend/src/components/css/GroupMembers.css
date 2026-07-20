@@ -204,7 +204,23 @@
   font-weight: 600;
 }
 
+@media (max-width: 600px) {
+  .group-members {
+    padding: 10px;
+    gap: 8px;
+  }
 
+  .member-row {
+    padding: 8px 10px;
+  }
 
+  .group-members-header {
+    padding-bottom: 8px;
+  }
+
+  .group-members-header p {
+    font-size: 13px;
+  }
+}
 
 

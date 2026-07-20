@@ -1,6 +1,6 @@
 /* ==========================
    GROUP PAGE
-========================== */
+   ========================== */
 
 .group-page {
   /* width: 100%;
@@ -26,7 +26,7 @@
 
 /* ==========================
    HEADER
-========================== */
+   ========================== */
 
 .group-header {
   padding: 30px;
@@ -79,7 +79,7 @@
 
 /* ==========================
    TABS
-========================== */
+   ========================== */
 
 .group-tabs {
   display: flex;
@@ -123,7 +123,7 @@
 
 /* ==========================
    CONTENT
-========================== */
+   ========================== */
 
 .group-content {
 
@@ -137,7 +137,7 @@
 
 /* ==========================
    SCROLLBAR (optional)
-========================== */
+   ========================== */
 
 .group-content::-webkit-scrollbar {
   width: 8px;
@@ -154,7 +154,7 @@
 
 /* ==========================
    RESPONSIVE
-========================== */
+   ========================== */
 
 @media (max-width: 768px) {
 
@@ -271,4 +271,41 @@
 .pagerBtn-group:hover {
   border: 1px solid rgba(155, 155, 155, 0.466);
   color: white;
+}
+
+@media (max-width: 600px) {
+  .group-page {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .group-header {
+    padding: 16px;
+  }
+
+  .group-info h2 {
+    font-size: 20px;
+  }
+
+  .group-description {
+    font-size: 13px;
+  }
+
+  .group-date {
+    font-size: 12px;
+  }
+
+  .group-tabs {
+    padding: 0 6px;
+    gap: 0;
+  }
+
+  .group-tabs button {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+
+  .group-content {
+    padding: 12px;
+  }
 }

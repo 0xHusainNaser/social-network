@@ -331,9 +331,17 @@
   }
 }
 
+@media (max-width: 768px) {
+  .notification-page {
+    height: auto;
+    min-height: 100dvh;
+    padding: 12px;
+    gap: 12px;
+  }
+}
+
 @media (max-width: 700px) {
   .notification-page {
-    height: calc(100vh - 70px);
     padding: 14px;
     gap: 16px;
   }

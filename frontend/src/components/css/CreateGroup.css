@@ -87,7 +87,7 @@
 .create-submit-btn {
   align-self: flex-end;
 
-background: #8660e8; 
+ background: #8660e8; 
   border: none;
   color: white;
 
@@ -150,5 +150,19 @@ background: #8660e8;
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .create-group-form {
+    width: calc(100vw - 24px);
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .create-submit-btn {
+    width: 100%;
+    text-align: center;
+    align-self: stretch;
   }
 }

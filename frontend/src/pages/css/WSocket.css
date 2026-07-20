@@ -134,3 +134,43 @@
 .warning__close:active {
   transform: scale(.9);
 }
+
+@media (max-width: 768px) {
+  .inbox {
+    right: 8px;
+    bottom: 80px;
+    padding: 16px;
+    padding-right: 16px;
+  }
+
+  .warning {
+    width: calc(100vw - 32px);
+    max-width: 340px;
+    min-height: 60px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .warning__icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .warning__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .warning__title {
+    font-size: .82rem;
+  }
+
+  .warning__body {
+    font-size: .78rem;
+  }
+
+  .warning__close {
+    width: 28px;
+    height: 28px;
+  }
+}

@@ -237,7 +237,8 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 
-  
+  touch-action: manipulation;
+
   user-select: none;
 
   box-sizing: border-box;
@@ -375,5 +376,57 @@
 
   .role-section {
     min-height: 120px;
+  }
+}
+
+@media (max-width: 768px) {
+  .control-users-page {
+    height: auto;
+    min-height: 100dvh;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  .cu-body {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cu-left,
+  .cu-right {
+    width: 100%;
+  }
+
+  .role-section {
+    min-height: 100px;
+  }
+
+  .cu-card {
+    width: 90px;
+    height: 110px;
+    padding: 10px 8px;
+    gap: 8px;
+    touch-action: manipulation;
+  }
+
+  .cu-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cu-username {
+    font-size: 12px;
+  }
+
+  .role-label {
+    flex: 0 0 auto;
+    width: auto;
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .role-section.is-banned .cu-card {
+    height: 100px;
+    gap: 10px;
   }
 }

@@ -61,3 +61,19 @@
 .admin-tabs button:focus-visible {
   outline: none;
 }
+
+@media (max-width: 600px) {
+  .admin-tabs {
+    height: 44px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .admin-tabs button {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    font-size: .85rem;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,.04);
+  }
+}

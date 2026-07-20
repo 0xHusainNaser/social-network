@@ -79,3 +79,22 @@
   color: #71717a;
   font-size: 0.92rem;
 }
+
+@media (max-width: 600px) {
+  .blocked-users-section {
+    gap: 8px;
+  }
+
+  .blocked-user-row {
+    padding: 12px 14px;
+  }
+
+  .blocked-user-name {
+    font-size: 0.9rem;
+  }
+
+  .unblock-btn {
+    width: 30px;
+    height: 30px;
+  }
+}

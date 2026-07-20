@@ -13,4 +13,11 @@
   align-items: center;
   overflow-x: hidden;
   overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 768px) {
+  .in-layout {
+    padding-bottom: 72px;
+  }
 }

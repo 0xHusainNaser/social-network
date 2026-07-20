@@ -123,3 +123,18 @@
     transform: scale(1);
   }
 }
+
+@media (max-width: 600px) {
+  .confirm-box {
+    width: calc(100vw - 24px);
+    padding: 16px;
+  }
+
+  .confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirm-actions button {
+    width: 100%;
+  }
+}

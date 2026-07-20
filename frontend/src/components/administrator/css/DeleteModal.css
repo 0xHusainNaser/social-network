@@ -167,3 +167,19 @@
     transform: scale(1);
   }
 }
+
+@media (max-width: 600px) {
+  .delete-modal-box {
+    width: calc(100vw - 24px);
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .delete-actions {
+    flex-direction: column-reverse;
+  }
+
+  .delete-actions button {
+    width: 100%;
+  }
+}

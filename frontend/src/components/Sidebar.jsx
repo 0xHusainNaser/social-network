@@ -56,11 +56,17 @@ export const Sidebar = ({ user, setUser, unreadCount,setUnreadCount }) => {
   }, [])
   useEffect(() => {
     const asyncEffect = async () => {
-      const res = (await API('/notifications')).Notifications.received
-      setUnreadCount(res.filter((val) => !val.isRead).length)
+      try {
+        const res = await API('/notifications')
+        setUnreadCount(res.Notifications.received.filter((val) => !val.isRead).length)
+      } catch (error) {
+        console.error('Failed to fetch notifications:', error)
+      }
     }
     asyncEffect()
-  })
+    const interval = setInterval(asyncEffect, 30000)
+    return () => clearInterval(interval)
+  }, [setUnreadCount])
 
   const links = [
     {
@@ -122,7 +128,7 @@ export const Sidebar = ({ user, setUser, unreadCount,setUnreadCount }) => {
                 alt={`${link.text} icon`}
                 className="sidebar-link-icon"
               />}
-              
+
               <span
                 className={`sidebar-link-text ${isExpanded ? '' : 'collapsed'}`}
               >

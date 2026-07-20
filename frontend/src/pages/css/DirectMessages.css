@@ -445,3 +445,65 @@
   color: gray;
   cursor: not-allowed;
 }
+
+/* =========================
+   MOBILE
+   ========================= */
+@media (max-width: 768px) {
+  .dm-page-layout {
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .dm-UsersList {
+    width: 100%;
+    height: auto;
+    max-height: 40vh;
+    border-right: none;
+    border-bottom: 1px solid #2b2d31;
+  }
+
+  .dm-UsersList.open {
+    width: 100%;
+  }
+
+  .dm-container {
+    width: 100%;
+    height: auto;
+    min-height: 60vh;
+    border-left: none;
+  }
+
+  .chat-dm {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .sent-dm,
+  .received-dm {
+    max-width: 85%;
+  }
+
+  .message-content {
+    padding: 10px 12px;
+  }
+
+  .dm-input-area {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  #myMessage {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .dm-header {
+    padding: 12px 14px;
+  }
+
+  .dm-header h2 {
+    font-size: 16px;
+  }
+}
