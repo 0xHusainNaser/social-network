@@ -231,7 +231,7 @@ export const Register = () => {
       if (!isValidDateOfBirth(data.dateOfBirth)) {
         setErrMsg({
           field: "dateOfBirth",
-          msg: "Please enter a valid date of birth in the format YYYY-MM-DD",
+          msg: "You must be at least 18 years old to register",
         });
         return;
       }

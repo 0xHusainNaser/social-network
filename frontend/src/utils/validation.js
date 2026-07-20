@@ -17,13 +17,22 @@ export const isValidDateOfBirth = (dateOfBirth) => {
     console.log("date format error:", dateOfBirth);
     return false;
   }
-  // Check if input matches YYYY-MM-DD exactly
   const [year, month, day] = dateOfBirth.split("-");
-  return (
-    date.getFullYear() === Number(year) &&
-    date.getMonth() + 1 === Number(month) &&
-    date.getDate() === Number(day)
+  if (
+    date.getFullYear() !== Number(year) ||
+    date.getMonth() + 1 !== Number(month) ||
+    date.getDate() !== Number(day)
+  ) {
+    return false;
+  }
+
+  const today = new Date();
+  const minDate = new Date(
+    today.getFullYear() - 18,
+    today.getMonth(),
+    today.getDate()
   );
+  return date <= minDate;
 };
 
 export const isValidGender = (gender) => {

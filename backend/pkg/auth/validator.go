@@ -79,8 +79,13 @@ func IsValidDateOfBirth(dateOfBirth string) bool {
 		log.Println("date format error:", err)
 		return false
 	}
-	return t.Format("2006-01-02") == dateOfBirth
+	if t.Format("2006-01-02") != dateOfBirth {
+		return false
+	}
 
+	today := time.Now()
+	minDate := time.Date(today.Year()-18, today.Month(), today.Day(), 0, 0, 0, 0, today.Location())
+	return t.Before(minDate) || t.Equal(minDate)
 }
 
 func IsValidGender(gender string) bool {
