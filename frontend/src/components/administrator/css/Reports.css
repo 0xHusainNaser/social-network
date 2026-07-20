@@ -191,6 +191,15 @@
   color: black;
 }
 
+.reports-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  font-size: 18px;
+  color: #a1a1aa;
+}
+
 .MuiDataGrid-menuIcon *{
   color: white;
 }

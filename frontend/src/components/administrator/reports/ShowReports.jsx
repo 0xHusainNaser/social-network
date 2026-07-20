@@ -78,8 +78,12 @@ const ShowReports = () => {
 
   return (
     <div className="reports">
-      {reports.length > 0 && (
+      {reports.length > 0 ? (
         <DataGrid className="reports-table" rows={rows} columns={columns} />
+      ) : (
+        <div className="notify-empty notify-empty--page reports-empty">
+          <p>No reports yet</p>
+        </div>
       )}
     </div>
   );
