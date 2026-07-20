@@ -1,263 +1,286 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   isValidUsername,
   isValidEmail,
   isValidPassword,
   isValidName,
   isValidDateOfBirth,
-  isValidGender
-} from '../utils/validation'
-import './css/Register.css'
-import defaultPfp from '../assets/images/default_pfp.jpg'
-import intraLogo from '../assets/icons/intraLogo.png'
-import { API, FormAPI } from '../api/general'
-import { CheckCircle2, Circle, Eye, EyeOff } from 'lucide-react'
+  isValidGender,
+} from "../utils/validation";
+import "./css/Register.css";
+import defaultPfp from "../assets/images/default_pfp.jpg";
+import intraLogo from "../assets/icons/intraLogo.png";
+import { API, FormAPI } from "../api/general";
+import { CheckCircle2, Circle, Eye, EyeOff } from "lucide-react";
 
 const passwordCriteria = [
   {
-    id: 'length',
-    label: 'At least 8 characters',
-    test: (password) => password.length >= 8
+    id: "length",
+    label: "At least 8 characters",
+    test: (password) => password.length >= 8,
   },
   {
-    id: 'uppercase',
-    label: 'At least 1 uppercase letter',
-    test: (password) => /[A-Z]/.test(password)
+    id: "uppercase",
+    label: "At least 1 uppercase letter",
+    test: (password) => /[A-Z]/.test(password),
   },
   {
-    id: 'lowercase',
-    label: 'At least 1 lowercase letter',
-    test: (password) => /[a-z]/.test(password)
+    id: "lowercase",
+    label: "At least 1 lowercase letter",
+    test: (password) => /[a-z]/.test(password),
   },
   {
-    id: 'number',
-    label: 'At least 1 number',
-    test: (password) => /\d/.test(password)
+    id: "number",
+    label: "At least 1 number",
+    test: (password) => /\d/.test(password),
   },
   {
-    id: 'special',
-    label: 'At least 1 special character',
-    test: (password) => /[^A-Za-z0-9]/.test(password)
-  }
-]
+    id: "special",
+    label: "At least 1 special character",
+    test: (password) => /[^A-Za-z0-9]/.test(password),
+  },
+];
 
 const getPasswordFeedback = (password) => {
   const checks = passwordCriteria.map((criterion) => ({
     ...criterion,
-    met: criterion.test(password)
-  }))
+    met: criterion.test(password),
+  }));
 
-  const metCount = checks.filter((check) => check.met).length
-  const hasInput = password.length > 0
+  const metCount = checks.filter((check) => check.met).length;
+  const hasInput = password.length > 0;
 
-  let strengthLabel = ''
-  let barPercent = 0
-  let barColor = '#64748b'
+  let strengthLabel = "";
+  let barPercent = 0;
+  let barColor = "#64748b";
 
   if (!hasInput) {
-    return { checks, strengthLabel, barPercent, barColor }
+    return { checks, strengthLabel, barPercent, barColor };
   }
 
   if (metCount <= 1) {
-    strengthLabel = 'Weak'
-    barPercent = 20
-    barColor = '#ef4444'
+    strengthLabel = "Weak";
+    barPercent = 20;
+    barColor = "#ef4444";
   } else if (metCount <= 3) {
-    strengthLabel = 'Fair'
-    barPercent = 50
-    barColor = '#f59e0b'
+    strengthLabel = "Fair";
+    barPercent = 50;
+    barColor = "#f59e0b";
   } else if (metCount === 4) {
-    strengthLabel = 'Good'
-    barPercent = 75
-    barColor = '#3b82f6'
+    strengthLabel = "Good";
+    barPercent = 75;
+    barColor = "#3b82f6";
   } else {
-    strengthLabel = 'Strong'
-    barPercent = 100
-    barColor = '#22c55e'
+    strengthLabel = "Strong";
+    barPercent = 100;
+    barColor = "#22c55e";
   }
 
-  return { checks, strengthLabel, barPercent, barColor }
-}
+  return { checks, strengthLabel, barPercent, barColor };
+};
 
 export const Register = () => {
-  const location = useLocation()
-  const fromIntra = location.state?.fromIntra || false
-  const intra = location.state?.intra || {}
-  const [isClicked,setIsClicked] = useState(false)
-  const navigate = useNavigate()
-  const[loading,setLoading] = useState(false)
-  const [errMsg, setErrMsg] = useState({ field: '', msg: '' })
+  const location = useLocation();
+  const fromIntra = location.state?.fromIntra || false;
+  const intra = location.state?.intra || {};
+  const [isClicked, setIsClicked] = useState(false);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [errMsg, setErrMsg] = useState({ field: "", msg: "" });
   const [data, setData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    firstname: '',
-    lastname: '',
-    dateOfBirth: '',
-    gender: '',
-    nickname: '',
-    bio: '',
-    privacy: 'public',
-    avatar: ''
-  })
-  const [step, setSteps] = useState(1)
-  const [showPassword, setShowPassword] = useState(false)
-  const passwordFeedback = getPasswordFeedback(data.password)
+    username: "",
+    email: "",
+    password: "",
+    firstname: "",
+    lastname: "",
+    dateOfBirth: "",
+    gender: "",
+    nickname: "",
+    bio: "",
+    privacy: "public",
+    avatar: "",
+  });
+  const [step, setSteps] = useState(1);
+  const [showPassword, setShowPassword] = useState(false);
+  const passwordFeedback = getPasswordFeedback(data.password);
 
   const resetErrMsg = () => {
-    setErrMsg({ field: '', msg: '' })
-  }
+    setErrMsg({ field: "", msg: "" });
+  };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  if (loading) return; 
+    if (loading) return;
 
-  setLoading(true);
+    setLoading(true);
 
-  const formData = new FormData();
-  Object.keys(data).forEach((key) => {
-    formData.append(key, data[key]);
-  });
+    const formData = new FormData();
+    Object.keys(data).forEach((key) => {
+      formData.append(key, data[key]);
+    });
 
-  try {
-    if (fromIntra) {
-      await API("/register/intra", "POST", {
-        username: data.username,
-      });
-      navigate("/login/intra");
-    } else {
-      const response = await FormAPI("/register", formData);
-      console.log("Registration successful:", response);
+    try {
+      if (fromIntra) {
+        await API("/register/intra", "POST", {
+          username: data.username,
+        });
+        navigate("/login/intra");
+      } else {
+        const response = await FormAPI("/register", formData);
+        console.log("Registration successful:", response);
 
-      navigate("/verify", {
-        state: { email: data.email },
-      });
+        navigate("/verify", {
+          state: { email: data.email },
+        });
+      }
+    } catch (error) {
+      console.error(error);
+
+      if (error.response?.data?.Register === "Invalid Request Input") {
+        setErrMsg({
+          field: "existUser",
+          msg: "Email or Username is already in use",
+        });
+      }
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    console.error(error);
-
-    if (error.response?.data?.Register === "Invalid Request Input") {
-      setErrMsg({
-        field: "existUser",
-        msg: "Email or Username is already in use",
-      });
-    }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
   const handleInputsChange = (e) => {
-    const name = e.target.name
-    const value = name === 'avatar' ? e.target.files[0] : e.target.value
+    const name = e.target.name;
+    const value = name === "avatar" ? e.target.files[0] : e.target.value;
     setData((prevData) => ({
       ...prevData,
-      [name]: value
-    }))
-  }
+      [name]: value,
+    }));
+  };
 
-  const handleNext = (s) => {
+  const handleNext = async (s) => {
     if (s === 1) {
       if (!isValidUsername(data.username)) {
         setErrMsg({
-          field: 'username',
-          msg: 'Username must be 3-20 characters long, contain only letters, and have no spaces'
-        })
-        return
+          field: "username",
+          msg: "Username must be 3-20 characters long, contain only letters, and have no spaces",
+        });
+        return;
       }
       if (!isValidEmail(data.email)) {
-        setErrMsg({ field: 'email', msg: 'Please enter a valid email address' })
-        return
+        setErrMsg({
+          field: "email",
+          msg: "Please enter a valid email address",
+        });
+        return;
       }
       if (!fromIntra && !isValidPassword(data.password)) {
         setErrMsg({
-          field: 'password',
-          msg: 'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character'
-        })
-        return
+          field: "password",
+          msg: "Password must be at least 8 characters long and include uppercase, lowercase, number, and special character",
+        });
+        return;
       }
+      const res = (
+        await API("/register/check", "PUT", {
+          username: data.username,
+          email: data.email,
+        })
+      ).Register;
+
+      if (!res.username && !res.email) {
+        setErrMsg({
+          field: "both",
+          msg: "This username and email are already in use.",
+        });
+        return;
+      }
+
+      if (!res.username) {
+        setErrMsg({
+          field: "username",
+          msg: "This username is already in use.",
+        });
+        return;
+      }
+
+      if (!res.email) {
+        setErrMsg({
+          field: "email",
+          msg: "This email is already in use.",
+        });
+        return;
+      }
+
+      resetErrMsg();
+      setSteps(s + 1);
     } else if (s === 2) {
       if (!isValidName(data.firstname)) {
         setErrMsg({
-          field: 'firstname',
-          msg: 'First name must be 3-20 characters long and contain only letters'
-        })
-        return
+          field: "firstname",
+          msg: "First name must be 3-20 characters long and contain only letters",
+        });
+        return;
       }
       if (!isValidName(data.lastname)) {
         setErrMsg({
-          field: 'lastname',
-          msg: 'Last name must be 3-20 characters long and contain only letters'
-        })
-        return
+          field: "lastname",
+          msg: "Last name must be 3-20 characters long and contain only letters",
+        });
+        return;
       }
       if (!isValidDateOfBirth(data.dateOfBirth)) {
         setErrMsg({
-          field: 'dateOfBirth',
-          msg: 'Please enter a valid date of birth in the format YYYY-MM-DD'
-        })
-        return
+          field: "dateOfBirth",
+          msg: "Please enter a valid date of birth in the format YYYY-MM-DD",
+        });
+        return;
       }
       if (!isValidGender(data.gender)) {
-        setErrMsg({ field: 'gender', msg: 'Please select a gender' })
-        return
+        setErrMsg({ field: "gender", msg: "Please select a gender" });
+        return;
       }
     }
-    setSteps(s + 1)
-    resetErrMsg()
-  }
+    setSteps(s + 1);
+    resetErrMsg();
+  };
 
   const isStepValid = () => {
     if (step === 1) {
-      return data.username && data.email && (fromIntra || data.password)
+      return data.username && data.email && (fromIntra || data.password);
     }
 
     if (step === 2) {
-      return data.firstname && data.lastname && data.dateOfBirth && data.gender
+      return data.firstname && data.lastname && data.dateOfBirth && data.gender;
     }
 
     if (step === 3) {
-      return data.avatar || data.nickname || data.bio
+      return data.avatar || data.nickname || data.bio;
     }
 
-    return false
-  }
-  // const isIdentifierTaken = async (e) =>{
-  //   const name = e.target.name
-  //   const value = e.target.value
-  //   const identifier = {[name]:value}
+    return false;
+  };
 
-  //   try {
-  //     const res = await isTakenAPI(identifier)
-  //     console.log(res);
-
-  //   }catch(err){
-  //     console.error(err)
-  //   }
-  // }
   useEffect(() => {
     if (fromIntra && Object.keys(intra).length > 0) {
       setData((prev) => ({
         ...prev,
-        email: intra.Email || 'ali@gmail.com',
-        firstname: intra.FirstName || '',
-        lastname: intra.LastName || '',
-        dateOfBirth: intra.DateOfBirth ? intra.DateOfBirth.split('T')[0] : '',
-        gender: intra.Gender ? intra.Gender.toLowerCase() : ''
-      }))
+        email: intra.Email || "ali@gmail.com",
+        firstname: intra.FirstName || "",
+        lastname: intra.LastName || "",
+        dateOfBirth: intra.DateOfBirth ? intra.DateOfBirth.split("T")[0] : "",
+        gender: intra.Gender ? intra.Gender.toLowerCase() : "",
+      }));
     }
-  }, [])
+  }, []);
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
+    if (e.key === "Enter") {
+      e.preventDefault();
 
-      // trigger step logic only if valid
       if (isStepValid()) {
-        handleNext(step)
+        handleNext(step);
       }
     }
-  }
+  };
   return (
     <div className="outerPage">
       <div className="register">
@@ -282,7 +305,8 @@ const handleSubmit = async (e) => {
                 />
                 <label htmlFor="username">Username</label>
               </div>
-              {errMsg.field === 'username' && (
+              {errMsg.field === "both" && <p className="error">{errMsg.msg}</p>}
+              {errMsg.field === "username" && (
                 <p className="error">{errMsg.msg}</p>
               )}
 
@@ -296,11 +320,11 @@ const handleSubmit = async (e) => {
                   onChange={handleInputsChange}
                   // onBlur={isIdentifierTaken}
                   readOnly={fromIntra}
-                  className={fromIntra ? 'input-readonly' : ''}
+                  className={fromIntra ? "input-readonly" : ""}
                 />
                 <label htmlFor="email">Email</label>
               </div>
-              {errMsg.field === 'email' && (
+              {errMsg.field === "email" && (
                 <p className="error">{errMsg.msg}</p>
               )}
 
@@ -308,7 +332,7 @@ const handleSubmit = async (e) => {
                 <>
                   <div className="input-group">
                     <input
-                      type={showPassword ? 'text' : 'password'}
+                      type={showPassword ? "text" : "password"}
                       name="password"
                       placeholder=" "
                       value={data.password}
@@ -335,7 +359,7 @@ const handleSubmit = async (e) => {
                       <div className="password-strength-header">
                         <span>Password strength</span>
                         <span className="password-strength-label">
-                          {passwordFeedback.strengthLabel || 'Start typing'}
+                          {passwordFeedback.strengthLabel || "Start typing"}
                         </span>
                       </div>
                       <div
@@ -346,7 +370,7 @@ const handleSubmit = async (e) => {
                           className="password-strength-fill"
                           style={{
                             width: `${passwordFeedback.barPercent}%`,
-                            backgroundColor: passwordFeedback.barColor
+                            backgroundColor: passwordFeedback.barColor,
                           }}
                         />
                       </div>
@@ -354,7 +378,7 @@ const handleSubmit = async (e) => {
                         {passwordFeedback.checks.map((check) => (
                           <li
                             key={check.id}
-                            className={`password-requirement ${check.met ? 'met' : ''}`}
+                            className={`password-requirement ${check.met ? "met" : ""}`}
                           >
                             {check.met ? (
                               <CheckCircle2 size={16} />
@@ -367,7 +391,7 @@ const handleSubmit = async (e) => {
                       </ul>
                     </div>
                   )}
-                  {errMsg.field === 'password' && (
+                  {errMsg.field === "password" && (
                     <p className="error">{errMsg.msg}</p>
                   )}
                 </>
@@ -386,7 +410,7 @@ const handleSubmit = async (e) => {
                     value={data.firstname}
                     onChange={handleInputsChange}
                     readOnly={fromIntra}
-                    className={fromIntra ? 'input-readonly' : ''}
+                    className={fromIntra ? "input-readonly" : ""}
                   />
                   <label htmlFor="firstname">First Name</label>
                 </div>
@@ -399,13 +423,13 @@ const handleSubmit = async (e) => {
                     value={data.lastname}
                     onChange={handleInputsChange}
                     readOnly={fromIntra}
-                    className={fromIntra ? 'input-readonly' : ''}
+                    className={fromIntra ? "input-readonly" : ""}
                   />
                   <label htmlFor="lastname">Last Name</label>
                 </div>
               </div>
-              {(errMsg.field === 'firstname' ||
-                errMsg.field === 'lastname') && (
+              {(errMsg.field === "firstname" ||
+                errMsg.field === "lastname") && (
                 <p className="error">{errMsg.msg}</p>
               )}
 
@@ -418,16 +442,16 @@ const handleSubmit = async (e) => {
                   value={data.dateOfBirth}
                   onChange={handleInputsChange}
                   readOnly={fromIntra}
-                  className={fromIntra ? 'input-readonly' : ''}
+                  className={fromIntra ? "input-readonly" : ""}
                 />
                 <label htmlFor="dateOfBirth">Date of Birth</label>
-                {errMsg.field === 'dateOfBirth' && (
+                {errMsg.field === "dateOfBirth" && (
                   <p className="error">{errMsg.msg}</p>
                 )}
               </div>
 
               <div
-                className={`gender-group ${fromIntra ? 'input-readonly' : ''}`}
+                className={`gender-group ${fromIntra ? "input-readonly" : ""}`}
               >
                 <span className="gender-label">Gender</span>
                 <label className="gender-option">
@@ -436,7 +460,7 @@ const handleSubmit = async (e) => {
                     name="gender"
                     value="male"
                     required
-                    checked={data.gender === 'male'}
+                    checked={data.gender === "male"}
                     onChange={handleInputsChange}
                     disabled={fromIntra}
                   />
@@ -447,14 +471,14 @@ const handleSubmit = async (e) => {
                     type="radio"
                     name="gender"
                     value="female"
-                    checked={data.gender === 'female'}
+                    checked={data.gender === "female"}
                     onChange={handleInputsChange}
                     disabled={fromIntra}
                   />
                   Female
                 </label>
               </div>
-              {errMsg.field === 'gender' && (
+              {errMsg.field === "gender" && (
                 <p className="error">{errMsg.msg}</p>
               )}
             </div>
@@ -463,7 +487,11 @@ const handleSubmit = async (e) => {
             <div className="step3">
               {/* Avatar */}
               {loading && (
-                <div className="loading-overlay" role="status" aria-live="polite">
+                <div
+                  className="loading-overlay"
+                  role="status"
+                  aria-live="polite"
+                >
                   <div className="loading-spinner" />
                   <span className="loading-text">Please wait…</span>
                 </div>
@@ -488,7 +516,7 @@ const handleSubmit = async (e) => {
                   name="avatar"
                   accept="image/*"
                   onChange={handleInputsChange}
-                  style={{ display: 'none' }}
+                  style={{ display: "none" }}
                 />
               </div>
               {/* Nickname */}
@@ -516,25 +544,25 @@ const handleSubmit = async (e) => {
               {/* Privacy */}
               <div className="privacy-radio-group">
                 <label
-                  className={`privacy-option${data.privacy === 'public' ? ' selected' : ''}`}
+                  className={`privacy-option${data.privacy === "public" ? " selected" : ""}`}
                 >
                   <input
                     type="radio"
                     name="privacy"
                     value="public"
-                    checked={data.privacy === 'public'}
+                    checked={data.privacy === "public"}
                     onChange={handleInputsChange}
                   />
                   Public
                 </label>
                 <label
-                  className={`privacy-option${data.privacy === 'private' ? ' selected' : ''}`}
+                  className={`privacy-option${data.privacy === "private" ? " selected" : ""}`}
                 >
                   <input
                     type="radio"
                     name="privacy"
                     value="private"
-                    checked={data.privacy === 'private'}
+                    checked={data.privacy === "private"}
                     onChange={handleInputsChange}
                   />
                   Private
@@ -542,14 +570,14 @@ const handleSubmit = async (e) => {
               </div>
             </div>
           )}
-          {errMsg.field === 'existUser' && (
+          {errMsg.field === "existUser" && (
             <p className="error">{errMsg.msg}</p>
           )}
           <div className="buttons">
             {step === 1 && (
               <>
                 <p>
-                  Already have an account? {''}
+                  Already have an account? {""}
                   <Link to="/login" className="register-link">
                     Login
                   </Link>
@@ -560,8 +588,8 @@ const handleSubmit = async (e) => {
               <button
                 type="button"
                 onClick={() => {
-                  setSteps(step - 1)
-                  resetErrMsg()
+                  setSteps(step - 1);
+                  resetErrMsg();
                 }}
               >
                 Back
@@ -579,14 +607,20 @@ const handleSubmit = async (e) => {
               </>
             )}
             {((fromIntra && step === 2) || step === 3) && (
-              <button type="submit" style={{cursor: loading ? "wait" :"default"}} disabled={loading}>{loading ? "Registering..." : "Register"}</button>
+              <button
+                type="submit"
+                style={{ cursor: loading ? "wait" : "default" }}
+                disabled={loading}
+              >
+                {loading ? "Registering..." : "Register"}
+              </button>
             )}
           </div>
           {step === 1 && !fromIntra && (
             <button
               className="loginIntra"
               type="button"
-              onClick={() => navigate('/login/intra')}
+              onClick={() => navigate("/login/intra")}
             >
               <p>Continue with Intra</p>
               <img
@@ -600,5 +634,5 @@ const handleSubmit = async (e) => {
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
