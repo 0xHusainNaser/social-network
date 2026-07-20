@@ -16,7 +16,7 @@ import defaultPfp from "../assets/images/default_pfp.jpg";
 import ConfirmModal from "./ConfirmModal";
 import ProfileFollows from "./ProfileFollows";
 
-const ProfileDetails = ({ id, me, setUser,error,setError }) => {
+const ProfileDetails = ({ id, me, setUser, error, setError }) => {
   const navigate = useNavigate();
   const [details, setDetails] = useState({});
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -43,11 +43,13 @@ const ProfileDetails = ({ id, me, setUser,error,setError }) => {
           followers: follows.followers,
           following: follows.following,
         });
-        const userPrivacy = await GetUserPrivacy(id);
 
+        const userPrivacy = await GetUserPrivacy(id);
         if (
           userPrivacy === 0 ||
-          Object.keys(follows.following).includes(String(id))
+          Object.keys(follows.following).includes(String(id)) ||
+          id === 0 ||
+          data.ID === me.ID
         ) {
           data.follows = (await API("/follows", "PUT", { userId: id })).Follows;
         }

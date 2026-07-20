@@ -236,7 +236,7 @@ export const CreatePost = ({ user, posts, setPosts ,groupId, location="" }) => {
               <button type="button" onClick={() => removeImage()}>
                 ✕
               </button>
-              {uploadedSize > imageSizeLimit ? <p className="ereMsg"></p> : nil}
+              {uploadedSize > imageSizeLimit ? <p className="ereMsg"></p> : null}
             </div>
           )}
           {data.privacy === 'selected_users' && (
