@@ -25,8 +25,6 @@
   flex-direction: column;
   min-height: 360px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  
-  
 }
 
 .profile-cover {
@@ -66,14 +64,12 @@
   justify-content: flex-end;
   min-height: 78px;
   padding: 16px 24px 0;
-  
 }
 
 .profile-avatar-wrapper {
   position: absolute;
   left: 24px;
   bottom: 0;
-  
 }
 
 .profile-avatar {
@@ -94,13 +90,11 @@
   gap: 10px;
   min-height: 44px;
   margin-left: 172px;
-  
 }
 
 .profile-relationship-actions {
   display: flex;
   gap: 10px;
-  
 }
 
 .edit-btn,
@@ -166,7 +160,8 @@
   background: rgba(170, 59, 255, 0.24);
 }
 
-.report-btn,.block-btn {
+.report-btn,
+.block-btn {
   color: var(--error);
 }
 
@@ -374,6 +369,8 @@
 .profile-post-ribbon,
 .profile-groups-ribbon {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
 }
 
 .profile-post,
@@ -381,6 +378,12 @@
 .profile-follow-box a {
   display: block;
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text);
   cursor: pointer;
   transition:
@@ -392,12 +395,14 @@
 .profile-group:not(:last-child),
 .profile-follow-box a:not(:last-child) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 0.2s ease;
 }
 
 .profile-post:hover,
 .profile-group:hover,
 .profile-follow-box a:hover {
   background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .profile-post:active,
@@ -1461,7 +1466,7 @@
   }
 }
 .block-users {
-  display: flex
+  display: flex;
 }
 
 @media (max-width: 760px) {
