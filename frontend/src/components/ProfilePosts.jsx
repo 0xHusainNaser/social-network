@@ -23,10 +23,14 @@ const enrichPosts = async (posts) => {
 
 const loadPosts = async (userId, targetId, setter, factor) => {
   const data = (
-    await API("/posts", "PUT", { userId, steps: postsPerBatch * factor, targetId })
+    await API("/posts", "PUT", {
+      userId,
+      steps: postsPerBatch * factor,
+      targetId,
+    })
   ).Posts;
   console.log(data.length, userId, targetId, postsPerBatch * factor);
-  
+
   if (data.length != 0) setter(await enrichPosts(data));
 };
 
@@ -42,15 +46,27 @@ const ProfilePosts = () => {
     asyncEffect();
   }, []);
 
-  const next = () => {loadPosts(userId.current, posts[0]?.id || 0, setPosts, 1)}
-  const prev = () => {loadPosts(userId.current, posts[posts?.length-1 || 0]?.id || 0, setPosts, -1)}
+  const next = () => {
+    loadPosts(userId.current, posts[0]?.id || 0, setPosts, 1);
+  };
+  const prev = () => {
+    loadPosts(
+      userId.current,
+      posts[posts?.length - 1 || 0]?.id || 0,
+      setPosts,
+      -1,
+    );
+  };
 
   return (
     <>
       <div className="profile-posts ">
-        <div className="profile-head" style={{display:"flex", justifyContent:"space-between"}}>
-          posts: ???
-          <Stack direction="row" spacing={2} style={{marginBottom:"10px"}}>
+        <div
+          className="profile-head"
+          style={{ display: "flex", justifyContent: "space-between" }}
+        >
+          Posts
+          <Stack direction="row" spacing={2} style={{ marginBottom: "10px" }}>
             <Button
               variant="outlined"
               color="white"
@@ -78,7 +94,9 @@ const ProfilePosts = () => {
               onClick={() => navigate(`/post/${post.id}`)}
             >
               {/* <div className="profile-post-header">{post.header}</div> */}
-              <div className="profile-post-body">{LimitLength(post.body, 50)}</div>
+              <div className="profile-post-body">
+                {LimitLength(post.body, 50)}
+              </div>
               {/* {post.image && <ImageFromBytes bytes={post.image} />} */}
             </div>
           ))}
