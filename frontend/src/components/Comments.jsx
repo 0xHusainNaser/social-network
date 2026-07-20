@@ -75,6 +75,7 @@ const Comments = ({
   reportedComment = null,
   user,
   posterId,
+  reportId,
 }) => {
   if (!postId) return;
   const [openMenu, setOpenMenu] = useState(null);
@@ -111,11 +112,23 @@ const Comments = ({
   useEffect(() => {
     const asyncEffect = async () => {
       setLoading(true);
-      // console.log(postId);
       try {
-        const data = (
-          await API("/comments", "PUT", { postId, steps: -commentsPerBatch })
-        ).Comments;
+        let data;
+        if (reportedComment) {
+          const res = await API("/admin/comments", "PUT", {
+            commentId: reportedComment,
+            ...(reportId && { reportId }),
+          });
+          data = [res["Admin-Comments"]];
+        } else {
+          data = (
+            await API("/comments", "PUT", {
+              postId,
+              steps: -commentsPerBatch,
+            })
+          ).Comments;
+        }
+
         setComments(data);
         const info = await userInfo(data, setComments);
         await enrichComments(info, setComments);
@@ -129,6 +142,7 @@ const Comments = ({
   }, []);
 
   const asyncMessageFetch = async () => {
+    if (reportedComment) return;
     if (
       !commentsRef.current ||
       commentsRef.current?.length == 0 ||
@@ -153,6 +167,7 @@ const Comments = ({
     return targetId;
   };
   const scrollHandler = (e) => {
+    if (reportedComment) return;
     if (
       e.target.scrollTop + e.target.clientHeight >=
       e.target.scrollHeight - 1
@@ -162,7 +177,7 @@ const Comments = ({
   };
 
   useEffect(() => {
-    if (listening.current || !comBoxRef.current) return;
+    if (listening.current || !comBoxRef.current || reportedComment) return;
     comBoxRef.current?.addEventListener("scroll", scrollHandler);
     listening.current = true;
     return () => {
@@ -272,7 +287,7 @@ const Comments = ({
     };
   }, [closeMenu, openMenu, updateMenuPosition]);
 
-  const activeComment = comments.find((comment) => comment.ID === openMenu);
+  const activeComment = comments?.find((comment) => comment.ID === openMenu);
 
   if (!postId) return null;
 

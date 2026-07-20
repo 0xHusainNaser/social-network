@@ -26,12 +26,12 @@ const ShowReports = () => {
     asyncEffect();
   }, []);
 
-  const getComment = async (commentId) => {
-    const postId = (await API("/comments", "PUT", { commentId })).Comments
-      .PostID;
-
+  const getComment = async (commentId, reportId) => {
+    const postId = (
+      await API("/admin/comments", "PUT", { commentId, reportId })
+    )["Admin-Comments"].PostID;
     navigate(`/post/${postId}`, {
-      state: { commentId },
+      state: { commentId, admin: true, reportId: reportId },
     });
   };
   const columns = [
@@ -59,9 +59,11 @@ const ShowReports = () => {
             const report = params.row;
 
             if (report.objectType === "post_comments") {
-              getComment(report.objectId);
+              getComment(report.objectId, report.reportId);
             } else {
-              navigate(`${PATHS[report.objectType]}${report.objectId}`);
+              navigate(`${PATHS[report.objectType]}${report.objectId}`, {
+                state: { admin: true,reportId:report.reportId },
+              });
             }
           }}
         >

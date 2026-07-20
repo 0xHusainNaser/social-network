@@ -3,173 +3,203 @@ import React, {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState
-} from 'react'
-import { createPortal } from 'react-dom'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import defaultPfp from '../assets/images/default_pfp.jpg'
-import dots from '../assets/icons/dots.svg'
-import { enrichPosts, formatTimeAgo } from '../utils/helpers'
-import { API } from '../api/general'
-import { ImageFromBytes } from '../components/ImageFromBytes'
-import Comments from '../components/Comments'
-import Reactions from '../components/Reactions'
-import AddComments from '../components/AddComments'
-import './css/post.css'
-import AddReport from '../components/AddReport'
-import { Trash, Flag, X } from 'lucide-react'
-import DeleteModal from '../components/administrator/DeleteModal'
-import ConfirmModal from '../components/ConfirmModal'
-import RenderMentions from '../components/RenderMentions'
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import defaultPfp from "../assets/images/default_pfp.jpg";
+import dots from "../assets/icons/dots.svg";
+import { enrichPosts, formatTimeAgo } from "../utils/helpers";
+import { API } from "../api/general";
+import { ImageFromBytes } from "../components/ImageFromBytes";
+import Comments from "../components/Comments";
+import Reactions from "../components/Reactions";
+import AddComments from "../components/AddComments";
+import "./css/post.css";
+import AddReport from "../components/AddReport";
+import { Trash, Flag, X } from "lucide-react";
+import DeleteModal from "../components/administrator/DeleteModal";
+import ConfirmModal from "../components/ConfirmModal";
+import RenderMentions from "../components/RenderMentions";
 const Post = ({ user }) => {
-  const navigate = useNavigate()
-  const id = Number(useParams().id)
-  const [post, setPost] = useState({})
-  const [openMenu, setOpenMenu] = useState(false)
-  const [menuPosition, setMenuPosition] = useState(null)
-  const menuButtonRef = useRef(null)
-  const menuRef = useRef(null)
+  const navigate = useNavigate();
+  const id = Number(useParams().id);
+  const [post, setPost] = useState({});
+  const [openMenu, setOpenMenu] = useState(false);
+  const [menuPosition, setMenuPosition] = useState(null);
+  const menuButtonRef = useRef(null);
+  const menuRef = useRef(null);
 
-  const [comments, setComments] = useState([])
+  const [comments, setComments] = useState([]);
   const [showReportModel, setShowReportModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
   const [adminModel, setAdminModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
   const [deleteModal, setDeleteModal] = useState({
     open: false,
-    id: null
-  })
+    id: null,
+  });
 
-  const [users, setUsers] = useState({})
+  const [users, setUsers] = useState({});
 
-  const location = useLocation()
-  const reportedComment = location.state?.commentId
+  const location = useLocation();
+  const reportedComment = location.state?.commentId;
+  const isAdmin = location.state?.admin;
+  const reportId = location.state?.reportId;
+  const isFromAdminReport = Boolean(isAdmin && reportId);
+  console.log(location.state);
 
   useEffect(() => {
-    if (!id) navigate('/error', { replace: true })
-  }, [id, navigate])
+    if (!id) navigate("/error", { replace: true });
+  }, [id, navigate]);
 
   useEffect(() => {
     const loadUsers = async () => {
       try {
-        const res = await API('/users')
-        setUsers(res.Users || {})
+        const res = await API("/users");
+        setUsers(res.Users || {});
       } catch (error) {
-        console.error(error)
+        console.error(error);
       }
-    }
+    };
 
-    loadUsers()
-  }, [])
+    loadUsers();
+  }, []);
 
   const deletePost = async (postId) => {
     try {
-      const res = await API('/posts', 'DELETE', { postId })
+      const res = await API("/posts", "DELETE", { postId });
       // setPosts(posts.filter((post) => post.ID !== postId));
-      navigate('/')
-      console.log(res)
+      navigate("/");
+      // console.log(res)
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
+  };
   const showDeleteModal = async (postId) => {
     setDeleteModal({
       open: true,
-      id: postId
-    })
-  }
+      id: postId,
+    });
+  };
   const hideDeleteModal = () => {
     setDeleteModal({
       open: false,
-      id: null
-    })
-  }
+      id: null,
+    });
+  };
+  // console.log(isFromAdminReport);
 
   const fetchPost = useCallback(async () => {
-    const res = await API('/posts', 'PUT', { postId: id })
+    const res = await API(
+      isFromAdminReport ? "/admin/posts" : "/posts",
+      "PUT",
+      { postId: id, ...(isFromAdminReport && { reportId }) },
+    );
+    // console.log("test:",res);
+    let enriched = null;
+    let data = null;
+    if (!isFromAdminReport) {
+      enriched = await enrichPosts([res.Posts]);
+    } else {
+      data = (
+        await API("/admin/users", "PUT", {
+          userId: res["Admin-Posts"].UserID,
+        })
+      )["Admin-Users"];
+      console.log("ok:", data);
+    }
 
-    const enriched = await enrichPosts([res.Posts])
-
-    setPost(enriched[0])
-  }, [id])
+    setPost(
+      isFromAdminReport
+        ? {
+            ...res["Admin-Posts"],
+            user: { Profile: { Username: data.Username } },
+          }
+        : enriched[0],
+    );
+  }, [id, isFromAdminReport, reportId]);
 
   useEffect(() => {
-    if (id) fetchPost()
-  }, [fetchPost, id])
+    if (id) fetchPost();
+  }, [fetchPost, id]);
   const closeMenu = useCallback(() => {
-    setOpenMenu(false)
-    setMenuPosition(null)
-  }, [])
+    setOpenMenu(false);
+    setMenuPosition(null);
+  }, []);
 
   const updateMenuPosition = useCallback(() => {
-    const buttonRect = menuButtonRef.current?.getBoundingClientRect()
-    if (!buttonRect) return
+    const buttonRect = menuButtonRef.current?.getBoundingClientRect();
+    if (!buttonRect) return;
 
-    const menuRect = menuRef.current?.getBoundingClientRect()
-    const menuWidth = menuRect?.width || 210
-    const menuHeight = menuRect?.height || 0
-    const viewportPadding = 8
-    const gap = 6
+    const menuRect = menuRef.current?.getBoundingClientRect();
+    const menuWidth = menuRect?.width || 210;
+    const menuHeight = menuRect?.height || 0;
+    const viewportPadding = 8;
+    const gap = 6;
     const maxLeft = Math.max(
       viewportPadding,
-      window.innerWidth - menuWidth - viewportPadding
-    )
+      window.innerWidth - menuWidth - viewportPadding,
+    );
     const left = Math.max(
       viewportPadding,
-      Math.min(maxLeft, buttonRect.right - menuWidth)
-    )
-    const preferredTop = buttonRect.bottom + gap
+      Math.min(maxLeft, buttonRect.right - menuWidth),
+    );
+    const preferredTop = buttonRect.bottom + gap;
     const top =
       menuHeight &&
       preferredTop + menuHeight > window.innerHeight - viewportPadding
         ? Math.max(viewportPadding, buttonRect.top - menuHeight - gap)
-        : preferredTop
+        : preferredTop;
 
-    setMenuPosition({ left, top })
-  }, [])
+    setMenuPosition({ left, top });
+  }, []);
 
   useLayoutEffect(() => {
-    if (!openMenu) return
-    updateMenuPosition()
-    const frame = requestAnimationFrame(updateMenuPosition)
-    return () => cancelAnimationFrame(frame)
-  }, [openMenu, updateMenuPosition])
+    if (!openMenu) return;
+    updateMenuPosition();
+    const frame = requestAnimationFrame(updateMenuPosition);
+    return () => cancelAnimationFrame(frame);
+  }, [openMenu, updateMenuPosition]);
 
   useEffect(() => {
-    if (!openMenu) return
+    if (!openMenu) return;
 
     const handlePointerDown = (event) => {
       if (
         menuRef.current?.contains(event.target) ||
         menuButtonRef.current?.contains(event.target)
       ) {
-        return
+        return;
       }
-      closeMenu()
-    }
+      closeMenu();
+    };
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') closeMenu()
-    }
+      if (event.key === "Escape") closeMenu();
+    };
 
-    document.addEventListener('pointerdown', handlePointerDown, true)
-    document.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('resize', updateMenuPosition)
-    window.addEventListener('scroll', updateMenuPosition, true)
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
 
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown, true)
-      document.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('resize', updateMenuPosition)
-      window.removeEventListener('scroll', updateMenuPosition, true)
-    }
-  }, [closeMenu, openMenu, updateMenuPosition])
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [closeMenu, openMenu, updateMenuPosition]);
 
-  const isPostOwner = Boolean(user && post?.UserID === user.ID)
-  const canAdminDelete = user?.Role === 'owner' || user?.Role === 'admin'
+  const isPostOwner = Boolean(user && post?.UserID === user.ID);
+  const canAdminDelete = user?.Role === "owner" || user?.Role === "admin";
+
+  console.log(isAdmin);
+  console.log("t:", post);
 
   return (
     <main className="post-page-container">
@@ -179,7 +209,7 @@ const Post = ({ user }) => {
             type="button"
             className="post-page__close"
             aria-label="Close post"
-            onClick={() => navigate('/')}
+            onClick={() => navigate("/")}
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -193,12 +223,12 @@ const Post = ({ user }) => {
               aria-haspopup="menu"
               aria-expanded={openMenu}
               onClick={(event) => {
-                event.stopPropagation()
+                event.stopPropagation();
                 if (openMenu) {
-                  closeMenu()
-                  return
+                  closeMenu();
+                  return;
                 }
-                setOpenMenu(true)
+                setOpenMenu(true);
               }}
             >
               <img src={dots} alt="" aria-hidden="true" />
@@ -242,23 +272,25 @@ const Post = ({ user }) => {
             <Reactions data={post.Reactions} />
           </div>
         </div>
-
-        <section className="comment-section" aria-label="Post comments">
-          <h2 className="comment-section__title">Comments</h2>
-          <AddComments
-            postId={post?.ID}
-            comments={comments}
-            setComments={setComments}
-          />
-          <Comments
-            user={user}
-            posterId={post?.UserID}
-            postId={post?.ID}
-            comments={comments}
-            setComments={setComments}
-            reportedComment={reportedComment}
-          />
-        </section>
+        {(location.state?.commentId || !isAdmin) && (
+          <section className="comment-section" aria-label="Post comments">
+            <h2 className="comment-section__title">Comments</h2>
+            <AddComments
+              postId={post?.ID}
+              comments={comments}
+              setComments={setComments}
+            />
+            <Comments
+              user={user}
+              posterId={post?.UserID}
+              postId={post?.ID}
+              comments={comments}
+              setComments={setComments}
+              reportedComment={reportedComment}
+              reportId={isFromAdminReport ? reportId : undefined}
+            />
+          </section>
+        )}
       </article>
 
       {openMenu &&
@@ -270,7 +302,7 @@ const Post = ({ user }) => {
             role="menu"
             style={{
               left: `${menuPosition.left}px`,
-              top: `${menuPosition.top}px`
+              top: `${menuPosition.top}px`,
             }}
             onClick={(event) => event.stopPropagation()}
           >
@@ -280,9 +312,9 @@ const Post = ({ user }) => {
                 role="menuitem"
                 className="menu-item delete"
                 onClick={(event) => {
-                  event.stopPropagation()
-                  showDeleteModal(post.ID)
-                  closeMenu()
+                  event.stopPropagation();
+                  showDeleteModal(post.ID);
+                  closeMenu();
                 }}
               >
                 <Trash className="menu-img delete" color="#EF4444" />
@@ -294,9 +326,9 @@ const Post = ({ user }) => {
               role="menuitem"
               className="menu-item report"
               onClick={(event) => {
-                event.stopPropagation()
-                closeMenu()
-                setShowReportModal({ open: true, id: post.ID })
+                event.stopPropagation();
+                closeMenu();
+                setShowReportModal({ open: true, id: post.ID });
               }}
             >
               <Flag className="menu-img report" />
@@ -308,9 +340,9 @@ const Post = ({ user }) => {
                 role="menuitem"
                 className="menu-item admin-delete"
                 onClick={(event) => {
-                  event.stopPropagation()
-                  setAdminModal({ open: true, id: post.ID })
-                  closeMenu()
+                  event.stopPropagation();
+                  setAdminModal({ open: true, id: post.ID });
+                  closeMenu();
                 }}
               >
                 <Trash className="menu-img delete" color="#870000" />
@@ -318,7 +350,7 @@ const Post = ({ user }) => {
               </button>
             )}
           </div>,
-          document.body
+          document.body,
         )}
       {showReportModel.open && (
         <AddReport
@@ -333,8 +365,8 @@ const Post = ({ user }) => {
           title="Delete Post"
           message="Are you sure you want to delete this post?"
           onConfirm={() => {
-            deletePost(deleteModal.id)
-            hideDeleteModal()
+            deletePost(deleteModal.id);
+            hideDeleteModal();
           }}
           onCancel={hideDeleteModal}
         />
@@ -343,13 +375,13 @@ const Post = ({ user }) => {
         <DeleteModal
           open={adminModel.open}
           onCancel={() => setAdminModal({ open: false, id: null })}
-          objType={'posts'}
+          objType={"posts"}
           objId={adminModel.id}
           location="post"
         />
       )}
     </main>
-  )
-}
+  );
+};
 
-export default Post
+export default Post;
