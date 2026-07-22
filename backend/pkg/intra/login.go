@@ -31,7 +31,7 @@ func IntraLoginHandler(w http.ResponseWriter, r *http.Request) {
 	if err := auth.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-
+	request.Username = strings.TrimSpace(request.Username)
 	token := base64.StdEncoding.EncodeToString([]byte(request.Username + ":" + request.Password))
 	req, err := http.NewRequest(http.MethodPost, LoginAPI, nil)
 	if err != nil {

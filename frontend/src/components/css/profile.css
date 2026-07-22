@@ -247,6 +247,9 @@
   color: rgba(255, 255, 255, 0.84);
   font-size: 0.98rem;
   line-height: 1.6;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+  overflow-y: auto;
 }
 
 .profile-meta,

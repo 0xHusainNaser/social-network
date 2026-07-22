@@ -40,7 +40,11 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
   );
 
   return createPortal(
-    <div className="profile-follows-overlay modal-overlay" role="dialog" aria-modal="true">
+    <div
+      className="profile-follows-overlay modal-overlay"
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="profile-follows-popout">
         <div className="profile-follows-topbar">
           <div className="profile-follows-tabs">
@@ -86,7 +90,11 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
                 </div>
                 {filteredUsers.length > 0 ? (
                   filteredUsers.map(([key, value]) => (
-                    <Link key={key} to={`/profile/${key}`}>
+                    <Link
+                      onClick={() => setShowFollowers(null)}
+                      key={key}
+                      to={`/profile/${key}`}
+                    >
                       <div className="profile-follow-user">{value}</div>
                     </Link>
                   ))
@@ -102,13 +110,13 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
                 </div>
                 {filteredUsers.length > 0 ? (
                   filteredUsers.map(([key, value]) => (
-                    <Link
+                    <div
                       onClick={() => setShowFollowers(null)}
                       key={key}
                       to={`/profile/${key}`}
                     >
                       <div className="profile-follow-user">{value}</div>
-                    </Link>
+                    </div>
                   ))
                 ) : (
                   <div className="profile-follow-empty">No Users</div>
@@ -118,7 +126,8 @@ const ProfileFollows = ({ id, showfollowers, setShowFollowers }) => {
           </>
         )}
       </div>
-    </div>, document.getElementById("modal-root"),
+    </div>,
+    document.getElementById("modal-root"),
   );
 };
 

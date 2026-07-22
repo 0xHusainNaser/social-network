@@ -16,7 +16,7 @@ import defaultPfp from "../assets/images/default_pfp.jpg";
 import ConfirmModal from "./ConfirmModal";
 import ProfileFollows from "./ProfileFollows";
 
-const ProfileDetails = ({ id, me, setUser, error, setError }) => {
+const ProfileDetails = ({ id, me, setUser, error, setError, isAdmin }) => {
   const navigate = useNavigate();
   const [details, setDetails] = useState({});
   const [follows, setFollows] = useState({ followers: [], following: [] });
@@ -33,11 +33,15 @@ const ProfileDetails = ({ id, me, setUser, error, setError }) => {
   const [blockModal, setBlockModal] = useState(false);
   const [showFollowers, setShowFollowers] = useState(false);
   const [openFollows, setOpenFollows] = useState(false);
+  // console.log("id:", id, ",me:", me);
+
   useEffect(() => {
     const asyncEffect = async () => {
       setError(false);
       try {
-        const data = await getUserAndAvatar(id);
+        const data = await getUserAndAvatar(id, isAdmin);
+        console.log(data);
+
         const follows = (await API("/follows", "PUT", { userId: 0 })).Follows;
         setFollows({
           followers: follows.followers,
@@ -49,7 +53,7 @@ const ProfileDetails = ({ id, me, setUser, error, setError }) => {
           userPrivacy === 0 ||
           Object.keys(follows.following).includes(String(id)) ||
           id === 0 ||
-          data.ID === me.ID
+          (data?.ID === me?.ID && data?.ID)
         ) {
           data.follows = (await API("/follows", "PUT", { userId: id })).Follows;
         }
@@ -61,6 +65,8 @@ const ProfileDetails = ({ id, me, setUser, error, setError }) => {
         const req = await GetFollowRequest(id);
         setIsRequested(req);
       } catch (err) {
+        console.log(err);
+
         if (id !== 0 && id !== me?.ID) {
           setError(true);
         }

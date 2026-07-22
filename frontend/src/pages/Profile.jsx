@@ -3,7 +3,7 @@ import ProfilePosts from "../components/ProfilePosts";
 import ProfileGroups from "../components/ProfileGroups";
 import ProfileFollows from "../components/ProfileFollows";
 import ProfileDetails from "../components/ProfileDetails";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { API } from "../api/general";
 import { GetUserPrivacy } from "../utils/helpers";
 import ProfileAboutme from "../components/ProfileAboutme";
@@ -18,10 +18,18 @@ const Profile = ({ me, setUser }) => {
   const [followings, setFollowings] = useState([]);
   const [details, setDetails] = useState({});
   const [error, setError] = useState(false);
+  const location = useLocation();
+  const admin = location.state?.admin;
+  const reportId = location.state?.reportId;
 
   useEffect(() => {
     const asyncEffect = async () => {
-      const data = (await API("/profile", "PUT", { userId: id })).Profile;
+      const data = (
+        await API(admin ? "/admin/users" : "/profile", "PUT", {
+          userId: id,
+        })
+      )[admin ? "Admin-Users" : "Profile"];
+
       setDetails(data);
       const userId = data.ID;
       const userPrivacy = await GetUserPrivacy(id);
@@ -47,7 +55,6 @@ const Profile = ({ me, setUser }) => {
           <div>
             <ProfilePosts />
             <ProfileGroups />
-            {/* <ProfileFollows /> */}
           </div>
         );
       case "aboutMe":
@@ -79,13 +86,15 @@ const Profile = ({ me, setUser }) => {
             setDetails={setDetails}
             error={error}
             setError={setError}
+            isAdmin = {admin}
           />
           {!error && (
             <>
               {(userPr === 0 ||
                 id === me?.ID ||
                 id === 0 ||
-                followings.includes(id)) && (
+                followings.includes(id) ||
+                admin) && (
                 <div className="profile-content">
                   <div
                     className="profile-tabs"

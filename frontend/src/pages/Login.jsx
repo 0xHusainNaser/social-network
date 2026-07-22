@@ -1,45 +1,46 @@
-import './css/Login.css'
-import { Link, useNavigate } from 'react-router-dom'
-import { useContext, useEffect, useState } from 'react'
-import intraLogo from '../assets/icons/intraLogo.png'
-import { getUserAndAvatar } from '../utils/helpers.js'
-import { API } from '../api/general.js'
-import { Eye, EyeOff } from 'lucide-react'
-import { middleWareContext } from '../components/Middleware.jsx'
+import "./css/Login.css";
+import { Link, useNavigate } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import intraLogo from "../assets/icons/intraLogo.png";
+import { getUserAndAvatar } from "../utils/helpers.js";
+import { API } from "../api/general.js";
+import { Eye, EyeOff } from "lucide-react";
+import { middleWareContext } from "../components/Middleware.jsx";
 
 export const Login = ({ setUser }) => {
-  const [data, setData] = useState({ username: '', password: '' })
-  const [errMsg, setErrMsg] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const { setPermit } = useContext(middleWareContext)
+  const [data, setData] = useState({ username: "", password: "" });
+  const [errMsg, setErrMsg] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const { setPermit } = useContext(middleWareContext);
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const getUser = async () => {
     try {
-      const res = await getUserAndAvatar(0)
-      setUser(res)
-      navigate('/')
+      const res = await getUserAndAvatar(0);
+      setUser(res);
+      navigate("/");
     } catch (error) {}
-  }
+  };
   useEffect(() => {
-    getUser()
-  }, [])
+    getUser();
+  }, []);
   const handleChanges = (e) => {
-    const { name, value } = e.target
-    setData((prevData) => ({ ...prevData, [name]: value }))
-  }
+    const { name, value } = e.target;
+    setData((prevData) => ({ ...prevData, [name]: value }));
+  };
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     try {
-      await API('/login', 'POST', data)
-      setErrMsg('')
-      await getUser()
+      await API("/login", "POST", data);
+      setErrMsg("");
+      await getUser();
       setPermit(true);
-      navigate('/')
+      location.reload();
+      navigate("/");
     } catch (error) {
-      setErrMsg('Wrong username/email or password')
+      setErrMsg("Wrong username/email or password");
     }
-  }
+  };
 
   return (
     <div className="outerPage">
@@ -58,7 +59,7 @@ export const Login = ({ setUser }) => {
           </div>
           <div className="input-group">
             <input
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               name="password"
               required
               placeholder=" "
@@ -79,7 +80,7 @@ export const Login = ({ setUser }) => {
           <div className="buttons">
             <button type="submit">Login</button>
             <p>
-              Don't have an account?{' '}
+              Don't have an account?{" "}
               <Link className="register-link" to="/register">
                 Register
               </Link>
@@ -88,7 +89,7 @@ export const Login = ({ setUser }) => {
           <button
             className="loginIntra"
             type="button"
-            onClick={() => navigate('/login/intra')}
+            onClick={() => navigate("/login/intra")}
           >
             <p>Continue with Intra</p>
             <img
@@ -101,5 +102,5 @@ export const Login = ({ setUser }) => {
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
